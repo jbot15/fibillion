@@ -1,0 +1,12 @@
+{
+  "name": "fibillion",
+  "version": "0.1.0",
+  "description": "A multiplayer bluffing trivia party game. One answer is true; the rest are lies.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}

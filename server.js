@@ -1,0 +1,559 @@
+// Fibillion: one answer is true, the rest are lies.
+// Run: npm install && npm start, then open http://localhost:3000  (TV screen: /tv)
+
+const http = require("http");
+const fs = require("fs");
+const path = require("path");
+const os = require("os");
+const { WebSocketServer } = require("ws");
+const PACKS = require("./prompts");
+
+const PORT = Number(process.env.PORT) || 3000;
+const FAST = process.env.FAST === "1"; // short timers for testing
+const TIMES = {
+  write: FAST ? 3 : 60,
+  vote: FAST ? 3 : 30,
+  revealHold: FAST ? 2 : 12, // seconds to look at scores after the stamps finish
+};
+// The reveal is a timed show: intro, then one stamp per answer, then awards + scores.
+const REVEAL = { intro: FAST ? 0.3 : 1.4, step: FAST ? 0.3 : 1.7, outro: FAST ? 0.3 : 1.0 };
+const POINTS = { foundTruth: 300, perFooled: 200, mostConvincing: 100, tooGood: 100, fooledEveryone: 300 };
+const MIN_PLAYERS = 3;
+const MAX_PLAYERS = 10;
+// Suspect colors (one per player, picked in the lobby)
+const COLORS = ["#e4572e", "#f2c14e", "#4caf50", "#3a86ff", "#9b5de5", "#ff8c42", "#17bebb", "#f15bb5", "#8ac926", "#b08968", "#5c6bc0", "#90a4ae"];
+
+// ---------- helpers ----------
+const norm = (s) =>
+  String(s || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/&/g, "and")
+    .replace(/[^a-z0-9]/g, "")
+    .replace(/^the/, "");
+
+const shuffle = (arr) => {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
+const rid = (n = 8) => Math.random().toString(36).slice(2, 2 + n);
+const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+// Precompute the real-answer list for each prompt so real answers can't be used as lies.
+const BANK = {};
+for (const pack of PACKS) {
+  BANK[pack.id] = pack.prompts.map((q) => ({
+    ...q,
+    pack: pack.id,
+    realSet: [...new Set([...q.deep, ...q.known].map(norm))].filter(Boolean),
+  }));
+}
+// Daily Case bank: every prompt with 4+ real answers and at least one fake, in a stable order.
+const DAILY_BANK = JSON.stringify(
+  PACKS.flatMap((pack) =>
+    pack.prompts
+      .filter((q) => q.fakes && q.fakes.length && q.deep.length >= 4)
+      // real = deep cuts; easy = well-known real answers (short aliases dropped so they read well)
+      .map((q) => ({
+        p: q.p,
+        real: q.deep,
+        // don't show the prompt's own word as an answer (e.g. "Nonsense" for a word meaning nonsense)
+        easy: q.known.filter((k) => k.length >= 3 && !norm(q.p).includes(norm(k))),
+        fakes: q.fakes,
+        cat: pack.name,
+      }))
+  )
+);
+const PACK_INFO = PACKS.map((p) => ({ id: p.id, name: p.name, desc: p.desc, count: p.prompts.length }));
+
+function realityCheck(fibText, q) {
+  const n = norm(fibText);
+  if (n.length < 2) return "Type something first!";
+  for (const r of q.realSet) {
+    if (n === r) return "Plot twist: that's actually a REAL answer. Lies have to be fake!";
+    if (r.length >= 5 && (n.includes(r) || (n.length >= 5 && r.includes(n))))
+      return "Too close to a real answer. Make up something fake!";
+  }
+  return null;
+}
+
+function lanUrls() {
+  const out = [];
+  for (const list of Object.values(os.networkInterfaces()))
+    for (const a of list || []) if (a.family === "IPv4" && !a.internal) out.push(`http://${a.address}:${PORT}`);
+  return out;
+}
+
+// ---------- rooms ----------
+const rooms = new Map();
+
+function makeCode() {
+  const letters = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+  let code;
+  do code = Array.from({ length: 4 }, () => pick(letters)).join("");
+  while (rooms.has(code));
+  return code;
+}
+
+function newRoom() {
+  const room = {
+    code: makeCode(),
+    players: new Map(), // id -> player
+    order: [],
+    screens: new Set(), // TV screens watching this room
+    hostId: null,
+    phase: "lobby",
+    packs: PACKS.map((p) => p.id), // every category on by default
+    totalRounds: 6,
+    round: 0,
+    deck: [],
+    cur: null,
+    deadline: 0,
+    phaseStart: Date.now(),
+    timer: null,
+    lastActive: Date.now(),
+  };
+  rooms.set(room.code, room);
+  return room;
+}
+
+function cleanName(name) {
+  const n = String(name || "").replace(/\s+/g, " ").trim().slice(0, 14);
+  return n || "Mystery Suspect";
+}
+
+function addPlayer(room, name, ws) {
+  const id = rid(10);
+  const used = takenColors(room);
+  const p = {
+    id,
+    name: cleanName(name),
+    ws,
+    score: 0,
+    connected: true,
+    color: COLORS.find((c) => !used.has(c)) || pick(COLORS),
+  };
+  room.players.set(id, p);
+  room.order.push(id);
+  if (!room.hostId || !room.players.get(room.hostId)?.connected) room.hostId = id;
+  return p;
+}
+
+const takenColors = (room, exceptId) =>
+  new Set([...room.players.values()].filter((p) => p.connected && p.id !== exceptId).map((p) => p.color));
+
+const connectedPlayers = (room) => room.order.map((id) => room.players.get(id)).filter((p) => p && p.connected);
+
+function fixHost(room) {
+  const host = room.players.get(room.hostId);
+  if (host && host.connected) return;
+  const next = connectedPlayers(room)[0];
+  room.hostId = next ? next.id : null;
+}
+
+function clearTimer(room) {
+  if (room.timer) clearTimeout(room.timer);
+  room.timer = null;
+}
+function setPhase(room, phase, seconds, fn) {
+  clearTimer(room);
+  room.phase = phase;
+  room.phaseStart = Date.now();
+  room.deadline = seconds ? Date.now() + seconds * 1000 : 0;
+  if (seconds) room.timer = setTimeout(fn, seconds * 1000);
+}
+
+// ---------- game flow ----------
+function startGame(room, rounds) {
+  const pool = shuffle(room.packs.flatMap((id) => BANK[id] || []));
+  room.totalRounds = Math.max(3, Math.min(10, Number(rounds) || 6, pool.length));
+  room.deck = pool.slice(0, room.totalRounds);
+  room.round = 0;
+  for (const p of room.players.values()) p.score = 0;
+  nextRound(room);
+}
+
+function nextRound(room) {
+  room.round++;
+  if (room.round > room.totalRounds) return endGame(room);
+  const q = room.deck[room.round - 1];
+  room.cur = {
+    q,
+    prompt: q.p,
+    real: pick(q.deep),
+    final: room.round === room.totalRounds,
+    fibs: new Map(), // playerId -> text
+    options: [],
+    votes: new Map(), // playerId -> optionId
+    gains: {},
+    awards: [],
+  };
+  setPhase(room, "write", TIMES.write, () => toVote(room));
+  broadcast(room);
+}
+
+function toVote(room) {
+  const c = room.cur;
+  const opts = [{ id: rid(6), text: c.real, author: null }];
+  for (const [pid, text] of c.fibs) opts.push({ id: rid(6), text, author: pid });
+  c.options = shuffle(opts);
+  if (c.fibs.size === 0) return toReveal(room); // nobody lied, nothing to vote on
+  setPhase(room, "vote", TIMES.vote, () => toReveal(room));
+  broadcast(room);
+}
+
+function scoreRound(room) {
+  const c = room.cur;
+  const mult = c.final ? 2 : 1;
+  const gains = {};
+  const awards = [];
+  const add = (pid, n) => (gains[pid] = (gains[pid] || 0) + n * mult);
+
+  const votesFor = (opt) => [...c.votes.values()].filter((v) => v === opt.id).length;
+  const truth = c.options.find((o) => o.author === null);
+  const truthVotes = truth ? votesFor(truth) : 0;
+
+  for (const [voter, optId] of c.votes) {
+    const opt = c.options.find((o) => o.id === optId);
+    if (!opt) continue;
+    if (opt.author === null) add(voter, POINTS.foundTruth);
+    else if (opt.author !== voter) add(opt.author, POINTS.perFooled);
+  }
+
+  const lies = c.options.filter((o) => o.author !== null).map((o) => ({ o, v: votesFor(o) }));
+  const top = Math.max(0, ...lies.map((l) => l.v));
+  const topLies = lies.filter((l) => l.v === top);
+
+  // Most convincing lie: the single lie with the most votes (no ties)
+  if (top > 0 && topLies.length === 1) {
+    add(topLies[0].o.author, POINTS.mostConvincing);
+    awards.push({ pid: topLies[0].o.author, opt: topLies[0].o.id, label: "Most Convincing", pts: POINTS.mostConvincing * mult });
+  }
+  for (const { o, v } of lies) {
+    // Too good to be true: at least 2 people believed this lie, and more than believed the truth
+    if (v >= 2 && v > truthVotes) {
+      add(o.author, POINTS.tooGood);
+      o.tooGood = true;
+      awards.push({ pid: o.author, opt: o.id, label: "Too Good To Be True", pts: POINTS.tooGood * mult });
+    }
+    // Fooled everyone: every other voter picked this lie (needs at least 2 victims)
+    const otherVoters = [...c.votes.keys()].filter((pid) => pid !== o.author).length;
+    if (v >= 2 && v === otherVoters) {
+      add(o.author, POINTS.fooledEveryone);
+      awards.push({ pid: o.author, opt: o.id, label: "Fooled Everyone", pts: POINTS.fooledEveryone * mult });
+    }
+  }
+
+  for (const [pid, g] of Object.entries(gains)) {
+    const p = room.players.get(pid);
+    if (p) p.score += g;
+  }
+  c.gains = gains;
+  c.awards = awards;
+}
+
+function revealSeconds(room) {
+  const n = room.cur.options.length;
+  return REVEAL.intro + n * REVEAL.step + REVEAL.outro + TIMES.revealHold;
+}
+
+function toReveal(room) {
+  scoreRound(room);
+  setPhase(room, "reveal", revealSeconds(room), () => nextRound(room));
+  broadcast(room);
+}
+
+function endGame(room) {
+  setPhase(room, "final", 0);
+  broadcast(room);
+}
+
+function backToLobby(room) {
+  setPhase(room, "lobby", 0);
+  room.round = 0;
+  room.cur = null;
+  for (const p of room.players.values()) p.score = 0;
+  for (const id of [...room.order]) {
+    const p = room.players.get(id);
+    if (p && !p.connected) {
+      room.players.delete(id);
+      room.order = room.order.filter((x) => x !== id);
+    }
+  }
+  fixHost(room);
+  broadcast(room);
+}
+
+function checkAllDone(room) {
+  const live = connectedPlayers(room);
+  if (live.length === 0 || !room.cur) return;
+  const c = room.cur;
+  if (room.phase === "write" && live.every((p) => c.fibs.has(p.id))) toVote(room);
+  else if (room.phase === "vote" && live.every((p) => c.votes.has(p.id) || !canVote(room, p.id))) toReveal(room);
+}
+
+const canVote = (room, pid) => room.cur.options.some((o) => o.author !== pid);
+
+// ---------- state sent to each phone / screen ----------
+function stateFor(room, me) {
+  const c = room.cur;
+  const players = room.order
+    .map((id) => room.players.get(id))
+    .filter(Boolean)
+    .map((p) => ({
+      id: p.id,
+      name: p.name,
+      color: p.color,
+      score: p.score,
+      connected: p.connected,
+      host: p.id === room.hostId,
+      done: room.phase === "write" ? c.fibs.has(p.id) : room.phase === "vote" ? c.votes.has(p.id) : false,
+    }));
+
+  const s = {
+    code: room.code,
+    me: me ? me.id : null,
+    screen: !me,
+    screens: room.screens.size,
+    host: !!me && me.id === room.hostId,
+    phase: room.phase,
+    round: room.round,
+    totalRounds: room.totalRounds,
+    timeLeft: room.deadline ? Math.max(0, room.deadline - Date.now()) : 0,
+    elapsed: Date.now() - room.phaseStart,
+    reveal: REVEAL,
+    minPlayers: MIN_PLAYERS,
+    points: POINTS,
+    packs: room.packs,
+    packInfo: PACK_INFO,
+    colors: COLORS,
+    joinUrls: lanUrls(),
+    players,
+  };
+
+  if (c && room.phase !== "lobby" && room.phase !== "final") {
+    s.prompt = c.prompt;
+    s.final = c.final;
+    s.myFib = me ? c.fibs.get(me.id) || null : null;
+  }
+  if (room.phase === "vote") {
+    s.options = c.options.map((o) => ({ id: o.id, text: o.text, mine: !!me && o.author === me.id }));
+    s.myVote = me ? c.votes.get(me.id) || null : null;
+  }
+  if (room.phase === "reveal") {
+    s.options = c.options.map((o) => ({
+      id: o.id,
+      text: o.text,
+      real: o.author === null,
+      author: o.author,
+      tooGood: !!o.tooGood,
+      voters: [...c.votes].filter(([, v]) => v === o.id).map(([pid]) => pid),
+    }));
+    s.myVote = me ? c.votes.get(me.id) || null : null;
+    s.gains = c.gains;
+    s.awards = c.awards;
+  }
+  return s;
+}
+
+function send(ws, msg) {
+  if (ws && ws.readyState === 1) ws.send(JSON.stringify(msg));
+}
+function broadcast(room) {
+  room.lastActive = Date.now();
+  for (const p of room.players.values()) if (p.connected) send(p.ws, { type: "state", state: stateFor(room, p) });
+  for (const ws of room.screens) send(ws, { type: "state", state: stateFor(room, null) });
+}
+
+// ---------- server ----------
+const MIME = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon" };
+const PUBLIC = path.join(__dirname, "public");
+
+const server = http.createServer((req, res) => {
+  let url = decodeURIComponent((req.url || "/").split("?")[0]);
+  if (url === "/daily-bank.json") {
+    res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-cache" });
+    return res.end(DAILY_BANK);
+  }
+  if (url === "/") url = "/index.html";
+  const file = path.normalize(path.join(PUBLIC, url));
+  if (!file.startsWith(PUBLIC)) return res.writeHead(403).end();
+  fs.readFile(file, (err, data) => {
+    if (err) {
+      // unknown paths (like /ABCD room links or /tv) get the app
+      return fs.readFile(path.join(PUBLIC, "index.html"), (e2, html) => {
+        if (e2) return res.writeHead(404).end("Not found");
+        res.writeHead(200, { "Content-Type": "text/html" }).end(html);
+      });
+    }
+    res.writeHead(200, { "Content-Type": MIME[path.extname(file)] || "application/octet-stream" }).end(data);
+  });
+});
+
+const wss = new WebSocketServer({ server });
+
+wss.on("connection", (ws) => {
+  let room = null;
+  let me = null; // player (phones)
+  let isScreen = false;
+  const err = (msg) => send(ws, { type: "error", msg });
+
+  ws.on("message", (raw) => {
+    let m;
+    try {
+      m = JSON.parse(raw);
+    } catch {
+      return;
+    }
+
+    // ----- TV screens -----
+    if (m.type === "createScreen" || m.type === "watch") {
+      const r = m.type === "createScreen" ? newRoom() : rooms.get(String(m.code || "").toUpperCase().trim());
+      if (!r) return send(ws, { type: "watchFailed", msg: "No case with that code." });
+      room = r;
+      isScreen = true;
+      room.screens.add(ws);
+      send(ws, { type: "screenJoined", code: room.code });
+      return broadcast(room);
+    }
+
+    // ----- phones -----
+    if (m.type === "create") {
+      room = newRoom();
+      me = addPlayer(room, m.name, ws);
+      send(ws, { type: "joined", code: room.code, pid: me.id });
+      return broadcast(room);
+    }
+
+    if (m.type === "join" || m.type === "rejoin") {
+      const r = rooms.get(String(m.code || "").toUpperCase().trim());
+      if (!r) return m.type === "rejoin" ? send(ws, { type: "rejoinFailed" }) : err("No case with that code.");
+      const existing = m.pid && r.players.get(m.pid);
+      if (existing) {
+        if (existing.ws && existing.ws !== ws) try { existing.ws.close(); } catch {}
+        existing.ws = ws;
+        existing.connected = true;
+        if (m.name && m.type === "join") existing.name = cleanName(m.name);
+        room = r;
+        me = existing;
+        fixHost(room);
+        send(ws, { type: "joined", code: room.code, pid: me.id });
+        return broadcast(room);
+      }
+      if (m.type === "rejoin") return send(ws, { type: "rejoinFailed" });
+      if (connectedPlayers(r).length >= MAX_PLAYERS) return err("That case is full.");
+      const taken = [...r.players.values()].some((p) => p.connected && norm(p.name) === norm(m.name));
+      if (taken) return err("Someone in that case already has that name.");
+      room = r;
+      me = addPlayer(room, m.name, ws);
+      send(ws, { type: "joined", code: room.code, pid: me.id });
+      return broadcast(room);
+    }
+
+    if (!room || !me) return;
+    const isHost = me.id === room.hostId;
+    const c = room.cur;
+
+    switch (m.type) {
+      case "color":
+        if (!COLORS.includes(m.color)) return;
+        if (takenColors(room, me.id).has(m.color)) return err("Someone already picked that color.");
+        me.color = m.color;
+        return broadcast(room);
+
+      case "packs": {
+        if (!isHost || room.phase !== "lobby") return;
+        const ids = (Array.isArray(m.packs) ? m.packs : []).filter((id) => BANK[id]);
+        if (!ids.length) return err("Pick at least one pack.");
+        room.packs = [...new Set(ids)];
+        return broadcast(room);
+      }
+
+      case "start":
+        if (!isHost || room.phase !== "lobby") return;
+        if (connectedPlayers(room).length < MIN_PLAYERS) return err(`Need at least ${MIN_PLAYERS} suspects.`);
+        return startGame(room, m.rounds);
+
+      case "fib": {
+        if (room.phase !== "write" || c.fibs.has(me.id)) return;
+        const text = String(m.text || "").replace(/\s+/g, " ").trim().slice(0, 40);
+        const problem = realityCheck(text, c.q);
+        if (problem) return send(ws, { type: "fibRejected", msg: problem });
+        if (norm(text) === norm(c.real) || [...c.fibs.values()].some((f) => norm(f) === norm(text)))
+          return send(ws, { type: "fibRejected", msg: "Someone already wrote that one. Make up another!" });
+        c.fibs.set(me.id, text);
+        broadcast(room);
+        return checkAllDone(room);
+      }
+
+      case "vote": {
+        if (room.phase !== "vote" || c.votes.has(me.id)) return;
+        const opt = c.options.find((o) => o.id === m.optionId);
+        if (!opt || opt.author === me.id) return;
+        c.votes.set(me.id, opt.id);
+        broadcast(room);
+        return checkAllDone(room);
+      }
+
+      case "next":
+        if (!isHost) return;
+        if (room.phase === "reveal") return nextRound(room);
+        if (room.phase === "write") return toVote(room);
+        if (room.phase === "vote") return toReveal(room);
+        return;
+
+      case "lobby":
+        if (!isHost || room.phase !== "final") return;
+        return backToLobby(room);
+
+      case "leave":
+        room.players.delete(me.id);
+        room.order = room.order.filter((x) => x !== me.id);
+        fixHost(room);
+        broadcast(room);
+        if (room.phase === "write" || room.phase === "vote") checkAllDone(room);
+        room = null;
+        me = null;
+        return;
+    }
+  });
+
+  ws.on("close", () => {
+    if (!room) return;
+    if (isScreen) {
+      room.screens.delete(ws);
+      return;
+    }
+    if (!me || me.ws !== ws) return;
+    me.connected = false;
+    fixHost(room);
+    broadcast(room);
+    if (room.phase === "write" || room.phase === "vote") checkAllDone(room);
+  });
+});
+
+// clean up empty rooms
+setInterval(() => {
+  const now = Date.now();
+  for (const [code, r] of rooms) {
+    if (connectedPlayers(r).length === 0 && r.screens.size === 0 && now - r.lastActive > 10 * 60 * 1000) {
+      clearTimer(r);
+      rooms.delete(code);
+    }
+  }
+}, 60 * 1000);
+
+server.listen(PORT, () => {
+  console.log(`\n  🦎 Fibillion is running${FAST ? " (FAST test mode)" : ""}\n`);
+  console.log(`  On this computer:     http://localhost:${PORT}`);
+  console.log(`  TV / big screen:      http://localhost:${PORT}/tv`);
+  for (const u of lanUrls()) console.log(`  Phones on your Wi-Fi: ${u}`);
+  console.log("");
+});
+
+module.exports = { realityCheck, norm, BANK };
