@@ -556,3 +556,91 @@ body.tv .reveal-opt .t { font-size: 24px; }
 .note .nf { font-size: 13px; }
 .note .nf b { color: var(--red); }
 .note .np { margin-top: 4px; font-family: var(--type); font-size: 11px; color: var(--ink-soft); }
+
+/* ================= custom packs, lightning round, typewriter, shreds, TV spotlight ================= */
+
+/* typewriter: untyped letters keep their space so nothing jumps */
+.tw-rest { visibility: hidden; }
+.prompt .tw::after { content: ""; }
+
+/* lightning round */
+.pill.lightning { background: #f2c14e; color: var(--ink); }
+.finalstamp.lightning { color: #b07a00; border-color: #e0a800; background: #fff6d6; }
+.finalstamp .bolt { display: inline-block; margin-right: 6px; animation: bolt 1.2s ease-in-out infinite; }
+@keyframes bolt { 0%, 100% { transform: scale(1); } 10% { transform: scale(1.5) rotate(-10deg); } 20% { transform: scale(1); } }
+.hint {
+  margin: 10px auto 0; max-width: 360px; text-align: center; background: #fff8d8; border: 2px dashed var(--ink);
+  padding: 9px 12px; transform: rotate(-0.6deg); font-size: 14px; line-height: 1.35;
+}
+.hint span { display: block; color: var(--ink-soft); }
+.hint b { display: block; font-size: 20px; margin: 3px 0; color: var(--green); }
+
+/* lobby toggles */
+.pack.custom { border-style: dashed; }
+.small-btn { width: auto; align-self: flex-start; padding: 5px 10px; font-size: 12px; margin-top: -2px; }
+.toggle {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px; text-align: left;
+  background: #fff; color: var(--ink); box-shadow: 2px 2px 0 var(--ink); padding: 11px 12px; text-transform: none; letter-spacing: 0;
+}
+.toggle span { font-family: var(--type); font-size: 16px; letter-spacing: 1px; }
+.toggle small { font-family: var(--body); font-size: 12px; color: var(--ink-soft); text-align: right; }
+.toggle.on { background: #fff6d6; }
+
+/* custom pack editor */
+.pkex { font-size: 14px; background: #fff; border: 2px dashed var(--ink-soft); padding: 8px 10px; margin-top: 4px; }
+.pkex i { color: var(--green); }
+.pkrow { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; }
+.pkrow input { font-size: 16px; }
+.pkhead { display: flex; justify-content: space-between; align-items: center; font-family: var(--type); color: var(--ink-soft); }
+.pkdel { width: auto; padding: 3px 8px; font-size: 11px; }
+.center.small { text-align: center; font-size: 13px; }
+
+/* shredded paper confetti */
+.shreds { position: fixed; inset: 0; pointer-events: none; z-index: 60; overflow: hidden; }
+.shreds i {
+  position: absolute; top: -60px; border: 1px solid rgba(31, 27, 22, 0.35);
+  animation-name: shred; animation-timing-function: cubic-bezier(.25, .6, .45, 1); animation-fill-mode: both;
+}
+@keyframes shred {
+  from { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+  80% { opacity: 1; }
+  to { transform: translate(var(--dx), 110vh) rotate(var(--rot)); opacity: 0.2; }
+}
+
+/* TV: a spotlight sweeps across, then sits on whichever answer is being stamped */
+.sweep {
+  position: fixed; inset: 0; z-index: 40; pointer-events: none; overflow: hidden;
+}
+.sweep::before {
+  content: ""; position: absolute; top: -20%; left: -60%; width: 220%; height: 140%;
+  background: radial-gradient(ellipse 14% 38% at 50% 55%, rgba(255, 244, 200, 0.0) 0 70%, rgba(20, 15, 10, 0.5) 100%);
+  animation: sweep 1.35s ease-in-out both;
+}
+@keyframes sweep { from { transform: translateX(-30%); opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } to { transform: translateX(30%); opacity: 0; } }
+.stack.spot .reveal-opt { transition: opacity 0.25s, filter 0.25s; }
+.stack.spot .reveal-opt:not(.lit) { opacity: 0.45; filter: saturate(0.6); }
+.reveal-opt.lit { z-index: 5; box-shadow: 0 0 0 4px #ffe58a, 0 0 40px 10px rgba(255, 220, 120, 0.7); transform: scale(1.03) !important; transition: transform 0.2s; }
+
+/* ================= small-phone fixes ================= */
+/* stamps and splats animating past the edge must never make the page scroll sideways */
+html, body { overflow-x: clip; }
+#app { overflow-x: clip; overflow-y: visible; }
+
+/* long unbroken words wrap instead of running under stamps or off the card */
+.option, .reveal-opt .t, .myfib, .prompt, .hint b, .note .nf, .fact, .winner + .prompt { overflow-wrap: anywhere; }
+
+/* scoreboard: names shrink, scores stay on screen */
+.brow .nm { min-width: 0; overflow-wrap: anywhere; line-height: 1.2; }
+.brow .sc, .brow .gain, .brow .rank { flex: none; }
+
+/* topbar never wraps its buttons */
+.topbar { gap: 8px; }
+.topbar > * { white-space: nowrap; flex: none; }
+.topbar .logo.small { flex: 0 1 auto; min-width: 0; }
+@media (max-width: 360px) {
+  .topbar .back, .topbar .mute { padding: 6px 8px; font-size: 10px; letter-spacing: 1px; }
+  .topbar .pill { padding: 5px 7px; font-size: 11px; letter-spacing: 1px; }
+  .topbar .logo.small { font-size: 18px; }
+  .timer { min-width: 40px; font-size: 19px; }
+  .finalstamp { font-size: 13px; }
+}

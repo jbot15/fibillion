@@ -14,6 +14,7 @@ const PORT = Number(process.env.PORT) || 3000;
 const FAST = process.env.FAST === "1"; // short timers for testing
 const TIMES = {
   write: FAST ? 3 : 60,
+  lightning: FAST ? 3 : 25, // the lightning round's short writing time
   vote: FAST ? 3 : 30,
   revealHold: FAST ? 2 : 12, // seconds to look at scores after the stamps finish
 };
@@ -24,6 +25,12 @@ const MIN_PLAYERS = 3;
 const MAX_PLAYERS = 10;
 // Suspect colors (one per player, picked in the lobby)
 const COLORS = ["#e4572e", "#f2c14e", "#4caf50", "#3a86ff", "#9b5de5", "#ff8c42", "#17bebb", "#f15bb5", "#8ac926", "#b08968", "#5c6bc0", "#90a4ae"];
+
+const submitHits = new Map(); // ip -> recent Daily Case submissions
+setInterval(() => {
+  const now = Date.now();
+  for (const [ip, list] of submitHits) if (!list.some((t) => now - t < 60 * 60 * 1000)) submitHits.delete(ip);
+}, 10 * 60 * 1000);
 
 // ---------- helpers ----------
 const norm = (s) =>
@@ -116,6 +123,8 @@ function newRoom() {
     phase: "lobby",
     packs: PACKS.map((p) => p.id), // every category on by default
     totalRounds: 6,
+    custom: [], // the host's own prompts: [{ p, deep: [real answers] }]
+    lightning: true, // one quick double-points round in the middle of the game
     round: 0,
     deck: [],
     cur: null,
@@ -136,13 +145,15 @@ function cleanName(name) {
 function addPlayer(room, name, ws) {
   const id = rid(10);
   const used = takenColors(room);
+  // also skip colors held by players who dropped out for a moment, so nobody comes back to a twin
+  const everUsed = new Set([...room.players.values()].map((x) => x.color));
   const p = {
     id,
     name: cleanName(name),
     ws,
     score: 0,
     connected: true,
-    color: COLORS.find((c) => !used.has(c)) || pick(COLORS),
+    color: COLORS.find((c) => !everUsed.has(c)) || COLORS.find((c) => !used.has(c)) || pick(COLORS),
   };
   room.players.set(id, p);
   room.order.push(id);
@@ -174,10 +185,39 @@ function setPhase(room, phase, seconds, fn) {
   if (seconds) room.timer = setTimeout(fn, seconds * 1000);
 }
 
+// The host's own prompts, shaped like the built-in ones
+function customBank(room) {
+  return room.custom.map((c) => ({ p: c.p, deep: c.deep, known: [], fakes: [], facts: {}, pack: "custom", realSet: [...new Set(c.deep.map(norm))].filter(Boolean) }));
+}
+function poolFor(room) {
+  return room.packs.flatMap((id) => (id === "custom" ? customBank(room) : BANK[id] || []));
+}
+// clean up a custom pack sent by the host; returns { prompts } or { error }
+function cleanCustom(list) {
+  if (!Array.isArray(list)) return { error: "Couldn't read that pack." };
+  const out = [];
+  for (const item of list.slice(0, 40)) {
+    const p = String((item && item.p) || "").replace(/\s+/g, " ").trim().slice(0, 90);
+    const answers = (Array.isArray(item && item.answers) ? item.answers : [])
+      .map((a) => String(a || "").replace(/\s+/g, " ").trim().slice(0, 40))
+      .filter(Boolean);
+    const seen = new Set();
+    const deep = answers.filter((a) => { const k = norm(a); if (!k || seen.has(k)) return false; seen.add(k); return true; }).slice(0, 8);
+    if (!p && !deep.length) continue;
+    if (!p) return { error: "One of your prompts is empty." };
+    if (!deep.length) return { error: `Add a real answer for "${p.slice(0, 30)}".` };
+    if (isBad(p) || deep.some(isBad)) return { error: "Keep it clean. Check your prompts." };
+    out.push({ p, deep });
+  }
+  return { prompts: out };
+}
+
 // ---------- game flow ----------
 function startGame(room, rounds) {
-  const pool = shuffle(room.packs.flatMap((id) => BANK[id] || []));
-  room.totalRounds = Math.max(3, Math.min(10, Number(rounds) || 6, pool.length));
+  const pool = shuffle(poolFor(room));
+  room.totalRounds = Math.min(pool.length, Math.max(3, Math.min(10, Number(rounds) || 6)));
+  // which round is the lightning round (never the first or the final one)
+  room.lightningRound = room.lightning && room.totalRounds >= 3 ? Math.floor(room.totalRounds / 2) + 1 : 0;
   room.deck = pool.slice(0, room.totalRounds);
   room.round = 0;
   for (const p of room.players.values()) p.score = 0;
@@ -188,19 +228,25 @@ function nextRound(room) {
   room.round++;
   if (room.round > room.totalRounds) return endGame(room);
   const q = room.deck[room.round - 1];
+  const lightning = room.round === room.lightningRound && room.round !== room.totalRounds;
+  const real = pick(q.deep.filter((d) => q.facts && q.facts[d]).length ? q.deep.filter((d) => q.facts[d]) : q.deep);
+  const others = q.deep.filter((d) => d !== real);
   room.cur = {
     q,
     prompt: q.p,
     // prefer a real answer that comes with a fun fact
-    real: pick(q.deep.filter((d) => q.facts && q.facts[d]).length ? q.deep.filter((d) => q.facts[d]) : q.deep),
+    real,
     final: room.round === room.totalRounds,
+    lightning,
+    // lightning round: everyone gets a DIFFERENT real answer as a style hint
+    hint: lightning && others.length ? pick(others) : null,
     fibs: new Map(), // playerId -> text
     options: [],
     votes: new Map(), // playerId -> optionId
     gains: {},
     awards: [],
   };
-  setPhase(room, "write", TIMES.write, () => toVote(room));
+  setPhase(room, "write", lightning ? TIMES.lightning : TIMES.write, () => toVote(room));
   broadcast(room);
 }
 
@@ -216,7 +262,7 @@ function toVote(room) {
 
 function scoreRound(room) {
   const c = room.cur;
-  const mult = c.final ? 2 : 1;
+  const mult = c.final || c.lightning ? 2 : 1;
   const gains = {};
   const awards = [];
   const add = (pid, n) => (gains[pid] = (gains[pid] || 0) + n * mult);
@@ -338,14 +384,22 @@ function stateFor(room, me) {
     points: POINTS,
     packs: room.packs,
     packInfo: PACK_INFO,
+    customCount: room.custom.length,
+    lightningOn: room.lightning,
     colors: COLORS,
     joinUrls: lanUrls(),
     players,
   };
 
+  // only the host sees the custom pack's answers (everyone else would be spoiled)
+  if (room.phase === "lobby" && me && me.id === room.hostId) s.customPack = room.custom.map((x) => ({ p: x.p, answers: x.deep }));
+
   if (c && room.phase !== "lobby" && room.phase !== "final") {
     s.prompt = c.prompt;
     s.final = c.final;
+    s.lightning = c.lightning;
+    s.custom = c.q.pack === "custom";
+    if (room.phase === "write") s.hint = c.hint;
     s.myFib = me ? c.fibs.get(me.id) || null : null;
   }
   if (room.phase === "vote") {
@@ -432,8 +486,18 @@ const server = http.createServer(async (req, res) => {
 
   // Daily Case results: POST /api/daily  {n, client, picks, score}   GET /api/daily/123
   if (url === "/api/daily" && req.method === "POST") {
+    // limit how many results one visitor can send, so nobody can flood the stats
+    const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",")[0].trim();
+    const now = Date.now();
+    const hits = (submitHits.get(ip) || []).filter((t) => now - t < 60 * 60 * 1000);
+    if (hits.length >= 20) return sendJson(res, 429, { ok: false });
+    hits.push(now);
+    submitHits.set(ip, hits);
     try {
       const b = JSON.parse(await readBody(req));
+      // no results for cases that haven't happened yet (a day of slack for time zones)
+      const today = Math.floor((now - Date.UTC(2026, 11, 13)) / 86400000) + 1;
+      if (!(Number(b.n) >= 1 && Number(b.n) <= today + 1)) return sendJson(res, 400, { ok: false });
       const ok = await dailyStats.submit(Number(b.n), String(b.client || ""), b.picks, Number(b.score));
       if (!ok) return sendJson(res, 400, { ok: false });
       return sendJson(res, 200, { ok: true, stats: await dailyStats.stats(Number(b.n)) });
@@ -488,6 +552,7 @@ wss.on("connection", (ws) => {
   let isScreen = false;
   const err = (msg) => send(ws, { type: "error", msg });
 
+  ws.on("error", () => {}); // a broken connection must never take the server down
   ws.on("message", (raw) => {
     let m;
     try {
@@ -495,6 +560,15 @@ wss.on("connection", (ws) => {
     } catch {
       return;
     }
+    if (!m || typeof m !== "object" || Array.isArray(m) || typeof m.type !== "string") return;
+    try {
+      handleMessage(m);
+    } catch (e) {
+      console.error("Message error:", m.type, e && e.message);
+    }
+  });
+
+  function handleMessage(m) {
 
     // ----- TV screens -----
     if (m.type === "createScreen" || m.type === "watch") {
@@ -533,6 +607,17 @@ wss.on("connection", (ws) => {
         return broadcast(room);
       }
       if (m.type === "rejoin") return send(ws, { type: "rejoinFailed" });
+      // same name as someone who dropped out (new phone, cleared browser): give them their seat and score back
+      const ghost = [...r.players.values()].find((p) => !p.connected && norm(p.name) === norm(cleanName(m.name)));
+      if (ghost) {
+        ghost.ws = ws;
+        ghost.connected = true;
+        room = r;
+        me = ghost;
+        fixHost(room);
+        send(ws, { type: "joined", code: room.code, pid: me.id });
+        return broadcast(room);
+      }
       if (connectedPlayers(r).length >= MAX_PLAYERS) return err("That case is full.");
       const taken = [...r.players.values()].some((p) => p.connected && norm(p.name) === norm(m.name));
       if (taken) return err("Someone in that case already has that name.");
@@ -555,15 +640,32 @@ wss.on("connection", (ws) => {
 
       case "packs": {
         if (!isHost || room.phase !== "lobby") return;
-        const ids = (Array.isArray(m.packs) ? m.packs : []).filter((id) => BANK[id]);
+        const ids = (Array.isArray(m.packs) ? m.packs : []).filter((id) => BANK[id] || (id === "custom" && room.custom.length));
         if (!ids.length) return err("Pick at least one pack.");
         room.packs = [...new Set(ids)];
         return broadcast(room);
       }
 
+      case "custom": {
+        if (!isHost || room.phase !== "lobby") return;
+        const r = cleanCustom(m.prompts);
+        if (r.error) return err(r.error);
+        room.custom = r.prompts;
+        if (!room.custom.length) room.packs = room.packs.filter((id) => id !== "custom");
+        else if (m.use && !room.packs.includes("custom")) room.packs.push("custom");
+        if (!room.packs.length) room.packs = PACKS.map((p) => p.id);
+        return broadcast(room);
+      }
+
+      case "lightning":
+        if (!isHost || room.phase !== "lobby") return;
+        room.lightning = !!m.on;
+        return broadcast(room);
+
       case "start":
         if (!isHost || room.phase !== "lobby") return;
         if (connectedPlayers(room).length < MIN_PLAYERS) return err(`Need at least ${MIN_PLAYERS} suspects.`);
+        if (poolFor(room).length < 3) return err("Add at least 3 prompts to your pack, or turn on another pack.");
         return startGame(room, m.rounds);
 
       case "fib": {
@@ -625,7 +727,7 @@ wss.on("connection", (ws) => {
         me = null;
         return;
     }
-  });
+  }
 
   ws.on("close", () => {
     if (!room) return;
@@ -651,6 +753,10 @@ setInterval(() => {
     }
   }
 }, 60 * 1000);
+
+// last line of defense: log it and keep every other game running
+process.on("uncaughtException", (e) => console.error("Unexpected error:", e && e.stack));
+process.on("unhandledRejection", (e) => console.error("Unexpected rejection:", e));
 
 server.listen(PORT, () => {
   console.log(`\n  🦎 Fibillion is running${FAST ? " (FAST test mode)" : ""}\n`);

@@ -17,6 +17,11 @@
   let revealTimer = null;
   let lastStampKey = ""; // which stamp we last played a sound for
   let lastTick = -1;
+  let editingPack = false; // host is writing a custom pack
+  let packDraft = null; // [{ p, answers }] while editing
+  let sentSavedPackFor = ""; // room code we already loaded the host's saved pack into
+  let sweptKey = ""; // TV spotlight sweep already played for this round
+  let confettiKey = ""; // shreds already thrown for this game/case
   const D = { view: null, n: 0, qs: null, prog: null, showing: null, archive: false, global: null, tutHome: false }; // Daily Case state
 
   // ---------- helpers ----------
@@ -114,6 +119,38 @@
         tone(c, "sine", 1976, 1976, t + 0.06, 0.9, 0.12);
       }),
       tick: play((c, t) => tone(c, "square", 1250, 1250, t, 0.04, 0.05)),
+      // typewriter: a soft key clack while a prompt types itself out
+      key: play((c, t) => {
+        const n = noise(c, 0.022);
+        const f = c.createBiquadFilter();
+        f.type = "bandpass";
+        f.frequency.value = 1800 + Math.random() * 1400;
+        f.Q.value = 1.4;
+        const g = c.createGain();
+        g.gain.setValueAtTime(0.16, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.022);
+        n.connect(f).connect(g).connect(c.destination);
+        n.start(t);
+        tone(c, "square", 140 + Math.random() * 40, 90, t, 0.02, 0.025);
+      }),
+      // the little bell at the end of the line
+      bell: play((c, t) => {
+        tone(c, "sine", 2637, 2637, t, 0.5, 0.07);
+        tone(c, "sine", 3951, 3951, t, 0.25, 0.03);
+      }),
+      // paper shreds flying
+      shred: play((c, t) => {
+        const n = noise(c, 0.5);
+        const f = c.createBiquadFilter();
+        f.type = "highpass";
+        f.frequency.value = 2500;
+        const g = c.createGain();
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(0.18, t + 0.06);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.5);
+        n.connect(f).connect(g).connect(c.destination);
+        n.start(t);
+      }),
       // soft button click
       press: play((c, t) => {
         const n = noise(c, 0.025);
@@ -181,6 +218,65 @@
 
   // Fibby the chameleon: hand-inked look with boiling lines and off-register color.
   // Blinks, glances around, and cycles colors while it is lying.
+  // ---- typewriter: a prompt types itself out the first time it's shown ----
+  const TYPE_MS = 34;
+  const typed = { key: "", text: "", t0: 0, n: 0, raf: 0 };
+  function typeIn(key, text) {
+    if (typed.key !== key) {
+      typed.key = key;
+      typed.text = text;
+      typed.t0 = performance.now();
+      typed.n = 0;
+      cancelAnimationFrame(typed.raf);
+      typed.raf = requestAnimationFrame(typeLoop);
+    }
+    const n = Math.min(text.length, Math.floor((performance.now() - typed.t0) / TYPE_MS));
+    return `<span class="tw">${esc(text.slice(0, n))}</span><span class="tw-rest" aria-hidden="true">${esc(text.slice(n))}</span>`;
+  }
+  function typeLoop() {
+    const { text } = typed;
+    const n = Math.min(text.length, Math.floor((performance.now() - typed.t0) / TYPE_MS));
+    if (n > typed.n) {
+      // one clack for every couple of letters (not for spaces)
+      const added = text.slice(typed.n, n);
+      if (/\S/.test(added) && (n % 2 === 0 || n === text.length)) sfx.key();
+      typed.n = n;
+      const tw = app.querySelector(".tw");
+      const rest = app.querySelector(".tw-rest");
+      if (tw && rest) {
+        tw.textContent = text.slice(0, n);
+        rest.textContent = text.slice(n);
+      }
+      if (n === text.length) setTimeout(sfx.bell, 60);
+    }
+    if (n < text.length) typed.raf = requestAnimationFrame(typeLoop);
+  }
+
+  // ---- shredded-paper confetti ----
+  function shreds() {
+    const box = document.createElement("div");
+    box.className = "shreds";
+    const colors = ["#fbf6e8", "#fffdf6", "#f4ecd6", "#e8dcc0", "#ffffff", "#c8322b"];
+    let html = "";
+    for (let i = 0; i < 70; i++) {
+      const w = 5 + Math.random() * 5, h = 22 + Math.random() * 26;
+      const lined = Math.random() < 0.5;
+      html += `<i style="left:${Math.random() * 100}%;width:${w}px;height:${h}px;background:${colors[i % colors.length]};${lined ? "background-image:repeating-linear-gradient(transparent 0 5px, rgba(70,120,170,.3) 5px 6px);" : ""}--dx:${(Math.random() * 160 - 80).toFixed(0)}px;--rot:${(Math.random() * 900 - 450).toFixed(0)}deg;animation-delay:${(Math.random() * 0.9).toFixed(2)}s;animation-duration:${(2.4 + Math.random() * 1.8).toFixed(2)}s"></i>`;
+    }
+    box.innerHTML = html;
+    document.body.appendChild(box);
+    sfx.shred();
+    setTimeout(() => box.remove(), 5500);
+  }
+
+  // ---- TV: a spotlight sweeps across the answers before the stamps start ----
+  function sweep() {
+    const el = document.createElement("div");
+    el.className = "sweep";
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 1500);
+  }
+
   // a quick bump of the whole screen when a stamp lands
   function thump(big) {
     app.classList.remove("thump", "thump-big");
@@ -652,7 +748,7 @@
       <div class="sqrow">${squares(D.qs, picks, i)}</div>
       <div class="card">
         <div class="catlabel">${esc(q.cat)} · ${i + 1} of ${PER_DAY}</div>
-        <div class="prompt">${esc(q.p)}</div>
+        <div class="prompt">${typeIn(`d${D.n}-${i}`, q.p)}</div>
         ${
           answered
             ? `<div class="reactrow">
@@ -709,6 +805,7 @@
         }
         render();
         window.scrollTo(0, 0);
+        if (D.view === "results" && caseScore(D.qs, D.prog.picks) === PER_DAY) setTimeout(shreds, 350);
       };
   }
 
@@ -1194,7 +1291,11 @@
   }
 
   function topbar() {
-    const pill = S.final ? `<div class="pill final">FINAL ROUND ×2</div>` : `<div class="pill">ROUND ${S.round}/${S.totalRounds}</div>`;
+    const pill = S.final
+      ? `<div class="pill final">FINAL ROUND ×2</div>`
+      : S.lightning
+      ? `<div class="pill final lightning">⚡ ${S.round}/${S.totalRounds} ×2</div>`
+      : `<div class="pill">ROUND ${S.round}/${S.totalRounds}</div>`;
     return `
       <div class="topbar">
         <div class="logo small">FIB<span>ILLION</span></div>
@@ -1261,7 +1362,9 @@
     const screens = TV
       ? { lobby: renderTvLobby, write: renderTvWrite, vote: renderVote, reveal: renderReveal, final: renderFinal }
       : { lobby: renderLobby, write: renderWrite, vote: renderVote, reveal: renderReveal, final: renderFinal };
-    (screens[S.phase] || renderHome)();
+    if (S.phase !== "lobby" || !S.host) editingPack = false;
+    if (S.phase !== "final") confettiKey = "";
+    (editingPack ? renderPackEditor : screens[S.phase] || renderHome)();
     wireMute();
     tick();
   }
@@ -1316,7 +1419,82 @@
   }
 
   function packSummary() {
-    return S.packInfo.filter((p) => S.packs.includes(p.id)).map((p) => esc(p.name)).join(" · ");
+    const names = S.packInfo.filter((p) => S.packs.includes(p.id)).map((p) => esc(p.name));
+    if (S.packs.includes("custom")) names.push("The host's own pack");
+    return names.join(" · ");
+  }
+
+  // ---- the host's own prompt pack ----
+  function savedPack() {
+    try {
+      const v = JSON.parse(localStorage.getItem("fib_custom"));
+      if (Array.isArray(v)) return v.filter((r) => r && typeof r.p === "string");
+    } catch {}
+    return [];
+  }
+  function openPackEditor() {
+    const fromRoom = (S.customPack || []).map((r) => ({ p: r.p, answers: r.answers.join(", ") }));
+    packDraft = fromRoom.length ? fromRoom : savedPack().length ? savedPack() : [];
+    while (packDraft.length < 3) packDraft.push({ p: "", answers: "" });
+    editingPack = true;
+    render();
+    window.scrollTo(0, 0);
+  }
+  function renderPackEditor() {
+    const active = document.activeElement;
+    const focus = active && active.dataset && active.dataset.f ? { f: active.dataset.f, i: active.dataset.i, a: active.selectionStart, b: active.selectionEnd } : null;
+    app.innerHTML = `
+      <div class="topbar">
+        <button class="ghost back" id="pkback">← Lobby</button>
+        <div class="pill">YOUR OWN PACK</div>
+        ${muteBtn()}
+      </div>
+      <div class="card">
+        <h2>WRITE YOUR OWN PROMPTS</h2>
+        <p class="muted" style="margin-top:-4px">Inside jokes, family trivia, anything about your group. Write a prompt and its <b>real</b> answers, separated by commas. Players get one real answer and fake the rest.</p>
+        <div class="pkex"><b>Example:</b> "Name something Grandpa always says" → <i>Back in my day, Who touched the thermostat</i></div>
+      </div>
+      <div class="stack pklist">
+        ${packDraft
+          .map(
+            (r, i) => `<div class="card pkrow">
+              <div class="pkhead"><span>#${i + 1}</span><button class="ghost pkdel" data-i="${i}" aria-label="Remove prompt ${i + 1}">Remove</button></div>
+              <input type="text" data-f="p" data-i="${i}" maxlength="90" placeholder="Name something Grandpa always says" value="${esc(r.p)}" autocomplete="off" />
+              <input type="text" data-f="answers" data-i="${i}" maxlength="200" placeholder="Real answers, separated by commas" value="${esc(r.answers)}" autocomplete="off" />
+            </div>`
+          )
+          .join("")}
+      </div>
+      <button class="alt" id="pkadd" ${packDraft.length >= 40 ? "disabled" : ""}>+ Add a prompt</button>
+      <button id="pksave">Save and use this pack</button>
+      <p class="muted center small">Saved on this phone, so it's ready next time you host.</p>`;
+    app.querySelectorAll(".pkrow input").forEach((el) => {
+      el.oninput = () => { packDraft[+el.dataset.i][el.dataset.f] = el.value; };
+    });
+    app.querySelectorAll(".pkdel").forEach((b) => (b.onclick = () => { packDraft.splice(+b.dataset.i, 1); if (!packDraft.length) packDraft.push({ p: "", answers: "" }); render(); }));
+    $("#pkadd").onclick = () => {
+      packDraft.push({ p: "", answers: "" });
+      render();
+      const last = app.querySelectorAll('.pkrow input[data-f="p"]');
+      if (last.length) last[last.length - 1].focus();
+    };
+    $("#pkback").onclick = () => { editingPack = false; render(); };
+    $("#pksave").onclick = () => {
+      const rows = packDraft.filter((r) => r.p.trim() || r.answers.trim());
+      const bad = rows.find((r) => !r.p.trim() || !r.answers.split(",").some((a) => a.trim()));
+      if (bad) return toast(!bad.p.trim() ? "One of your prompts is empty." : `Add a real answer for "${bad.p.trim().slice(0, 30)}".`);
+      if (rows.length < 1) return toast("Write at least one prompt.");
+      localStorage.setItem("fib_custom", JSON.stringify(rows));
+      send({ type: "custom", use: true, prompts: rows.map((r) => ({ p: r.p, answers: r.answers.split(",") })) });
+      editingPack = false;
+      sfx.thud();
+      toast(rows.length < 3 ? "Pack saved. Turn on another pack too, or add more prompts (3+ to play it alone)." : `Pack saved: ${rows.length} prompts.`);
+      render();
+    };
+    if (focus) {
+      const el = app.querySelector(`.pkrow input[data-f="${focus.f}"][data-i="${focus.i}"]`);
+      if (el) { el.focus(); try { el.setSelectionRange(focus.a, focus.b); } catch {} }
+    }
   }
 
   function renderLobby() {
@@ -1366,8 +1544,13 @@
                   )
                   .join("")}
               </div>
+              <button class="pack custom ${S.packs.includes("custom") ? "on" : ""}" id="custompack">
+                <b>✎ Your own pack</b><span>${S.customCount ? `${S.customCount} prompt${S.customCount === 1 ? "" : "s"} · tap to ${S.packs.includes("custom") ? "turn off" : "turn on"}` : "Write prompts about your own group"}</span>
+              </button>
+              ${S.customCount ? `<button class="ghost small-btn" id="editpack">Edit your pack</button>` : ""}
               <label>Rounds</label>
               <div class="seg">${[4, 6, 8, 10].map((r) => `<button data-r="${r}" class="${r === rounds ? "on" : ""}">${r}</button>`).join("")}</div>
+              <button class="toggle ${S.lightningOn ? "on" : ""}" id="lightning"><span>⚡ Lightning round</span><small>${S.lightningOn ? "On: one quick round, double points" : "Off"}</small></button>
               <button id="start" ${enough ? "" : "disabled"}>${enough ? "Begin interrogation" : `Need ${need} more suspect${need === 1 ? "" : "s"}`}</button>
             </div>`
           : `<div class="card center">
@@ -1390,7 +1573,21 @@
         })
     );
     app.querySelectorAll(".cz:not([disabled])").forEach((b) => (b.onclick = () => { sfx.pop(); send({ type: "color", color: b.dataset.c }); }));
-    app.querySelectorAll(".pack").forEach(
+    if ($("#custompack"))
+      $("#custompack").onclick = () => {
+        if (!S.customCount) return openPackEditor();
+        const next = S.packs.includes("custom") ? S.packs.filter((x) => x !== "custom") : [...S.packs, "custom"];
+        if (!next.length) return toast("Pick at least one pack.");
+        send({ type: "packs", packs: next });
+      };
+    if ($("#editpack")) $("#editpack").onclick = openPackEditor;
+    if ($("#lightning")) $("#lightning").onclick = () => send({ type: "lightning", on: !S.lightningOn });
+    // bring the host's saved pack into a new room (ready, but not switched on)
+    if (S.host && !S.customCount && sentSavedPackFor !== S.code && savedPack().length) {
+      sentSavedPackFor = S.code;
+      send({ type: "custom", use: false, prompts: savedPack().map((r) => ({ p: r.p, answers: String(r.answers).split(",") })) });
+    }
+    app.querySelectorAll(".pack:not(.custom)").forEach(
       (b) =>
         (b.onclick = () => {
           const id = b.dataset.p;
@@ -1405,7 +1602,12 @@
   }
 
   function finalBanner() {
-    return S.final ? `<div class="finalstamp">FINAL INTERROGATION<small>DOUBLE POINTS</small></div>` : "";
+    if (S.final) return `<div class="finalstamp">FINAL INTERROGATION<small>DOUBLE POINTS</small></div>`;
+    if (S.lightning) return `<div class="finalstamp lightning"><span class="bolt">⚡</span>LIGHTNING ROUND<small>${S.phase === "write" ? "25 SECONDS · " : ""}DOUBLE POINTS</small></div>`;
+    return "";
+  }
+  function hintBox() {
+    return S.hint ? `<div class="hint"><span>A different real answer, for reference:</span><b>${esc(S.hint)}</b><span>Write a lie that fits right in.</span></div>` : "";
   }
 
   function renderWrite() {
@@ -1416,8 +1618,8 @@
       ${topbar()}
       <div class="card">
         ${finalBanner()}
-        <div class="prompt">${esc(S.prompt)}</div>
-        <p class="instruct">One true, obscure answer is on file. Write a <b>fake</b> one that sounds just as real.</p>
+        <div class="prompt">${typeIn(`p${S.code}-${S.round}`, S.prompt)}</div>
+        ${S.hint ? hintBox() : `<p class="instruct">${S.custom ? "This one's from the host's own pack." : "One true, obscure answer is on file."} Write a <b>fake</b> one that sounds just as real.</p>`}
       </div>
       ${
         mine
@@ -1467,7 +1669,7 @@
       ${topbar()}
       <div class="card">
         ${finalBanner()}
-        <div class="prompt">${esc(S.prompt)}</div>
+        <div class="prompt">${typeIn(`p${S.code}-${S.round}`, S.prompt)}</div>
         <p class="instruct">${TV ? "Vote on your phone." : ""} Only <b>one</b> of these statements is true. Which one?</p>
       </div>
       <div class="stack ${TV ? "optgrid" : ""}">
@@ -1522,6 +1724,13 @@
       }
     }
 
+    const showScreen = isShowScreen();
+    if (showScreen && t < R.intro && sweptKey !== `${S.code}-${S.round}`) {
+      sweptKey = `${S.code}-${S.round}`;
+      sweep();
+    }
+    const litIdx = showScreen && step > 0 && t - (R.intro + (step - 1) * R.step) < R.step * 0.85 && !done ? step - 1 : -1;
+
     const realOpt = ordered.find((o) => o.real);
     let banner = "";
     if (!TV && done) {
@@ -1546,16 +1755,16 @@
       ${topbar()}
       <div class="card">
         ${finalBanner()}
-        <div class="prompt" style="font-size:${TV ? 30 : 22}px">${esc(S.prompt)}</div>
+        <div class="prompt" style="font-size:${TV ? 30 : 22}px">${typeIn(`p${S.code}-${S.round}`, S.prompt)}</div>
         ${step === 0 ? `<div class="analyzing">RUNNING THE POLYGRAPH…</div>` : banner}
       </div>
-      <div class="stack ${TV ? "optgrid" : ""}">
+      <div class="stack ${TV ? "optgrid" : ""} ${litIdx >= 0 ? "spot" : ""}">
         ${ordered
           .map((o, i) => {
             const shown = i < step;
             const author = o.author ? player(o.author) : null;
             const aw = shown && done ? awardsFor(o.id) : [];
-            return `<div class="reveal-opt ${shown ? (o.real ? "real" : "lie") : "pending"}">
+            return `<div class="reveal-opt ${shown ? (o.real ? "real" : "lie") : "pending"} ${i === litIdx ? "lit" : ""}">
               <div class="t">${esc(o.text)}</div>
               ${
                 shown
@@ -1590,9 +1799,20 @@
     } else if (t < doneAt + 0.5) {
       revealTimer = setTimeout(render, 600); // drop the "fresh" slam class
     }
+    // TV spotlight: re-render once it should move off the stamped answer
+    if (litIdx >= 0) {
+      clearTimeout(revealTimer);
+      const off = R.intro + (step - 1) * R.step + R.step * 0.85;
+      const nextBeat = step < n ? R.intro + step * R.step : doneAt;
+      revealTimer = setTimeout(render, Math.max(30, (Math.min(off, nextBeat) - t) * 1000 + 20));
+    }
   }
 
   function renderFinal() {
+    if (!confettiKey) {
+      confettiKey = "thrown";
+      setTimeout(shreds, 500);
+    }
     const list = [...S.players].sort((a, b) => b.score - a.score);
     const winner = list[0];
     app.innerHTML = `
@@ -1677,8 +1897,8 @@
       ${topbar()}
       <div class="card">
         ${finalBanner()}
-        <div class="prompt">${esc(S.prompt)}</div>
-        <p class="instruct">Write a <b>fake</b> answer on your phone that sounds real.</p>
+        <div class="prompt">${typeIn(`p${S.code}-${S.round}`, S.prompt)}</div>
+        ${S.lightning ? `<p class="instruct">Quick! <b>25 seconds</b> to write a lie. Everyone got a real answer as a hint.</p>` : `<p class="instruct">Write a <b>fake</b> answer on your phone that sounds real.</p>`}
       </div>
       ${fibby(true)}
       <div class="card">
