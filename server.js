@@ -511,9 +511,46 @@ function readBody(req, limit = 4096) {
 
 // index.html gets the real site address filled in, so link previews (iMessage, Discord...) work
 let INDEX_HTML = null;
+const escAttr = (t) => String(t).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+// challenge links (/?c=12&from=Jack) get their own preview: who sent it and what they scored
+async function challengePreview(req) {
+  try {
+    const q = new URL(req.url, "http://x").searchParams;
+    const n = Number(q.get("c"));
+    if (!Number.isInteger(n) || n < 1 || n > todayCase()) return null;
+    const from = String(q.get("from") || "");
+    if (!from || !accounts.USERNAME_RE.test(from)) return { title: `Fibillion Case #${n}`, desc: "Four answers are real. One is a lie. Can you spot the fake in all seven?", img: "og.png", n, from: "" };
+    const info = await Promise.race([accounts.challengeInfo(from, n), new Promise((r) => setTimeout(() => r(undefined), 1500))]);
+    if (info === undefined) return { title: `⚔️ You've been challenged to Fibillion Case #${n}`, desc: "Same seven prompts. Can you spot more fakes?", img: "og-challenge.png", n, from };
+    if (!info) return null;
+    const name = info.username;
+    return info.score != null
+      ? { title: `⚔️ ${name} scored ${info.score}/7 on Fibillion Case #${n}`, desc: `Same seven prompts. Can you beat ${name}? Four answers are real, one is a lie.`, img: "og-challenge.png", n, from: name }
+      : { title: `⚔️ ${name} challenged you to Fibillion Case #${n}`, desc: "Same seven prompts. Four answers are real, one is a lie. Can you spot the fakes?", img: "og-challenge.png", n, from: name };
+  } catch {
+    return null;
+  }
+}
+function previewHtml(html, origin, p) {
+  if (!p) return html;
+  const T = escAttr(p.title), Dd = escAttr(p.desc);
+  const url = `${origin}/?c=${p.n}${p.from ? `&amp;from=${encodeURIComponent(p.from)}` : ""}`;
+  return html
+    .replace(/<title>[^<]*<\/title>/, `<title>${T}</title>`)
+    .replace(/(property="og:title" content=")[^"]*/, `$1${T}`)
+    .replace(/(name="twitter:title" content=")[^"]*/, `$1${T}`)
+    .replace(/(property="og:description" content=")[^"]*/, `$1${Dd}`)
+    .replace(/(name="twitter:description" content=")[^"]*/, `$1${Dd}`)
+    .replace(/(property="og:url" content=")[^"]*/, `$1${url}`)
+    .replace(/(property="og:image" content=")[^"]*/, `$1${origin}/${p.img}`)
+    .replace(/(name="twitter:image" content=")[^"]*/, `$1${origin}/${p.img}`)
+    .replace(/(property="og:image:alt" content=")[^"]*/, `$1${p.from ? "Fibillion challenge: a cartoon chameleon next to the words You've been challenged" : "Fibillion: a cartoon chameleon on a branch"}`);
+}
 function serveIndex(req, res) {
-  const send = (html) => {
-    const out = html.toString().replace(/__ORIGIN__/g, originOf(req));
+  const send = async (html) => {
+    const origin = originOf(req);
+    let out = html.toString().replace(/__ORIGIN__/g, origin);
+    if (/[?&]c=/.test(req.url)) out = previewHtml(out, origin, await challengePreview(req));
     res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" });
     res.end(out);
   };

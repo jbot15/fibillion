@@ -921,3 +921,8 @@ body.cb .stoggle.on .sw { background: #1f6fb2; }
 @media (min-width: 1280px) {
   .play-dsk .prompt { font-size: 40px; }
 }
+
+/* computers: a small hint that Enter works */
+@media (hover: hover) and (pointer: fine) {
+  #dnext::after { content: "↵ Enter"; font-size: 11px; letter-spacing: 1px; margin-left: 12px; padding: 2px 6px; border: 1.5px solid currentColor; border-radius: 4px; opacity: 0.75; vertical-align: 2px; }
+}

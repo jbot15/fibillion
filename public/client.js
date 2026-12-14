@@ -3248,6 +3248,14 @@
   }
   render();
   if (!TV && A.token) syncCases();
+  // keyboard: Enter goes to the next question (or closes the case)
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+    const t = e.target;
+    if (t && t.closest && t.closest("input, textarea, select, button, a")) return; // let focused controls handle their own Enter
+    const next = document.getElementById("dnext");
+    if (next) { e.preventDefault(); next.click(); }
+  });
   if (!TV) loadConfig();
   // back from Stripe checkout
   if (!TV) {
