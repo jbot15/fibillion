@@ -868,3 +868,56 @@ body.cb .stoggle.on .sw { background: #1f6fb2; }
 .pwprice span { display: block; font-size: 13px; color: var(--ink-soft); letter-spacing: 1px; margin-top: 4px; }
 .pwlist { text-align: left; margin: 14px auto; padding-left: 20px; max-width: 330px; line-height: 1.45; font-size: 15px; }
 .pwlist li { margin-bottom: 6px; }
+
+/* ================= desktop layouts =================
+   On phones these wrappers vanish (display: contents), so the phone layout is untouched. */
+.dsk, .dsk-l, .dsk-r, .resbtns { display: contents; }
+.mlast, .resbtns > * { order: 5; }
+
+@media (min-width: 960px) {
+  #app { max-width: 600px; }
+  #app:has(> .dsk) { max-width: 1140px; padding: 20px 36px 64px; }
+  .dsk { display: grid; gap: 32px; align-items: start; }
+  .dsk-l, .dsk-r, .resbtns { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .mlast, .resbtns > * { order: 0; }
+  .resbtns { gap: 12px; }
+  .acctbar { margin: 0; }
+
+  /* home: big title + mascot on the left, the two ways to play on the right */
+  .home-dsk { grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+  .home-dsk .dsk-l { position: sticky; top: 40px; align-self: start; padding-top: 40px; }
+  .home-dsk .logo { font-size: clamp(64px, 6.4vw, 96px); }
+  .home-dsk .tagline { font-size: 19px; margin-top: 10px; }
+  .home-dsk .mascot { width: 380px; margin-top: 28px; }
+  #app:has(> .home-dsk) > .card, #app:has(> .home-dsk) > .footer-link { width: 100%; max-width: 1068px; margin-left: auto; margin-right: auto; }
+
+  /* playing a case: the question on the left, the answers on the right */
+  .play-dsk { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 40px; margin-top: 12px; }
+  .play-dsk .dsk-l { position: sticky; top: 20px; }
+  .play-dsk .sqrow .sq { width: 30px; height: 30px; }
+  .play-dsk .card { padding: 28px 26px; }
+  .play-dsk .prompt { font-size: 36px; line-height: 1.15; }
+  .play-dsk .instruct { font-size: 15px; }
+  .play-dsk .mascot.sm { width: 230px; margin-top: 8px; }
+  .play-dsk .option { font-size: 21px; padding: 20px 20px; }
+  .play-dsk .dsk-r .stack { gap: 14px; }
+
+  /* results: your score card on the left, your record + evidence board on the right */
+  .res-dsk { grid-template-columns: minmax(0, 440px) minmax(0, 1fr); gap: 40px; margin-top: 8px; }
+  .res-dsk .dsk-r .card:first-child { margin-top: 0; }
+
+  /* more cases + settings: cards side by side */
+  .thm-dsk { grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); }
+  .thm-dsk .themes { grid-template-columns: repeat(3, 1fr); }
+  .thm-dsk .theme { min-height: 92px; }
+  .set-dsk { grid-template-columns: 1fr 1fr; gap: 24px; }
+  .set-dsk > .card { margin: 0; }
+  #app:has(> .thm-dsk), #app:has(> .set-dsk) { max-width: 1000px; }
+
+  /* a little more room everywhere else */
+  .card { padding: 22px 22px; }
+  .pill, .topbar .ghost.back, .mute { font-size: 13px; }
+}
+@media (min-width: 1280px) {
+  .play-dsk .prompt { font-size: 40px; }
+}

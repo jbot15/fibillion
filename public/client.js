@@ -912,6 +912,8 @@
     const pct = answered ? caughtPct(i) : null;
     app.innerHTML = `
       ${dailyTopbar()}
+      <div class="dsk play-dsk">
+      <div class="dsk-l">
       <div class="sqrow">${squares(D.qs, picks, i)}</div>
       <div class="card">
         <div class="catlabel">${esc(q.cat)} · ${i + 1} of ${PER_DAY}</div>
@@ -929,6 +931,14 @@
                ${D.timed ? `<div class="qtimer"><div class="qbar" id="qbar"></div><span id="qsec"></span></div>` : ""}`
         }
       </div>
+      ${
+        !answered && i === 0 && D.mode === "daily" && D.challenge && D.challenge.n === D.n && D.challenge.from
+          ? `<div class="chbanner mlast">⚔️ <b>${esc(D.challenge.from)}</b> ${D.challenge.score != null ? `scored <b>${D.challenge.score}/7</b> on this case. Can you beat that?` : "challenged you to this case."}</div>`
+          : ""
+      }
+      ${!answered && i === 0 ? fibby(true, "sm mlast") : ""}
+      </div>
+      <div class="dsk-r">
       <div class="stack">
         ${q.options
           .map((o, k) => {
@@ -943,12 +953,8 @@
       </div>
       ${answered ? factBox(q, pick) : ""}
       ${answered ? `<button id="dnext">${picks.length >= PER_DAY ? "Close the case" : "Next →"}</button>` : ""}
-      ${
-        !answered && i === 0 && D.mode === "daily" && D.challenge && D.challenge.n === D.n && D.challenge.from
-          ? `<div class="chbanner">⚔️ <b>${esc(D.challenge.from)}</b> ${D.challenge.score != null ? `scored <b>${D.challenge.score}/7</b> on this case. Can you beat that?` : "challenged you to this case."}</div>`
-          : ""
-      }
-      ${!answered && i === 0 ? fibby(true, "sm") : ""}`;
+      </div>
+      </div>`;
 
     const answer = (k, timedOut) => {
       if (D.showing !== null) return;
@@ -1202,6 +1208,8 @@
     const ch = daily && D.challenge && D.challenge.n === D.n && D.challenge.from ? D.challenge : null;
     app.innerHTML = `
       ${dailyTopbar()}
+      <div class="dsk res-dsk">
+      <div class="dsk-l">
       <div class="card center tilt-l">
         <div class="tape"></div>
         <label>${label}${D.prog.timed ? " · ⏱ timed" : ""}</label>
@@ -1236,6 +1244,25 @@
         ${sharePreview()}
         ${daily && !D.archive ? `<p class="muted">Next case in <b id="countdown">--:--:--</b></p>` : ""}
       </div>
+      <div class="resbtns mlast">
+      ${
+        daily
+          ? `<div class="morebtns">
+              <button id="unl">∞ Unlimited</button>
+              <button class="alt" id="themes">🧭 Themes</button>
+            </div>
+            ${A.user ? `<button class="alt" id="myfile">Your detective file</button>` : ""}
+            <button class="alt" id="past">${D.archive ? "More past cases" : "Play past cases"}</button>
+            <button class="alt" id="friends">Play with friends</button>`
+          : `<button id="again">${canPlay(D.mode, D.theme) ? "" : "🔒 "}Next ${D.mode === "theme" ? (theme.name || "theme") : "Unlimited"} case →</button>
+             <div class="morebtns">
+               <button class="alt" id="themes">🧭 Themes</button>
+               <button class="alt" id="home2">Home</button>
+             </div>`
+      }
+      </div>
+      </div>
+      <div class="dsk-r">
       ${daily && A.user ? `<div class="card" id="friendsToday"><h2>FRIENDS ON THIS CASE</h2><p class="muted">Loading…</p></div>` : ""}
       ${
         !daily || D.archive
@@ -1286,21 +1313,8 @@
               <button class="ghost" id="hasacct">I have an account</button>
             </div>`
       }
-      ${
-        daily
-          ? `<div class="morebtns">
-              <button id="unl">∞ Unlimited</button>
-              <button class="alt" id="themes">🧭 Themes</button>
-            </div>
-            ${A.user ? `<button class="alt" id="myfile">Your detective file</button>` : ""}
-            <button class="alt" id="past">${D.archive ? "More past cases" : "Play past cases"}</button>
-            <button class="alt" id="friends">Play with friends</button>`
-          : `<button id="again">${canPlay(D.mode, D.theme) ? "" : "🔒 "}Next ${D.mode === "theme" ? (theme.name || "theme") : "Unlimited"} case →</button>
-             <div class="morebtns">
-               <button class="alt" id="themes">🧭 Themes</button>
-               <button class="alt" id="home2">Home</button>
-             </div>`
-      }`;
+      </div>
+      </div>`;
     $("#share").onclick = share;
     if ($("#shareimg")) $("#shareimg").onclick = shareCard;
     if ($("#challenge")) $("#challenge").onclick = sendChallenge;
@@ -1400,6 +1414,7 @@
         <div class="pill">MORE CASES</div>
         ${muteBtn()}
       </div>
+      <div class="dsk thm-dsk">
       <div class="card center">
         <h2>UNLIMITED</h2>
         <p class="muted" style="margin-top:-4px">Random cases from every category, as many as you want. Doesn't touch your Daily streak.</p>
@@ -1420,6 +1435,7 @@
             })
             .join("")}
         </div>
+      </div>
       </div>`;
     $("#unl").onclick = () => openRun("unlimited");
     app.querySelectorAll(".theme").forEach((b) => (b.onclick = () => openRun("theme", b.dataset.t)));
@@ -2344,6 +2360,7 @@
         <div class="pill">SETTINGS</div>
         ${muteBtn()}
       </div>
+      <div class="dsk set-dsk">
       <div class="card stack">
         <h2>DISPLAY &amp; SOUND</h2>
         ${setToggle("s_low", "🔋 Low power mode", !!SET.lowpower, "Turns off animations and slows the polygraph to save battery.")}
@@ -2377,6 +2394,7 @@
         <h2>HELP</h2>
         <p class="muted small left">Purchases are a one-time payment, handled securely by Stripe. Fibillion never sees your card. Unlimited is tied to your account, so sign in on any device to use it.${cfg && cfg.support ? ` Questions or problems: <a href="mailto:${esc(cfg.support)}">${esc(cfg.support)}</a>` : ""}</p>
         <button class="ghost" id="s_how">How to play</button>
+      </div>
       </div>`;
     $("#aback").onclick = closeAccount;
     const flip = (id, fn) => ($(id).onclick = () => { fn(); sfx.pop(); render(); });
@@ -2629,9 +2647,13 @@
   function renderHome() {
     app.innerHTML = `
       <div class="acctbar">${acctChip()}</div>
+      <div class="dsk home-dsk">
+      <div class="dsk-l">
       <div class="logo">FIB<span>ILLION</span></div>
       <p class="tagline">One answer is true. The rest are lies.</p>
       ${fibby(true)}
+      </div>
+      <div class="dsk-r">
       ${dailyCard()}
       <div class="card stack">
         <h2>PLAY WITH FRIENDS</h2>
@@ -2642,6 +2664,8 @@
         <div class="or">— OR JOIN ONE —</div>
         <input id="code" class="code" type="text" maxlength="4" placeholder="CODE" value="${esc(joinCode)}" autocomplete="off" autocapitalize="characters" />
         <button id="join" class="alt">Join case</button>
+      </div>
+      </div>
       </div>
       ${howItWorks()}
       <div class="footer-link"><a class="tvlink" href="/tv">Playing in the same room? Put the game on a TV →</a></div>`;
