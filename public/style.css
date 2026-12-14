@@ -723,3 +723,67 @@ button.danger { background: #fff; color: var(--red); border-color: var(--red); b
 /* dressed avatars are a bit taller (hats): let them poke out of chips instead of stretching them */
 .av.dressed { margin: -10px 0 -3px; }
 .chip .av.dressed { margin: -12px -2px -4px 0; }
+
+/* ================= timer ================= */
+.qtimer { display: flex; align-items: center; gap: 8px; margin: 10px auto 0; max-width: 320px; }
+.qtimer .qbar { flex: 1; height: 10px; background: var(--green); border: 2px solid var(--ink); transition: width 0.1s linear, background 0.2s; width: 100%; }
+.qtimer .qbar.low { background: var(--red); animation: pulse 0.5s ease-in-out infinite alternate; }
+.qtimer span { font-family: var(--type); font-size: 15px; min-width: 32px; text-align: right; }
+.toggle.timertoggle { margin-top: 10px; }
+
+/* ================= XP + ranks ================= */
+.xpbox { margin: 12px auto 6px; max-width: 320px; text-align: left; }
+.xpbox.wide { max-width: 360px; }
+.xpgain { font-family: var(--type); font-size: 24px; color: var(--green); text-align: center; animation: ffpop 0.6s cubic-bezier(.2, 1.7, .4, 1) both; margin-bottom: 4px; }
+.xprank { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 13px; }
+.xprank b { font-family: var(--type); font-weight: normal; font-size: 15px; letter-spacing: 1px; }
+.xprank span { color: var(--ink-soft); }
+.xpbar { height: 12px; border: 2px solid var(--ink); background: #fff; margin-top: 4px; overflow: hidden; }
+.xpbar i { display: block; height: 100%; background: repeating-linear-gradient(45deg, #e0a800 0 8px, #f2c14e 8px 16px); transition: width 0.8s ease-out; }
+.prank { font-family: var(--type); color: var(--red); letter-spacing: 2px; font-size: 15px; text-transform: uppercase; margin-top: 2px; }
+.center-btn { margin: 10px auto 0; display: block; }
+.hcount { float: right; font-size: 13px; color: var(--ink-soft); letter-spacing: 1px; }
+
+/* ================= badges ================= */
+.badges { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.bdg { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; padding: 8px 4px; border: 2px dashed var(--ink-soft); background: #f6f1e3; opacity: 0.75; }
+.bdg.got { border: 2px solid var(--ink); background: #fff8e3; opacity: 1; box-shadow: 2px 2px 0 var(--ink); }
+.bdg .bi { font-size: 26px; line-height: 1.1; filter: grayscale(1); }
+.bdg.got .bi { filter: none; }
+.bdg b { font-family: var(--type); font-weight: normal; font-size: 12px; letter-spacing: 0.5px; }
+.bdg .bd { font-size: 10px; color: var(--ink-soft); line-height: 1.25; }
+@media (min-width: 520px) { .badges { grid-template-columns: repeat(4, 1fr); } }
+
+/* ================= themes + unlimited ================= */
+.morebtns { display: flex; gap: 10px; }
+.morebtns button { flex: 1; }
+.themes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.theme { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; text-transform: none; letter-spacing: 0; background: #fff; color: var(--ink); box-shadow: 3px 3px 0 var(--ink); padding: 10px 12px; }
+.theme .ti { font-size: 24px; }
+.theme b { font-family: var(--type); font-weight: normal; font-size: 15px; letter-spacing: 0.5px; }
+.theme .tp { font-size: 11px; color: var(--ink-soft); }
+.theme.featured { grid-column: 1 / -1; background: #eef6ff; border-color: #2f6fb0; box-shadow: 3px 3px 0 #2f6fb0; }
+.theme.featured .tp { color: #2f6fb0; }
+.dlinks { flex-wrap: wrap; }
+
+/* ================= friends + challenges ================= */
+.acctbar { gap: 8px; }
+.acct .dot { font-style: normal; background: var(--red); color: #fff; border-radius: 9px; padding: 0 6px; margin-left: 4px; font-size: 11px; }
+.flist { display: flex; flex-direction: column; }
+.frow2 { display: flex; align-items: center; gap: 10px; padding: 8px 2px; border-bottom: 1px dashed var(--ink-soft); }
+.frow2:last-child { border-bottom: none; }
+.frow2.me { background: rgba(242, 193, 78, 0.18); }
+.frow2 .fn { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; }
+.frow2 .fmeta { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.frow2 .fmeta .fn { flex: none; }
+.frow2 .fr { font-size: 11px; color: var(--ink-soft); font-family: var(--type); letter-spacing: 0.5px; }
+.frow2 .fs { font-family: var(--type); font-size: 16px; white-space: nowrap; }
+.frow2 .small-btn { margin: 0; }
+.frow2 .yes { background: var(--green); }
+.addbtn { font-size: 13px !important; padding: 0 16px !important; background: var(--ink) !important; color: var(--paper-2) !important; }
+.chbtn { margin-top: 8px; font-size: 13px; }
+.chbanner { margin: 12px 0 0; text-align: center; background: #fff0ef; border: 2px dashed var(--red); padding: 10px; font-size: 15px; transform: rotate(-0.4deg); }
+.chresult { margin: 12px auto 4px; max-width: 320px; border: 3px solid var(--ink); padding: 8px 10px; font-family: var(--type); font-size: 18px; background: #fff; }
+.chresult span { display: block; font-size: 14px; margin-top: 2px; }
+.chresult.win { border-color: var(--green); color: var(--green); }
+.chresult.lose { border-color: var(--red); color: var(--red); }

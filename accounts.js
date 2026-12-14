@@ -57,12 +57,12 @@ let ready = Promise.resolve();
 // ---------- storage: file ----------
 const DATA_DIR = path.join(__dirname, "data");
 const FILE = path.join(DATA_DIR, "accounts.json");
-let mem = { nextId: 1, users: {}, sessions: {}, daily: {}, party: {} };
+let mem = { nextId: 1, users: {}, sessions: {}, daily: {}, party: {}, runs: {}, friends: [] };
 let saveTimer = null;
 function loadFile() {
   try {
     const m = JSON.parse(fs.readFileSync(FILE, "utf8"));
-    if (m && m.users) mem = { nextId: 1, sessions: {}, daily: {}, party: {}, ...m };
+    if (m && m.users) mem = { nextId: 1, sessions: {}, daily: {}, party: {}, runs: {}, friends: [], ...m };
   } catch {}
 }
 function saveSoon() {
@@ -124,7 +124,27 @@ if (process.env.DATABASE_URL) {
          best_lie   TEXT,
          best_votes INTEGER NOT NULL DEFAULT 0
        );
-       CREATE INDEX IF NOT EXISTS user_party_user ON user_party(user_id);`
+       CREATE INDEX IF NOT EXISTS user_party_user ON user_party(user_id);
+       ALTER TABLE user_daily ADD COLUMN IF NOT EXISTS timed BOOLEAN NOT NULL DEFAULT false;
+       CREATE TABLE IF NOT EXISTS user_runs (
+         id        SERIAL PRIMARY KEY,
+         user_id   INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+         client_id TEXT NOT NULL,
+         kind      TEXT NOT NULL,
+         theme     TEXT,
+         score     INTEGER NOT NULL,
+         timed     BOOLEAN NOT NULL DEFAULT false,
+         played    TIMESTAMPTZ NOT NULL DEFAULT now(),
+         UNIQUE (user_id, client_id)
+       );
+       CREATE TABLE IF NOT EXISTS friends (
+         from_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+         to_id   INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+         status  TEXT NOT NULL DEFAULT 'pending',
+         created TIMESTAMPTZ NOT NULL DEFAULT now(),
+         PRIMARY KEY (from_id, to_id)
+       );
+       CREATE INDEX IF NOT EXISTS friends_to ON friends(to_id);`
     );
 
   // keep retrying instead of falling back to a file that gets wiped: if the database is set up,
@@ -232,6 +252,8 @@ async function deleteUser(id) {
   delete mem.users[id];
   delete mem.daily[id];
   delete mem.party[id];
+  delete mem.runs[id];
+  mem.friends = mem.friends.filter((f) => f.from_id !== id && f.to_id !== id);
   for (const [t, s] of Object.entries(mem.sessions)) if (s.user_id === id) delete mem.sessions[t];
   saveSoon();
 }
@@ -277,7 +299,7 @@ function cleanEntry(e) {
   if (!sig || !/^[a-z0-9]+$/.test(sig) || !picks.every((p) => Number.isInteger(p) && p >= 0 && p <= 4)) return null;
   const done = picks.length === PER_DAY;
   const score = done && Number.isInteger(e.score) && e.score >= 0 && e.score <= PER_DAY ? e.score : null;
-  return { sig, picks, score, live: done && !!e.live };
+  return { sig, picks, score, live: done && !!e.live, timed: done && !!e.timed };
 }
 // keep whichever copy is further along; a case only counts as "live" if some device finished it that day
 function mergeEntry(a, b) {
@@ -285,13 +307,13 @@ function mergeEntry(a, b) {
   if (!b) return a;
   if (a.sig !== b.sig) return b.picks.length > a.picks.length ? b : a;
   const best = b.picks.length > a.picks.length ? b : a;
-  return { ...best, live: best.picks.length === PER_DAY && (a.live || b.live), score: best.score ?? a.score ?? b.score };
+  return { ...best, live: best.picks.length === PER_DAY && (a.live || b.live), score: best.score ?? a.score ?? b.score, timed: !!best.timed };
 }
 async function getDaily(userId) {
   const out = {};
   if (await usePg()) {
-    const r = await q("SELECT case_no, sig, picks, score, live FROM user_daily WHERE user_id = $1", [userId]);
-    for (const row of r.rows) out[row.case_no] = { sig: row.sig, picks: JSON.parse(row.picks), score: row.score, live: row.live };
+    const r = await q("SELECT case_no, sig, picks, score, live, timed FROM user_daily WHERE user_id = $1", [userId]);
+    for (const row of r.rows) out[row.case_no] = { sig: row.sig, picks: JSON.parse(row.picks), score: row.score, live: row.live, timed: row.timed };
     return out;
   }
   return JSON.parse(JSON.stringify(mem.daily[userId] || {}));
@@ -316,9 +338,9 @@ async function syncDaily(userId, cases, maxCase) {
       for (const n of changed) {
         const e = have[n];
         await q(
-          `INSERT INTO user_daily (user_id, case_no, sig, picks, score, live) VALUES ($1,$2,$3,$4,$5,$6)
-           ON CONFLICT (user_id, case_no) DO UPDATE SET sig = $3, picks = $4, score = $5, live = $6, updated = now()`,
-          [userId, n, e.sig, JSON.stringify(e.picks), e.score, e.live]
+          `INSERT INTO user_daily (user_id, case_no, sig, picks, score, live, timed) VALUES ($1,$2,$3,$4,$5,$6,$7)
+           ON CONFLICT (user_id, case_no) DO UPDATE SET sig = $3, picks = $4, score = $5, live = $6, timed = $7, updated = now()`,
+          [userId, n, e.sig, JSON.stringify(e.picks), e.score, e.live, !!e.timed]
         );
       }
     } else {
@@ -383,6 +405,165 @@ async function partySummary(userId) {
   };
 }
 
+// ---------- Unlimited + Theme cases ----------
+const RUN_KINDS = new Set(["unlimited", "theme"]);
+function cleanRun(r, themes) {
+  if (!r || typeof r !== "object") return null;
+  const clientId = String(r.id || "");
+  if (!/^[a-z0-9]{6,40}$/i.test(clientId) || !RUN_KINDS.has(r.kind)) return null;
+  const score = Number(r.score);
+  if (!Number.isInteger(score) || score < 0 || score > PER_DAY) return null;
+  const theme = r.kind === "theme" ? String(r.theme || "") : null;
+  if (r.kind === "theme" && !themes.includes(theme)) return null;
+  return { clientId, kind: r.kind, theme, score, timed: !!r.timed };
+}
+async function addRuns(userId, list, themes) {
+  const runs = (Array.isArray(list) ? list : []).slice(0, 300).map((r) => cleanRun(r, themes)).filter(Boolean);
+  if (!runs.length) return 0;
+  if (await usePg()) {
+    // at most 300 a day, so nobody can farm XP with a script
+    const c = await q("SELECT count(*)::int AS n FROM user_runs WHERE user_id = $1 AND played > now() - interval '1 day'", [userId]);
+    let room = Math.max(0, 300 - c.rows[0].n);
+    let added = 0;
+    for (const r of runs) {
+      if (room-- <= 0) break;
+      const ins = await q("INSERT INTO user_runs (user_id, client_id, kind, theme, score, timed) VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT DO NOTHING", [userId, r.clientId, r.kind, r.theme, r.score, r.timed]);
+      added += ins.rowCount;
+    }
+    return added;
+  }
+  const list2 = (mem.runs[userId] = mem.runs[userId] || []);
+  const day = Date.now() - 86400000;
+  let room = Math.max(0, 300 - list2.filter((r) => r.played > day).length);
+  let added = 0;
+  for (const r of runs) {
+    if (room-- <= 0) break;
+    if (list2.some((x) => x.clientId === r.clientId)) continue;
+    list2.push({ ...r, played: Date.now() });
+    added++;
+  }
+  if (added) saveSoon();
+  return added;
+}
+async function getRuns(userId) {
+  if (await usePg()) {
+    const r = await q("SELECT kind, theme, score, timed FROM user_runs WHERE user_id = $1", [userId]);
+    return r.rows;
+  }
+  return (mem.runs[userId] || []).map((r) => ({ kind: r.kind, theme: r.theme, score: r.score, timed: r.timed }));
+}
+async function getPartyRows(userId) {
+  if (await usePg()) {
+    const r = await q("SELECT place, fooled, truths, best_votes FROM user_party WHERE user_id = $1", [userId]);
+    return r.rows;
+  }
+  return (mem.party[userId] || []).map((r) => ({ place: r.place, fooled: r.fooled, truths: r.truths, best_votes: r.best_votes }));
+}
+
+// ---------- friends ----------
+async function friendRows(userId) {
+  if (await usePg()) {
+    const r = await q("SELECT from_id, to_id, status FROM friends WHERE from_id = $1 OR to_id = $1", [userId]);
+    return r.rows;
+  }
+  return mem.friends.filter((f) => f.from_id === userId || f.to_id === userId);
+}
+async function getUsers(ids) {
+  if (!ids.length) return [];
+  if (await usePg()) {
+    const r = await q("SELECT * FROM users WHERE id = ANY($1::int[])", [ids]);
+    return r.rows;
+  }
+  return ids.map((id) => mem.users[id]).filter(Boolean);
+}
+async function friendIds(userId) {
+  return (await friendRows(userId)).filter((f) => f.status === "accepted").map((f) => (f.from_id === userId ? f.to_id : f.from_id));
+}
+// send a request; if they already asked you, it's accepted right away
+async function requestFriend(userId, username) {
+  const other = await findUser(username);
+  if (!other) return { error: "No detective with that username." };
+  if (other.id === userId) return { error: "That's you!" };
+  const rows = await friendRows(userId);
+  const ex = rows.find((f) => f.from_id === other.id || f.to_id === other.id);
+  if (ex && ex.status === "accepted") return { status: "already", user: other };
+  if (ex && ex.from_id === userId) return { status: "pending", user: other };
+  if (rows.filter((f) => f.status === "accepted").length >= 100) return { error: "You've hit the 100-friend limit." };
+  if (ex && ex.to_id === userId) {
+    await setFriendStatus(other.id, userId, "accepted");
+    return { status: "accepted", user: other };
+  }
+  if (rows.filter((f) => f.from_id === userId && f.status === "pending").length >= 50) return { error: "You have too many requests waiting. Try again later." };
+  if (await usePg()) await q("INSERT INTO friends (from_id, to_id) VALUES ($1, $2) ON CONFLICT DO NOTHING", [userId, other.id]);
+  else {
+    mem.friends.push({ from_id: userId, to_id: other.id, status: "pending", created: Date.now() });
+    saveSoon();
+  }
+  return { status: "sent", user: other };
+}
+async function setFriendStatus(fromId, toId, status) {
+  if (await usePg()) return void (await q("UPDATE friends SET status = $3 WHERE from_id = $1 AND to_id = $2", [fromId, toId, status]));
+  const f = mem.friends.find((x) => x.from_id === fromId && x.to_id === toId);
+  if (f) f.status = status;
+  saveSoon();
+}
+async function respondFriend(userId, username, accept) {
+  const other = await findUser(username);
+  if (!other) return { error: "No detective with that username." };
+  const row = (await friendRows(userId)).find((f) => f.from_id === other.id && f.to_id === userId && f.status === "pending");
+  if (!row) return { error: "That request isn't there anymore." };
+  if (accept) await setFriendStatus(other.id, userId, "accepted");
+  else await removeFriend(userId, username);
+  return { ok: true };
+}
+async function removeFriend(userId, username) {
+  const other = await findUser(username);
+  if (!other) return { error: "No detective with that username." };
+  if (await usePg()) await q("DELETE FROM friends WHERE (from_id = $1 AND to_id = $2) OR (from_id = $2 AND to_id = $1)", [userId, other.id]);
+  else {
+    mem.friends = mem.friends.filter((f) => !((f.from_id === userId && f.to_id === other.id) || (f.from_id === other.id && f.to_id === userId)));
+    saveSoon();
+  }
+  return { ok: true };
+}
+
+// ---------- ranks + badges ----------
+const Progress = require("./public/progress.js");
+async function progressFor(userId, friendsCount) {
+  const [daily, party, runs] = await Promise.all([getDaily(userId), getPartyRows(userId), getRuns(userId)]);
+  const fc = friendsCount ?? (await friendIds(userId)).length;
+  return { daily, progress: Progress.compute({ daily, party, runs, friends: fc }) };
+}
+// your friends, each with their score on case n (if they've finished it), streak and rank
+async function friendsOverview(userId, n) {
+  const rows = await friendRows(userId);
+  const accepted = rows.filter((f) => f.status === "accepted").map((f) => (f.from_id === userId ? f.to_id : f.from_id));
+  const incoming = rows.filter((f) => f.status === "pending" && f.to_id === userId).map((f) => f.from_id);
+  const outgoing = rows.filter((f) => f.status === "pending" && f.from_id === userId).map((f) => f.to_id);
+  const users = new Map((await getUsers([...accepted, ...incoming, ...outgoing])).map((u) => [u.id, u]));
+  const friends = [];
+  for (const id of accepted) {
+    const u = users.get(id);
+    if (!u) continue;
+    const { daily, progress } = await progressFor(id, 0);
+    const e = daily[n];
+    const done = e && e.picks.length >= PER_DAY && Number.isInteger(e.score);
+    // current streak: finished-on-the-day cases in a row, ending today or yesterday
+    let streak = 0;
+    for (let k = daily[n] && daily[n].live ? n : n - 1; daily[k] && daily[k].live; k--) streak++;
+    friends.push({ ...publicUser(u), today: done ? { score: e.score, timed: !!e.timed } : e ? { playing: true } : null, streak, rank: progress.rank, xp: progress.xp });
+  }
+  const pub = (id) => users.get(id) && publicUser(users.get(id));
+  return { friends, incoming: incoming.map(pub).filter(Boolean), outgoing: outgoing.map(pub).filter(Boolean) };
+}
+async function challengeInfo(username, n) {
+  const u = await findUser(username);
+  if (!u) return null;
+  const e = (await getDaily(u.id))[n];
+  const done = e && e.picks.length >= PER_DAY && Number.isInteger(e.score);
+  return { ...publicUser(u), score: done ? e.score : null };
+}
+
 module.exports = {
   USERNAME_RE,
   get DUMMY_HASH() {
@@ -406,6 +587,16 @@ module.exports = {
   publicUser,
   setLook,
   OUTFIT_NEED,
+  addRuns,
+  getRuns,
+  friendIds,
+  requestFriend,
+  respondFriend,
+  removeFriend,
+  friendsOverview,
+  progressFor,
+  challengeInfo,
+  getPartyRows,
   get backend() {
     return pool ? (dbError ? "postgres (not connected: " + dbError + ")" : "postgres") : "file";
   },

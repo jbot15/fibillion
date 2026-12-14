@@ -63,23 +63,29 @@ for (const pack of PACKS) {
     realSet: [...new Set([...q.deep, ...q.known].map(norm))].filter(Boolean),
   }));
 }
-// Daily Case bank: every prompt with 4+ real answers and at least one fake, in a stable order.
-const DAILY_BANK = JSON.stringify(
-  PACKS.flatMap((pack) =>
-    pack.prompts
-      .filter((q) => q.fakes && q.fakes.length && q.deep.length >= 4)
-      // real = deep cuts; easy = well-known real answers (short aliases dropped so they read well)
-      .map((q) => ({
-        p: q.p,
-        real: q.deep,
-        // don't show the prompt's own word as an answer (e.g. "Nonsense" for a word meaning nonsense)
-        easy: q.known.filter((k) => k.length >= 3 && !norm(q.p).includes(norm(k))),
-        fakes: q.fakes,
-        facts: q.facts || {},
-        cat: pack.name,
-      }))
-  )
-);
+// Case banks: every prompt with 4+ real answers and at least one fake, in a stable order.
+// The Daily schedule only uses packs marked for it (adding prompts there reshuffles everyone's cases);
+// other packs (like Holiday & Winter) are served separately for Themes and Unlimited.
+const bankOf = (packs) =>
+  JSON.stringify(
+    packs.flatMap((pack) =>
+      pack.prompts
+        .filter((q) => q.fakes && q.fakes.length && q.deep.length >= 4)
+        // real = deep cuts; easy = well-known real answers (short aliases dropped so they read well)
+        .map((q) => ({
+          p: q.p,
+          real: q.deep,
+          // don't show the prompt's own word as an answer (e.g. "Nonsense" for a word meaning nonsense)
+          easy: q.known.filter((k) => k.length >= 3 && !norm(q.p).includes(norm(k))),
+          fakes: q.fakes,
+          facts: q.facts || {},
+          cat: pack.name,
+          pack: pack.id,
+        }))
+    )
+  );
+const DAILY_BANK = bankOf(PACKS.filter((p) => p.daily !== false));
+const EXTRA_BANK = bankOf(PACKS.filter((p) => p.daily === false));
 const PACK_INFO = PACKS.map((p) => ({ id: p.id, name: p.name, desc: p.desc, count: p.prompts.length }));
 
 function realityCheck(fibText, q) {
@@ -545,9 +551,24 @@ setInterval(() => {
   for (const [k, list] of tries) if (!list.some((t) => now - t < 15 * 60 * 1000)) tries.delete(k);
 }, 10 * 60 * 1000);
 const signups = new Map(); // ip -> times (stop one person making hundreds of accounts)
+const limits = new Map();
+function overLimit(key, max, windowMs) {
+  const now = Date.now();
+  const list = (limits.get(key) || []).filter((t) => now - t < windowMs);
+  if (list.length >= max) return true;
+  list.push(now);
+  limits.set(key, list);
+  return false;
+}
+setInterval(() => {
+  const now = Date.now();
+  for (const [k, list] of limits) if (!list.some((t) => now - t < 3600000)) limits.delete(k);
+}, 10 * 60 * 1000);
+const THEME_IDS = PACKS.map((p) => p.id);
 
 async function handleAccountApi(req, res, url) {
   const ip = clientIp(req);
+  const query = new URLSearchParams((req.url || "").split("?")[1] || "");
   const body = async () => {
     try {
       const b = JSON.parse(await readBody(req, 64 * 1024));
@@ -615,6 +636,17 @@ async function handleAccountApi(req, res, url) {
     return sendJson(res, 200, { ok: true, token, user: accounts.publicUser(user), recovery });
   }
 
+  // public: what did this player score on case n? (for challenge links)
+  if (url === "/api/challenge" && req.method === "GET") {
+    const n = Number(query.get("n"));
+    const u = String(query.get("u") || "");
+    if (!Number.isInteger(n) || n < 1 || n > todayCase() + 1 || !accounts.USERNAME_RE.test(u)) return fail(400, "Bad challenge link.");
+    if (overLimit("ch:" + ip, 120, 3600000)) return fail(429, "Slow down a little.");
+    const info = await accounts.challengeInfo(u, n);
+    if (!info) return fail(404, "That detective doesn't exist.");
+    return sendJson(res, 200, { ok: true, from: info });
+  }
+
   // everything below needs a signed-in player
   const token = bearer(req);
   const user = token && (await accounts.userForToken(token));
@@ -630,10 +662,51 @@ async function handleAccountApi(req, res, url) {
   if (url === "/api/me/sync" && req.method === "POST") {
     const b = await body();
     const daily = await accounts.syncDaily(user.id, b.cases, todayCase() + 1);
+    if (Array.isArray(b.runs) && b.runs.length) await accounts.addRuns(user.id, b.runs, THEME_IDS);
     return sendJson(res, 200, { ok: true, user: accounts.publicUser(user), daily });
   }
   if (url === "/api/me/profile" && req.method === "GET") {
-    return sendJson(res, 200, { ok: true, user: accounts.publicUser(user), daily: await accounts.getDaily(user.id), party: await accounts.partySummary(user.id) });
+    const { daily, progress } = await accounts.progressFor(user.id);
+    return sendJson(res, 200, {
+      ok: true,
+      user: accounts.publicUser(user),
+      daily,
+      party: await accounts.partySummary(user.id),
+      partyRows: await accounts.getPartyRows(user.id),
+      runs: await accounts.getRuns(user.id),
+      friends: (await accounts.friendIds(user.id)).length,
+      progress,
+    });
+  }
+  if (url === "/api/me/run" && req.method === "POST") {
+    const b = await body();
+    if (overLimit("run:" + user.id, 120, 3600000)) return fail(429, "Slow down a little.");
+    const added = await accounts.addRuns(user.id, [b], THEME_IDS);
+    return sendJson(res, 200, { ok: true, added });
+  }
+  if (url === "/api/friends" && req.method === "GET") {
+    const n = Number(query.get("n")) || todayCase();
+    if (overLimit("fl:" + user.id, 300, 3600000)) return fail(429, "Slow down a little.");
+    return sendJson(res, 200, { ok: true, ...(await accounts.friendsOverview(user.id, Math.max(1, Math.min(n, todayCase() + 1)))) });
+  }
+  if (url === "/api/friends/add" && req.method === "POST") {
+    const b = await body();
+    if (overLimit("fa:" + user.id, 30, 3600000)) return fail(429, "Too many friend requests. Try again later.");
+    const r = await accounts.requestFriend(user.id, String(b.username || "").trim());
+    if (r.error) return fail(400, r.error);
+    return sendJson(res, 200, { ok: true, status: r.status, user: accounts.publicUser(r.user) });
+  }
+  if (url === "/api/friends/respond" && req.method === "POST") {
+    const b = await body();
+    const r = await accounts.respondFriend(user.id, String(b.username || "").trim(), !!b.accept);
+    if (r.error) return fail(400, r.error);
+    return sendJson(res, 200, { ok: true });
+  }
+  if (url === "/api/friends/remove" && req.method === "POST") {
+    const b = await body();
+    const r = await accounts.removeFriend(user.id, String(b.username || "").trim());
+    if (r.error) return fail(400, r.error);
+    return sendJson(res, 200, { ok: true });
   }
   if (url === "/api/me/look" && req.method === "POST") {
     const b = await body();
@@ -678,7 +751,7 @@ const server = http.createServer(async (req, res) => {
     return res.writeHead(400).end();
   }
   if (url === "/healthz") return sendJson(res, 200, { ok: true, rooms: rooms.size, stats: dailyStats.backend, accounts: accounts.backend });
-  if (/^\/api\/(signup|login|logout|reset|me)(\/|$)/.test(url)) {
+  if (/^\/api\/(signup|login|logout|reset|me|friends|challenge)(\/|$)/.test(url)) {
     try {
       return await handleAccountApi(req, res, url);
     } catch (e) {
@@ -717,9 +790,9 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
-  if (url === "/daily-bank.json") {
+  if (url === "/daily-bank.json" || url === "/extra-bank.json") {
     res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-cache" });
-    return res.end(DAILY_BANK);
+    return res.end(url === "/daily-bank.json" ? DAILY_BANK : EXTRA_BANK);
   }
   if (url === "/" || url === "/index.html") return serveIndex(req, res);
   const file = path.normalize(path.join(PUBLIC, url));

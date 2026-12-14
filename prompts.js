@@ -13071,5 +13071,443 @@ module.exports = [
     }
    }
   ]
+ },
+ {
+  "id": "holiday",
+  "name": "Holiday & Winter",
+  "desc": "Festive traditions, winter treats and snowy oddities",
+  "daily": false,
+  "prompts": [
+   {
+    "p": "Name a Christmas tradition from another country",
+    "deep": [
+     "Caga Tió",
+     "Mari Lwyd",
+     "Yule Lads",
+     "KFC Christmas Dinner",
+     "Las Posadas",
+     "Krampusnacht",
+     "Jólabókaflóð"
+    ],
+    "known": [
+     "Christmas Tree",
+     "Advent Calendar",
+     "Stockings",
+     "Caroling",
+     "Santa Claus",
+     "Gingerbread House",
+     "Mistletoe",
+     "Elf on the Shelf",
+     "Yule Log",
+     "Boxing Day",
+     "St. Nicholas Day",
+     "Secret Santa",
+     "Midnight Mass",
+     "Nativity Scene"
+    ],
+    "fakes": [
+     "Saint Odric's Supper",
+     "The Juniper Knock"
+    ],
+    "facts": {
+     "Caga Tió": "In Catalonia, kids feed a smiling log with legs for weeks, then hit it with sticks on Christmas so it 'poops' out presents.",
+     "Mari Lwyd": "In Wales, people carry a horse skull on a pole door to door and challenge each house to a battle of rhyming insults.",
+     "Yule Lads": "Iceland has 13 mischievous Yule Lads who visit one by one on the 13 nights before Christmas.",
+     "KFC Christmas Dinner": "Millions of families in Japan eat KFC for Christmas, thanks to a 1974 ad campaign. People order it weeks ahead.",
+     "Jólabókaflóð": "Iceland's 'Christmas Book Flood': people give books on Christmas Eve and spend the night reading."
+    }
+   },
+   {
+    "p": "Name a winter holiday or festival",
+    "deep": [
+     "Yalda Night",
+     "Dongzhi Festival",
+     "Saturnalia",
+     "Hogmanay",
+     "Sankta Lucia",
+     "Soyal"
+    ],
+    "known": [
+     "Christmas",
+     "Hanukkah",
+     "Kwanzaa",
+     "New Year's Eve",
+     "New Year's Day",
+     "Winter Solstice",
+     "Boxing Day",
+     "Lunar New Year",
+     "Epiphany",
+     "Three Kings Day",
+     "Festivus",
+     "St. Nicholas Day",
+     "Yule",
+     "Valentine's Day",
+     "Groundhog Day"
+    ],
+    "fakes": [
+     "Kalvenmas",
+     "Wintermoot"
+    ],
+    "facts": {
+     "Yalda Night": "On Iran's Yalda Night, the longest night of the year, families stay up eating pomegranates and reading poetry by Hafez.",
+     "Dongzhi Festival": "China's Dongzhi Festival marks the winter solstice, and families eat sweet rice balls called tangyuan.",
+     "Saturnalia": "During ancient Rome's Saturnalia, masters sometimes served dinner to the people they enslaved, and gift-giving was everywhere.",
+     "Sankta Lucia": "On December 13 in Sweden, a girl dressed as Lucia wears a crown of candles and leads a procession of singers."
+    }
+   },
+   {
+    "p": "Name a Christmas cookie or holiday sweet",
+    "deep": [
+     "Pfeffernüsse",
+     "Springerle",
+     "Krumkake",
+     "Kourabiedes",
+     "Polvorones",
+     "Speculaas",
+     "Lebkuchen",
+     "Rosettes"
+    ],
+    "known": [
+     "Sugar Cookies",
+     "Gingerbread",
+     "Snickerdoodles",
+     "Peanut Butter Blossoms",
+     "Candy Canes",
+     "Fudge",
+     "Peppermint Bark",
+     "Shortbread",
+     "Thumbprint Cookies",
+     "Snowball Cookies",
+     "Russian Tea Cakes",
+     "Fruitcake",
+     "Spritz Cookies",
+     "Chocolate Chip",
+     "Linzer Cookies",
+     "Rugelach"
+    ],
+    "fakes": [
+     "Brindlecakes",
+     "Vossenbrood"
+    ],
+    "facts": {
+     "Springerle": "Springerle are anise cookies pressed with carved wooden molds, so each one comes out like a little picture.",
+     "Krumkake": "Krumkake is a thin Norwegian waffle cookie, rolled into a cone while it's still hot.",
+     "Speculaas": "Speculaas is a spiced Dutch cookie for St. Nicholas Day, and it's the same style of cookie as Lotus Biscoff."
+    }
+   },
+   {
+    "p": "Name a winter sport or snow activity",
+    "deep": [
+     "Skijoring",
+     "Bandy",
+     "Kicksledding",
+     "Snow Kiting",
+     "Ski Ballet",
+     "Snow Polo",
+     "Ice Speedway"
+    ],
+    "known": [
+     "Skiing",
+     "Snowboarding",
+     "Sledding",
+     "Ice Skating",
+     "Hockey",
+     "Ice Hockey",
+     "Curling",
+     "Snowball Fight",
+     "Building a Snowman",
+     "Bobsled",
+     "Luge",
+     "Skeleton",
+     "Figure Skating",
+     "Cross-Country Skiing",
+     "Ice Fishing",
+     "Snowmobiling",
+     "Biathlon",
+     "Speed Skating",
+     "Tubing",
+     "Snowshoeing",
+     "Ski Jumping"
+    ],
+    "fakes": [
+     "Glacier Skiff",
+     "Snowcrest Relay"
+    ],
+    "facts": {
+     "Skijoring": "In skijoring, a skier holds a rope and gets pulled by a galloping horse or a team of dogs.",
+     "Bandy": "Bandy is like ice hockey with a ball instead of a puck, played on an ice rink the size of a soccer field.",
+     "Ski Ballet": "Ski ballet, with spins and flips on skis to music, was a demonstration sport at the 1988 and 1992 Winter Olympics.",
+     "Ice Speedway": "Ice speedway is motorcycle racing on frozen tracks, using tires with long metal spikes."
+    }
+   },
+   {
+    "p": "Name a New Year's Eve custom from around the world",
+    "deep": [
+     "Twelve Grapes at Midnight",
+     "First-Footing",
+     "Smashing Plates",
+     "Red Underwear",
+     "Burning Año Viejo Dolls",
+     "Dinner for One",
+     "Lead Pouring"
+    ],
+    "known": [
+     "Ball Drop",
+     "Fireworks",
+     "Countdown",
+     "Champagne",
+     "Kiss at Midnight",
+     "Resolutions",
+     "Auld Lang Syne",
+     "Party Hats",
+     "Noisemakers",
+     "Confetti",
+     "Times Square",
+     "Black-Eyed Peas",
+     "Staying Up Late",
+     "Sparklers"
+    ],
+    "fakes": [
+     "Hanging a Turnip on the Door",
+     "Freezing a Wish in an Ice Cube"
+    ],
+    "facts": {
+     "Twelve Grapes at Midnight": "In Spain, people eat one grape at each of the 12 chimes of midnight, for luck in each month.",
+     "Dinner for One": "Germans watch 'Dinner for One', a short 1963 British comedy sketch, every New Year's Eve, though most Brits have never heard of it.",
+     "Smashing Plates": "In Denmark, people throw old plates at friends' front doors on New Year's Eve, and a big pile means lots of friends.",
+     "First-Footing": "In Scotland, the first person through your door after midnight sets your luck for the year. A tall, dark-haired visitor is the luckiest."
+    }
+   },
+   {
+    "p": "Name a type of snow or ice",
+    "deep": [
+     "Graupel",
+     "Firn",
+     "Sastrugi",
+     "Penitentes",
+     "Rime",
+     "Frazil",
+     "Needle Ice",
+     "Pancake Ice"
+    ],
+    "known": [
+     "Powder",
+     "Slush",
+     "Sleet",
+     "Hail",
+     "Black Ice",
+     "Frost",
+     "Icicle",
+     "Snowflake",
+     "Packed Snow",
+     "Crust",
+     "Glacier",
+     "Iceberg",
+     "Blizzard",
+     "Hoarfrost",
+     "Corn Snow",
+     "Ice Cube",
+     "Freezing Rain"
+    ],
+    "fakes": [
+     "Brindle Ice",
+     "Glassweed Ice"
+    ],
+    "facts": {
+     "Penitentes": "Penitentes are tall blades of snow, sometimes taller than a person, that form in the high Andes.",
+     "Sastrugi": "Sastrugi are sharp ridges carved into snow by the wind, common in Antarctica.",
+     "Graupel": "Graupel looks like soft hail. It forms when supercooled water droplets freeze onto falling snowflakes.",
+     "Pancake Ice": "Pancake ice forms as round plates of ice with raised edges, bumping into each other on cold seas."
+    }
+   },
+   {
+    "p": "Name a holiday dessert from around the world",
+    "deep": [
+     "Bûche de Noël",
+     "Stollen",
+     "Bibingka",
+     "Kutia",
+     "Turrón",
+     "Melomakarona",
+     "Rosca de Reyes",
+     "Bolo Rei"
+    ],
+    "known": [
+     "Fruitcake",
+     "Pumpkin Pie",
+     "Gingerbread",
+     "Yule Log",
+     "Panettone",
+     "Christmas Pudding",
+     "Pecan Pie",
+     "Eggnog",
+     "Candy Canes",
+     "Sugar Cookies",
+     "Mince Pie",
+     "Peppermint Bark",
+     "Fudge",
+     "Cheesecake",
+     "Apple Pie",
+     "Pavlova"
+    ],
+    "fakes": [
+     "Pellerine Cake",
+     "Vossenkoek"
+    ],
+    "facts": {
+     "Kutia": "Kutia, a sweet dish of wheat berries, poppy seeds and honey, is the first of 12 dishes at a Ukrainian Christmas Eve dinner.",
+     "Bibingka": "Bibingka is a Filipino rice cake cooked between hot coals, eaten after early-morning Christmas masses.",
+     "Rosca de Reyes": "Rosca de Reyes is a Mexican ring bread with a tiny baby figure hidden inside. Whoever finds it hosts a tamale party in February."
+    }
+   },
+   {
+    "p": "Name a holiday gift-bringer from around the world",
+    "deep": [
+     "Ded Moroz",
+     "La Befana",
+     "Joulupukki",
+     "Christkind",
+     "Olentzero",
+     "Tomte",
+     "Sinterklaas"
+    ],
+    "known": [
+     "Santa Claus",
+     "Father Christmas",
+     "St. Nicholas",
+     "Kris Kringle",
+     "Père Noël",
+     "Papa Noel",
+     "Babbo Natale",
+     "The Three Kings",
+     "The Wise Men"
+    ],
+    "fakes": [
+     "Old Man Tinder",
+     "Grandmother Sleet"
+    ],
+    "facts": {
+     "La Befana": "In Italy, La Befana is a kind witch who flies on a broomstick and delivers gifts on the night of January 5.",
+     "Joulupukki": "Finland's Joulupukki means 'Yule Goat', and long ago he really was pictured as a goat.",
+     "Olentzero": "Olentzero is a Basque charcoal maker who comes down from the mountains to bring gifts.",
+     "Ded Moroz": "Ded Moroz, 'Grandfather Frost', brings gifts on New Year's Eve with his granddaughter Snegurochka, the Snow Maiden."
+    }
+   },
+   {
+    "p": "Name a winter holiday plant",
+    "deep": [
+     "Hellebore",
+     "Paperwhites",
+     "Winterberry",
+     "Cyclamen",
+     "Glastonbury Thorn",
+     "Norfolk Island Pine"
+    ],
+    "known": [
+     "Poinsettia",
+     "Mistletoe",
+     "Holly",
+     "Christmas Tree",
+     "Pine",
+     "Fir",
+     "Ivy",
+     "Amaryllis",
+     "Christmas Cactus",
+     "Rosemary",
+     "Spruce",
+     "Cedar",
+     "Evergreen"
+    ],
+    "fakes": [
+     "Tannenbell",
+     "Kingsfrost"
+    ],
+    "facts": {
+     "Glastonbury Thorn": "A hawthorn in Glastonbury, England, is said to bloom at Christmas, and a sprig is sent to the British monarch every year.",
+     "Norfolk Island Pine": "The Norfolk Island pine isn't a true pine, but it's sold everywhere as a tiny living Christmas tree.",
+     "Winterberry": "Winterberry is a holly that drops its leaves in winter, leaving bare branches covered in bright red berries."
+    }
+   },
+   {
+    "p": "Name a warm or festive holiday drink",
+    "deep": [
+     "Glögg",
+     "Coquito",
+     "Ponche Navideño",
+     "Sbiten",
+     "Tom and Jerry",
+     "Bombardino",
+     "Sorrel"
+    ],
+    "known": [
+     "Eggnog",
+     "Hot Chocolate",
+     "Hot Cocoa",
+     "Hot Cider",
+     "Apple Cider",
+     "Mulled Wine",
+     "Peppermint Mocha",
+     "Wassail",
+     "Hot Toddy",
+     "Champagne",
+     "Gingerbread Latte",
+     "Glühwein",
+     "Spiced Cider"
+    ],
+    "fakes": [
+     "Cinderberry Punch",
+     "Brandied Figgy Cup"
+    ],
+    "facts": {
+     "Tom and Jerry": "The Tom and Jerry is a warm, eggnog-like drink popular in the Midwest, and it's much older than the cartoon.",
+     "Sorrel": "In the Caribbean, sorrel is a Christmas drink made from deep red hibiscus flowers, ginger and spices.",
+     "Sbiten": "Sbiten is a hot Russian honey-and-spice drink that people were drinking long before tea reached Russia.",
+     "Coquito": "Coquito is Puerto Rico's coconut eggnog, and families compete over whose recipe is best."
+    }
+   },
+   {
+    "p": "Name an animal that lives in snowy places",
+    "deep": [
+     "Ptarmigan",
+     "Muskox",
+     "Ermine",
+     "Snowshoe Hare",
+     "Snow Bunting",
+     "Wolverine",
+     "Pika",
+     "Snow Flea"
+    ],
+    "known": [
+     "Polar Bear",
+     "Penguin",
+     "Arctic Fox",
+     "Reindeer",
+     "Caribou",
+     "Moose",
+     "Snowy Owl",
+     "Seal",
+     "Walrus",
+     "Husky",
+     "Snow Leopard",
+     "Orca",
+     "Narwhal",
+     "Beluga",
+     "Arctic Hare",
+     "Lynx",
+     "Yak",
+     "Mountain Goat"
+    ],
+    "fakes": [
+     "Tundra Marten",
+     "Snowcap Shrew"
+    ],
+    "facts": {
+     "Ermine": "An ermine is a stoat in its white winter coat, and its fur once trimmed royal robes.",
+     "Snow Flea": "Snow fleas aren't fleas at all. They're tiny springtails that hop across the snow even in winter.",
+     "Muskox": "When danger comes, muskoxen form a tight circle, facing out, with their calves safe in the middle.",
+     "Ptarmigan": "Ptarmigans turn white in winter and grow feathery feet that work like snowshoes."
+    }
+   }
+  ]
  }
 ];

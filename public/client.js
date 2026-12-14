@@ -529,10 +529,12 @@
     const k = (((n - 1) % perCycle) + perCycle) % perCycle;
     const cycle = Math.floor((n - 1) / perCycle);
     const order = seededShuffle(bank.map((_, i) => i), rngFrom(7919 + cycle * 104729));
-    return order.slice(k * PER_DAY, k * PER_DAY + PER_DAY).map((bi, j) => {
-      const q = bank[bi];
+    return order.slice(k * PER_DAY, k * PER_DAY + PER_DAY).map((bi, j) => buildQuestion(bank[bi], j, rngFrom(n * 1000 + j * 37 + 11)));
+  }
+  // question j of a case: well-known answers early, deep cuts later, one fake
+  function buildQuestion(q, j, rnd) {
+    {
       const facts = q.facts || {};
-      const rnd = rngFrom(n * 1000 + j * 37 + 11);
       const fake = q.fakes[Math.floor(rnd() * q.fakes.length)];
       const picked = [];
       const keys = [normKey(fake)];
@@ -552,8 +554,108 @@
       take(q.real, 4);
       if (picked.length < 4) take(q.easy || [], 4); // safety: always 4 real answers
       const options = seededShuffle([...picked.map((t) => ({ t, fake: false, f: facts[t] || null })), { t: fake, fake: true }], rnd);
-      return { p: q.p, cat: q.cat, options };
-    });
+      return { p: q.p, cat: q.cat, pack: q.pack, options };
+    }
+  }
+
+  // ---- Unlimited + Theme cases: 7 random prompts, favoring ones you haven't seen lately ----
+  let extraBank = null;
+  async function loadExtra() {
+    if (extraBank) return extraBank;
+    try {
+      const r = await fetch("/extra-bank.json", { cache: "no-cache" });
+      if (r.ok) extraBank = await r.json();
+    } catch {}
+    return extraBank || [];
+  }
+  const seenKey = (p) => normKey(p).slice(0, 40);
+  function seenSet() {
+    try { return new Set(JSON.parse(localStorage.getItem("fib_seen")) || []); } catch { return new Set(); }
+  }
+  function markSeen(qs) {
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem("fib_seen")) || []; } catch {}
+    for (const q of qs) list.push(seenKey(q.p));
+    localStorage.setItem("fib_seen", JSON.stringify([...new Set(list)].slice(-600)));
+  }
+  function buildRandomCase(pool, seed) {
+    const rnd = rngFrom(seed);
+    const seen = seenSet();
+    const fresh = pool.filter((q) => !seen.has(seenKey(q.p)));
+    const use = fresh.length >= PER_DAY ? fresh : pool; // everything seen: start over
+    return seededShuffle(use, rnd).slice(0, PER_DAY).map((q, j) => buildQuestion(q, j, rngFrom(seed * 31 + j * 7 + 3)));
+  }
+  const THEME_INFO = {
+    food: { icon: "🍕", name: "Food & Drink" },
+    nature: { icon: "🦎", name: "Animals & Nature" },
+    pop: { icon: "🎬", name: "Pop Culture" },
+    games: { icon: "🏆", name: "Sports & Games" },
+    world: { icon: "🌍", name: "Around the World" },
+    words: { icon: "📚", name: "Words & Oddities" },
+    holiday: { icon: "❄️", name: "Holiday & Winter", featured: true },
+  };
+  const timerOn = () => localStorage.getItem("fib_timed") === "1";
+  function localRuns() {
+    try { return JSON.parse(localStorage.getItem("fib_runs")) || []; } catch { return []; }
+  }
+  function saveLocalRuns(list) {
+    localStorage.setItem("fib_runs", JSON.stringify(list.slice(-1000)));
+  }
+  async function openRun(kind, theme) {
+    A.view = null;
+    const busy = setTimeout(() => wake.show("Opening the case files…"), 700);
+    try {
+      await loadBank();
+      await loadExtra();
+    } catch {
+      return toast("Couldn't load the cases. Check your connection and try again.");
+    } finally {
+      clearTimeout(busy);
+      wake.hide();
+    }
+    const pool = [...bank, ...(extraBank || [])].filter((q) => kind !== "theme" || q.pack === theme);
+    if (pool.length < PER_DAY) return toast("That theme isn't ready yet.");
+    D.mode = kind;
+    D.theme = kind === "theme" ? theme : null;
+    D.seed = Math.floor(Math.random() * 2 ** 31);
+    D.n = 0;
+    D.archive = false;
+    D.qs = buildRandomCase(pool, D.seed);
+    D.prog = { n: 0, picks: [], timed: timerOn() };
+    D.timed = D.prog.timed;
+    D.global = null;
+    D.showing = null;
+    D.xpGain = null;
+    D.view = "play";
+    sfx.enter();
+    render();
+    window.scrollTo(0, 0);
+  }
+  // a finished Unlimited / Theme case: kept on this device and saved to your account
+  async function recordRun() {
+    const run = {
+      id: Array.from({ length: 16 }, () => "abcdefghijklmnopqrstuvwxyz0123456789"[Math.floor(Math.random() * 36)]).join(""),
+      kind: D.mode,
+      theme: D.theme,
+      score: caseScore(D.qs, D.prog.picks),
+      timed: !!D.prog.timed,
+      played: Date.now(),
+      synced: false,
+    };
+    const list = localRuns();
+    list.push(run);
+    saveLocalRuns(list);
+    markSeen(D.qs);
+    if (A.token) {
+      const r = await acctApi("/api/me/run", run);
+      if (r.ok) {
+        const l2 = localRuns();
+        const me = l2.find((x) => x.id === run.id);
+        if (me) me.synced = true;
+        saveLocalRuns(l2);
+        if (A.serverRuns) { A.serverRuns.push({ kind: run.kind, theme: run.theme, score: run.score, timed: run.timed }); cacheAccount(); }
+      }
+    }
   }
   // fingerprint of a case, so saved picks are thrown out if the prompt list ever changes
   function caseSig(qs) {
@@ -573,12 +675,12 @@
   localStorage.removeItem("fib_daily"); // old single-case format (from before the prompt list grew)
   function loadProgress(n, sig) {
     const p = allCases()[n];
-    if (p && p.sig && (!sig || p.sig === sig)) return { n, sig: p.sig, picks: p.picks || [], score: p.score, sent: !!p.sent, live: !!p.live };
+    if (p && p.sig && (!sig || p.sig === sig)) return { n, sig: p.sig, picks: p.picks || [], score: p.score, sent: !!p.sent, live: !!p.live, timed: !!p.timed };
     return { n, sig, picks: [] };
   }
   function saveProgress(p) {
     const m = allCases();
-    m[p.n] = { sig: p.sig, picks: p.picks, score: p.score, sent: !!p.sent, live: !!p.live };
+    m[p.n] = { sig: p.sig, picks: p.picks, score: p.score, sent: !!p.sent, live: !!p.live, timed: !!p.timed };
     localStorage.setItem("fib_cases", JSON.stringify(m));
     syncSoon(p.n);
   }
@@ -664,10 +766,16 @@
       wake.hide();
     }
     if (n < 1 || n > caseNumber()) n = caseNumber();
+    D.mode = "daily";
+    D.theme = null;
+    D.xpGain = null;
     D.n = n;
     D.archive = n !== caseNumber();
     D.qs = buildCase(n);
     D.prog = loadProgress(n, caseSig(D.qs));
+    // the timer setting is locked in when a case starts
+    if (!D.prog.picks.length) D.prog.timed = timerOn();
+    D.timed = !!D.prog.timed;
     D.global = null;
     D.showing = null;
     const done = D.prog.picks.length >= PER_DAY;
@@ -688,11 +796,16 @@
       .join("");
   }
 
+  function modeLabel() {
+    if (D.mode === "unlimited") return `${D.timed ? "⏱ " : ""}UNLIMITED`;
+    if (D.mode === "theme") return `${D.timed ? "⏱ " : ""}${(THEME_INFO[D.theme] || {}).icon || ""} THEME`;
+    return `${D.timed ? "⏱ " : ""}${D.archive ? "PAST " : ""}CASE #${D.n}`;
+  }
   function dailyTopbar() {
     return `
       <div class="topbar">
         <button class="ghost back" id="home">← Home</button>
-        <div class="pill">${D.archive ? "PAST " : ""}CASE #${D.n}</div>
+        <div class="pill">${modeLabel()}</div>
         ${muteBtn()}
       </div>`;
   }
@@ -735,6 +848,31 @@
     return `<div class="fact fadein"><div class="fh">Wait, that's REAL?!</div><b>${esc(o.t)}:</b> ${esc(o.f)}</div>`;
   }
 
+  const QUESTION_SECONDS = 20;
+  let qTimer = null;
+  function clearQTimer() {
+    clearInterval(qTimer);
+    qTimer = null;
+  }
+  function startQTimer(onExpire) {
+    clearQTimer();
+    let warned = -1;
+    const step = () => {
+      const bar = $("#qbar"), sec = $("#qsec");
+      if (!bar || D.view !== "play" || D.showing !== null || S || A.view) return clearQTimer();
+      const left = D.qDeadline - Date.now();
+      const total = QUESTION_SECONDS * 1000;
+      bar.style.width = Math.max(0, Math.min(100, (left / total) * 100)) + "%";
+      bar.classList.toggle("low", left < 5000);
+      const s2 = Math.max(0, Math.ceil(Math.min(left, total) / 1000));
+      sec.textContent = s2 + "s";
+      if (left < 5000 && s2 !== warned && s2 > 0) { warned = s2; sfx.tick(); }
+      if (left <= 0) { clearQTimer(); onExpire(); }
+    };
+    step();
+    qTimer = setInterval(step, 100);
+  }
+
   function renderDailyPlay() {
     const picks = D.prog.picks;
     const i = D.showing !== null ? D.showing : picks.length;
@@ -748,17 +886,18 @@
       <div class="sqrow">${squares(D.qs, picks, i)}</div>
       <div class="card">
         <div class="catlabel">${esc(q.cat)} · ${i + 1} of ${PER_DAY}</div>
-        <div class="prompt">${typeIn(`d${D.n}-${i}`, q.p)}</div>
+        <div class="prompt">${typeIn(`${D.mode}${D.n || D.seed}-${i}`, q.p)}</div>
         ${
           answered
             ? `<div class="reactrow">
                  ${fibFace({ mood: gotIt ? "happy" : "fooled", size: 66, cls: Date.now() - D.answeredAt < 700 ? (gotIt ? "pop" : "wobble") : "" })}
                  <div>
-                   <div class="result-banner ${gotIt ? "good" : "bad"}">${gotIt ? "Caught the fake!" : "Fooled! That one's real."}</div>
+                   <div class="result-banner ${gotIt ? "good" : "bad"}">${gotIt ? "Caught the fake!" : D.timedOut === i ? "Time's up!" : "Fooled! That one's real."}</div>
                    ${pct !== null ? `<div class="gpct">${pct}% of detectives caught this fake</div>` : ""}
                  </div>
                </div>`
-            : `<p class="instruct">Four of these are <b>real</b>. One is <b>fake</b>. Find the fake.</p>`
+            : `<p class="instruct">Four of these are <b>real</b>. One is <b>fake</b>. Find the fake.</p>
+               ${D.timed ? `<div class="qtimer"><div class="qbar" id="qbar"></div><span id="qsec"></span></div>` : ""}`
         }
       </div>
       <div class="stack">
@@ -775,35 +914,60 @@
       </div>
       ${answered ? factBox(q, pick) : ""}
       ${answered ? `<button id="dnext">${picks.length >= PER_DAY ? "Close the case" : "Next →"}</button>` : ""}
+      ${
+        !answered && i === 0 && D.mode === "daily" && D.challenge && D.challenge.n === D.n && D.challenge.from
+          ? `<div class="chbanner">⚔️ <b>${esc(D.challenge.from)}</b> ${D.challenge.score != null ? `scored <b>${D.challenge.score}/7</b> on this case. Can you beat that?` : "challenged you to this case."}</div>`
+          : ""
+      }
       ${!answered && i === 0 ? fibby(true, "sm") : ""}`;
 
-    app.querySelectorAll(".dopt:not([disabled])").forEach(
-      (b) =>
-        (b.onclick = () => {
-          const k = +b.dataset.k;
-          D.prog.picks.push(k);
-          if (D.prog.picks.length >= PER_DAY) {
-            D.prog.score = caseScore(D.qs, D.prog.picks);
-            if (D.n === caseNumber()) D.prog.live = true; // finished on its own day: counts toward your record
-          }
-          saveProgress(D.prog);
-          D.showing = D.prog.picks.length - 1;
-          D.answeredAt = Date.now();
-          const ok = q.options[k].fake;
-          sfx.thud();
-          setTimeout(ok ? sfx.ding : sfx.buzz, 140);
-          poly.jolt(ok ? 0.6 : 1);
-          render();
-          thump(!ok);
-        })
-    );
+    const answer = (k, timedOut) => {
+      if (D.showing !== null) return;
+      clearQTimer();
+      if (D.prog.picks.length === PER_DAY - 1) D.xpBefore = myProgress(); // measure XP before the case counts
+      D.prog.picks.push(k);
+      D.timedOut = timedOut ? i : null;
+      if (D.prog.picks.length >= PER_DAY) {
+        D.prog.score = caseScore(D.qs, D.prog.picks);
+        if (D.mode === "daily" && D.n === caseNumber()) D.prog.live = true; // finished on its own day: counts toward your record
+      }
+      if (D.mode === "daily") saveProgress(D.prog);
+      D.showing = D.prog.picks.length - 1;
+      D.answeredAt = Date.now();
+      const ok = q.options[k].fake;
+      sfx.thud();
+      setTimeout(ok ? sfx.ding : sfx.buzz, 140);
+      poly.jolt(ok ? 0.6 : 1);
+      render();
+      thump(!ok);
+    };
+    app.querySelectorAll(".dopt:not([disabled])").forEach((b) => (b.onclick = () => answer(+b.dataset.k)));
+    // timer: 20 seconds per question once the prompt has typed out; running out counts as fooled
+    if (D.timed && !answered) {
+      const key = `${D.mode}${D.n || D.seed}-${i}`;
+      if (D.qKey !== key) {
+        D.qKey = key;
+        D.qDeadline = Date.now() + q.p.length * TYPE_MS + QUESTION_SECONDS * 1000;
+      }
+      startQTimer(() => {
+        const wrong = q.options.findIndex((o) => !o.fake);
+        sfx.buzz();
+        answer(wrong, true);
+      });
+    }
     if ($("#dnext"))
       $("#dnext").onclick = () => {
         D.showing = null;
         if (D.prog.picks.length >= PER_DAY) {
-          submitResult();
+          const before = D.xpBefore || myProgress();
+          D.xpBefore = null;
+          if (D.mode === "daily") submitResult();
+          else recordRun();
+          const after = myProgress();
+          D.xpGain = { xp: after.xp - before.xp, rankUp: after.rank.level > before.rank.level ? after.rank.name : null, badges: after.badges.filter((b) => !before.badges.includes(b)) };
           D.view = "results";
           sfx.fanfare();
+          setTimeout(celebrate, 900);
         }
         render();
         window.scrollTo(0, 0);
@@ -814,7 +978,9 @@
   function shareText() {
     const score = caseScore(D.qs, D.prog.picks);
     const grid = D.qs.map((q, i) => (q.options[D.prog.picks[i]].fake ? "🟩" : "🟥")).join("");
-    return `Fibillion Case #${D.n} 🦎\n${score}/${PER_DAY} · ${RANK_FOR(score)}\n${grid}\n${location.origin}`;
+    const t = D.prog && D.prog.timed ? " ⏱" : "";
+    const title = D.mode === "unlimited" ? "Fibillion Unlimited" : D.mode === "theme" ? `Fibillion ${(THEME_INFO[D.theme] || {}).icon || ""} ${(THEME_INFO[D.theme] || {}).name || "Theme"}` : `Fibillion Case #${D.n}`;
+    return `${title} 🦎${t}\n${score}/${PER_DAY} · ${RANK_FOR(score)}\n${grid}\n${location.origin}`;
   }
 
   function copyText(text) {
@@ -969,38 +1135,57 @@
   }
 
   function renderDailyResults() {
+    const daily = D.mode === "daily";
     const score = caseScore(D.qs, D.prog.picks);
     const st = loadStats();
     const streak = currentStreak(st, D.n);
     const maxDist = Math.max(1, ...st.dist);
     const perfect = st.dist[7] || 0;
-    const beat = beatPct(score);
+    const beat = daily ? beatPct(score) : null;
     const g = D.global;
+    const prog = myProgress();
+    const theme = THEME_INFO[D.theme] || {};
+    const label = daily ? `${D.archive ? "Past case" : "Case"} #${D.n} closed` : D.mode === "unlimited" ? "Unlimited case closed" : `${theme.icon || ""} ${theme.name || "Theme"} case closed`;
+    const ch = daily && D.challenge && D.challenge.n === D.n && D.challenge.from ? D.challenge : null;
     app.innerHTML = `
       ${dailyTopbar()}
       <div class="card center tilt-l">
         <div class="tape"></div>
-        <label>${D.archive ? "Past case" : "Case"} #${D.n} closed</label>
+        <label>${label}${D.prog.timed ? " · ⏱ timed" : ""}</label>
         <div class="suspect">${fibFace({ mood: score >= 4 ? "happy" : "fooled", outfit: outfitFor(score), size: 128, cls: "pop" })}</div>
         <div class="bigscore">${score}<span>/${PER_DAY}</span></div>
         <div class="rankstamp">${RANK_FOR(score)}</div>
         <div class="sqrow big">${squares(D.qs, D.prog.picks, -1)}</div>
         ${
-          beat !== null && beat > 0
+          ch && ch.score != null
+            ? `<div class="chresult ${score > ch.score ? "win" : score === ch.score ? "tie" : "lose"}">You <b>${score}</b> · ${esc(ch.from)} <b>${ch.score}</b><span>${score > ch.score ? "You win the challenge!" : score === ch.score ? "Dead even." : `${esc(ch.from)} wins this one.`}</span></div>`
+            : ""
+        }
+        ${
+          !daily
+            ? ""
+            : beat !== null && beat > 0
             ? `<p class="beat">You beat <b>${beat}%</b> of ${g.players.toLocaleString()} detectives</p>`
             : beat === 0
             ? `<p class="beat">Tough case. ${g.players.toLocaleString()} detectives have tried it so far.</p>`
             : `<p class="muted">You're one of the first detectives on this case.</p>`
         }
+        <div class="xpbox">
+          ${D.xpGain && D.xpGain.xp > 0 ? `<div class="xpgain">+${D.xpGain.xp} XP</div>` : ""}
+          <div class="xprank"><b>${esc(prog.rank.name)}</b><span>${prog.rank.next ? `${prog.xp.toLocaleString()} / ${prog.rank.nextXp.toLocaleString()} XP` : `${prog.xp.toLocaleString()} XP · top rank`}</span></div>
+          <div class="xpbar"><i style="width:${prog.rank.pct}%"></i></div>
+        </div>
         <div class="sharebtns">
           <button id="share">Share result</button>
-          <button id="shareimg" class="alt">Share image</button>
+          ${daily ? `<button id="shareimg" class="alt">Share image</button>` : ""}
         </div>
+        ${daily ? `<button class="ghost chbtn" id="challenge">⚔️ Challenge a friend to this case</button>` : ""}
         <pre class="sharepreview">${esc(shareText())}</pre>
-        ${D.archive ? "" : `<p class="muted">Next case in <b id="countdown">--:--:--</b></p>`}
+        ${daily && !D.archive ? `<p class="muted">Next case in <b id="countdown">--:--:--</b></p>` : ""}
       </div>
+      ${daily && A.user ? `<div class="card" id="friendsToday"><h2>FRIENDS ON THIS CASE</h2><p class="muted">Loading…</p></div>` : ""}
       ${
-        D.archive
+        !daily || D.archive
           ? ""
           : `<div class="card">
         <h2>YOUR RECORD</h2>
@@ -1042,25 +1227,163 @@
         A.user
           ? ""
           : `<div class="card center savecard">
-              <h2>DON'T LOSE YOUR STREAK</h2>
-              <p class="muted">Make a free account to keep your streak and stats on any phone or computer. No email needed.</p>
+              <h2>${daily ? "DON'T LOSE YOUR STREAK" : "KEEP YOUR XP"}</h2>
+              <p class="muted">Make a free account to keep your streak, rank and badges on any phone or computer. No email needed.</p>
               <button id="mkacct">Create an account</button>
               <button class="ghost" id="hasacct">I have an account</button>
             </div>`
       }
-      ${A.user ? `<button class="alt" id="myfile">Your detective file</button>` : ""}
-      <button class="alt" id="past">${D.archive ? "More past cases" : "Play past cases"}</button>
-      <button class="alt" id="friends">Play with friends</button>`;
+      ${
+        daily
+          ? `<div class="morebtns">
+              <button id="unl">∞ Unlimited</button>
+              <button class="alt" id="themes">🧭 Themes</button>
+            </div>
+            ${A.user ? `<button class="alt" id="myfile">Your detective file</button>` : ""}
+            <button class="alt" id="past">${D.archive ? "More past cases" : "Play past cases"}</button>
+            <button class="alt" id="friends">Play with friends</button>`
+          : `<button id="again">Next ${D.mode === "theme" ? (theme.name || "theme") : "Unlimited"} case →</button>
+             <div class="morebtns">
+               <button class="alt" id="themes">🧭 Themes</button>
+               <button class="alt" id="home2">Home</button>
+             </div>`
+      }`;
     $("#share").onclick = share;
-    $("#shareimg").onclick = shareCard;
-    $("#friends").onclick = goHome;
-    $("#past").onclick = openArchive;
+    if ($("#shareimg")) $("#shareimg").onclick = shareCard;
+    if ($("#challenge")) $("#challenge").onclick = sendChallenge;
+    if ($("#friends")) $("#friends").onclick = goHome;
+    if ($("#home2")) $("#home2").onclick = goHome;
+    if ($("#past")) $("#past").onclick = openArchive;
+    if ($("#unl")) $("#unl").onclick = () => openRun("unlimited");
+    if ($("#themes")) $("#themes").onclick = openThemes;
+    if ($("#again")) $("#again").onclick = () => openRun(D.mode, D.theme);
     const backToResults = () => { D.view = "results"; render(); window.scrollTo(0, 0); };
     if ($("#mkacct")) $("#mkacct").onclick = () => openAccount("signup", backToResults);
     if ($("#hasacct")) $("#hasacct").onclick = () => openAccount("signin", backToResults);
     if ($("#myfile")) $("#myfile").onclick = () => openAccount("profile", backToResults);
+    if ($("#friendsToday")) loadFriendsToday(D.n, score, backToResults);
     tick();
     drawString();
+  }
+
+  // ---- friends' scores on the case you just finished ----
+  async function loadFriendsToday(n, myScore, back) {
+    const box = $("#friendsToday");
+    const r = await acctApi("/api/friends?n=" + n);
+    if (!box || !box.isConnected || D.n !== n) return;
+    if (!r.ok) return (box.innerHTML = `<h2>FRIENDS ON THIS CASE</h2><p class="muted">Couldn't load your friends.</p>`);
+    A.friendCount = r.friends.length;
+    const me = { ...A.user, today: { score: myScore, timed: !!D.prog.timed }, me: true };
+    const rows = [me, ...r.friends].sort((a, b) => (b.today && b.today.score != null ? b.today.score : -1) - (a.today && a.today.score != null ? a.today.score : -1));
+    box.innerHTML = `
+      <h2>FRIENDS ON THIS CASE</h2>
+      ${
+        r.friends.length
+          ? `<div class="flist">${rows
+              .map(
+                (f) => `<div class="frow2 ${f.me ? "me" : ""}">
+                  ${avatar({ color: lookOf(f).color, outfit: lookOf(f).outfit }, 26)}
+                  <span class="fn">${esc(f.username)}${f.me ? " (you)" : ""}</span>
+                  <span class="fs">${f.today && f.today.score != null ? `${f.today.score}/7${f.today.timed ? " ⏱" : ""}` : f.today && f.today.playing ? "playing…" : "not yet"}</span>
+                </div>`
+              )
+              .join("")}</div>`
+          : `<p class="muted">Add friends to see how they did on the same case.</p>`
+      }
+      <button class="ghost small-btn" id="managefr">${r.friends.length ? "Friends" : "Add friends"}</button>`;
+    $("#managefr").onclick = () => openAccount("friends", back);
+  }
+
+  // ---- challenge links: "I got 5/7 on Case #12, beat me" ----
+  function challengeUrl() {
+    const u = new URL(location.origin + "/");
+    u.searchParams.set("c", D.n);
+    if (A.user) u.searchParams.set("from", A.user.username);
+    return u.toString();
+  }
+  async function sendChallenge() {
+    const score = caseScore(D.qs, D.prog.picks);
+    const url = challengeUrl();
+    const text = `I got ${score}/7 on Fibillion Case #${D.n}. Think you can spot the fakes better? 🦎`;
+    try {
+      if (navigator.share && window.isSecureContext) return void (await navigator.share({ text, url }));
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text + " " + url);
+        return toast("Challenge link copied. Send it to a friend!");
+      }
+    } catch (e) {
+      if (e && e.name === "AbortError") return;
+    }
+    toast(copyText(text + " " + url) ? "Challenge link copied. Send it to a friend!" : url);
+  }
+  // opened from a challenge link
+  async function openChallenge(n, from) {
+    D.challenge = { n, from: from || null, score: null };
+    if (from) {
+      try {
+        const r = await fetch(`/api/challenge?u=${encodeURIComponent(from)}&n=${n}`);
+        const j = await r.json();
+        if (j.ok) D.challenge = { n, from: j.from.username, score: j.from.score, look: j.from };
+      } catch {}
+    }
+    openDaily(n);
+  }
+
+  // ---- themes ----
+  async function openThemes() {
+    A.view = null;
+    D.view = "themes";
+    D.mode = null;
+    render();
+    window.scrollTo(0, 0);
+  }
+  function renderThemes() {
+    const runs = localRuns();
+    const playedIn = (id) => runs.filter((r) => r.kind === "theme" && r.theme === id).length;
+    const ids = Object.keys(THEME_INFO).sort((a, b) => (THEME_INFO[b].featured ? 1 : 0) - (THEME_INFO[a].featured ? 1 : 0));
+    app.innerHTML = `
+      <div class="topbar">
+        <button class="ghost back" id="home">← Home</button>
+        <div class="pill">MORE CASES</div>
+        ${muteBtn()}
+      </div>
+      <div class="card center">
+        <h2>UNLIMITED</h2>
+        <p class="muted" style="margin-top:-4px">Random cases from every category, as many as you want. Doesn't touch your Daily streak.</p>
+        <button id="unl">∞ Play an Unlimited case</button>
+        ${timerToggle()}
+      </div>
+      <div class="card">
+        <h2>THEMES</h2>
+        <p class="muted" style="margin-top:-4px">Seven prompts from one category. Finish a case in every theme for the Theme Hunter badge.</p>
+        <div class="themes">
+          ${ids
+            .map((id) => {
+              const t = THEME_INFO[id];
+              const n = playedIn(id);
+              return `<button class="theme ${t.featured ? "featured" : ""}" data-t="${id}">
+                <span class="ti">${t.icon}</span><b>${esc(t.name)}</b><span class="tp">${t.featured ? "New for December · " : ""}${n ? `${n} played` : "Not played yet"}</span>
+              </button>`;
+            })
+            .join("")}
+        </div>
+      </div>`;
+    $("#unl").onclick = () => openRun("unlimited");
+    app.querySelectorAll(".theme").forEach((b) => (b.onclick = () => openRun("theme", b.dataset.t)));
+    wireTimerToggle();
+  }
+  function timerToggle() {
+    return `<button class="toggle timertoggle ${timerOn() ? "on" : ""}" id="timertg"><span>⏱ Timer</span><small>${timerOn() ? "On: 20 seconds a question, +25% XP" : "Off"}</small></button>`;
+  }
+  function wireTimerToggle() {
+    if ($("#timertg"))
+      $("#timertg").onclick = () => {
+        localStorage.setItem("fib_timed", timerOn() ? "0" : "1");
+        const b = $("#timertg");
+        b.outerHTML = timerToggle();
+        wireTimerToggle();
+        sfx.pop();
+      };
   }
 
   // red string between the pins on the evidence board
@@ -1161,7 +1484,8 @@
         <p class="muted">7 prompts. Each has 4 real answers and <b>one fake</b>. Can you spot every lie?</p>
         <button id="daily">${done ? `See results · ${prog.score ?? "✓"}/${PER_DAY}` : started ? `Continue (${prog.picks.length}/${PER_DAY})` : "Start today's case"}</button>
         ${streak ? `<p class="muted" style="margin:8px 0 0">🔥 ${streak}-day streak</p>` : ""}
-        <div class="dlinks"><button class="ghost" id="dhow">How it works</button><button class="ghost" id="dpast">Past cases</button></div>
+        ${timerToggle()}
+        <div class="dlinks"><button class="ghost" id="dhow">How it works</button><button class="ghost" id="dpast">Past cases</button><button class="ghost" id="dmore">∞ Unlimited &amp; themes</button></div>
         ${A.user ? "" : `<p class="muted small savehint"><button class="linkish" id="dsave">Sign in</button> to keep your streak on every device.</p>`}
       </div>`;
   }
@@ -1169,8 +1493,31 @@
   // ======================= ACCOUNTS =======================
   // Username + password. The session token lives in localStorage; Daily Case history syncs to the
   // account so it follows you to any device, and party games you finish are saved to your profile.
-  const A = { view: null, token: localStorage.getItem("fib_token") || "", user: null, profile: null, recovery: null, busy: false, err: "", after: null };
+  const A = { view: null, token: localStorage.getItem("fib_token") || "", user: null, profile: null, recovery: null, busy: false, err: "", after: null, partyRows: [], serverRuns: null, friendCount: 0, incoming: 0 };
   try { A.user = JSON.parse(localStorage.getItem("fib_user")) || null; } catch {}
+  try { Object.assign(A, JSON.parse(localStorage.getItem("fib_acct_cache")) || {}); } catch {}
+  function cacheAccount() {
+    localStorage.setItem("fib_acct_cache", JSON.stringify({ partyRows: A.partyRows, serverRuns: A.serverRuns, friendCount: A.friendCount }));
+  }
+
+  // ---- rank + badges (same rules as the server, in progress.js) ----
+  function myProgress() {
+    const runs = A.user && A.serverRuns ? [...A.serverRuns, ...localRuns().filter((r) => !r.synced)] : localRuns();
+    return FibProgress.compute({ daily: allCases(), runs, party: A.user ? A.partyRows || [] : [], friends: A.user ? A.friendCount || 0 : 0 });
+  }
+  const badgeInfo = (id) => FibProgress.BADGES.find((b) => b.id === id);
+  // promotion + new badges, one toast at a time
+  function celebrate() {
+    const g = D.xpGain;
+    if (!g) return;
+    const msgs = [];
+    if (g.rankUp) msgs.push(`🎖️ Promoted to ${g.rankUp}!`);
+    for (const id of g.badges) {
+      const b = badgeInfo(id);
+      if (b) msgs.push(`${b.icon} New badge: ${b.name}`);
+    }
+    msgs.forEach((m, i) => setTimeout(() => { toast(m); sfx.ding(); }, i * 2800));
+  }
 
   async function acctApi(path, body, method) {
     const headers = { "Content-Type": "application/json" };
@@ -1198,6 +1545,11 @@
     A.token = "";
     A.user = null;
     A.profile = null;
+    A.partyRows = [];
+    A.serverRuns = null;
+    A.friendCount = 0;
+    A.incoming = 0;
+    localStorage.removeItem("fib_acct_cache");
     localStorage.removeItem("fib_token");
     localStorage.removeItem("fib_user");
     if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: "auth", token: null }));
@@ -1216,7 +1568,7 @@
       }
       if (loc && loc.sig !== srv.sig && (loc.picks || []).length > srv.picks.length) continue;
       // finished on another device: it already counted in everyone's stats there
-      m[n] = { sig: srv.sig, picks: srv.picks, score: srv.score ?? undefined, live: !!srv.live, sent: srv.picks.length >= PER_DAY };
+      m[n] = { sig: srv.sig, picks: srv.picks, score: srv.score ?? undefined, live: !!srv.live, timed: !!srv.timed, sent: srv.picks.length >= PER_DAY };
       changed = true;
     }
     if (changed) localStorage.setItem("fib_cases", JSON.stringify(m));
@@ -1227,8 +1579,14 @@
     if (!A.token) return;
     const all = allCases();
     const cases = only ? { [only]: all[only] } : all;
-    const r = await acctApi("/api/me/sync", { cases });
+    const pending = only ? [] : localRuns().filter((x) => !x.synced);
+    const r = await acctApi("/api/me/sync", { cases, runs: pending });
     if (!r.ok) return;
+    if (pending.length) {
+      const ids = new Set(pending.map((x) => x.id));
+      saveLocalRuns(localRuns().map((x) => (ids.has(x.id) ? { ...x, synced: true } : x)));
+    }
+    if (!only) refreshAccountCache();
     A.user = r.user;
     localStorage.setItem("fib_user", JSON.stringify(r.user));
     if (mergeIntoLocal(r.daily)) {
@@ -1246,6 +1604,24 @@
       }
     }
   }
+  async function refreshAccountCache() {
+    const r = await acctApi("/api/me/profile");
+    if (!r.ok) return;
+    A.profile = r;
+    A.user = r.user;
+    A.partyRows = r.partyRows || [];
+    A.serverRuns = r.runs || [];
+    A.friendCount = r.friends || 0;
+    cacheAccount();
+    const fr = await acctApi("/api/friends?n=" + caseNumber());
+    if (fr.ok) {
+      A.incoming = fr.incoming.length;
+      A.friendCount = fr.friends.length;
+      cacheAccount();
+      const chip = app.querySelector(".acctbar");
+      if (chip && !S && !D.view && !A.view) { chip.innerHTML = acctChip(); wireAcctChip(); }
+    }
+  }
   function syncSoon(n) {
     if (!A.token) return;
     clearTimeout(syncTimer);
@@ -1259,6 +1635,7 @@
     render();
     window.scrollTo(0, 0);
     if (view === "profile") loadProfile();
+    if (view === "friends") loadFriends();
   }
   function closeAccount() {
     const after = A.after;
@@ -1279,16 +1656,21 @@
     A.user = r.user;
     mergeIntoLocal(r.daily);
     A.profile = r;
+    A.partyRows = r.partyRows || [];
+    A.serverRuns = r.runs || [];
+    A.friendCount = r.friends || 0;
+    cacheAccount();
     if (A.view === "profile") render();
   }
 
   function acctChip() {
     return A.user
-      ? `<button class="acct on" id="acct">${avatar({ color: lookOf(A.user).color }, 22)}<span>${esc(A.user.username)}</span></button>`
+      ? `<button class="acct" id="frbtn" aria-label="Friends">👥 Friends${A.incoming ? `<i class="dot">${A.incoming}</i>` : ""}</button><button class="acct on" id="acct">${avatar({ color: lookOf(A.user).color }, 22)}<span>${esc(A.user.username)}</span></button>`
       : `<button class="acct" id="acct"><span>Sign in</span></button>`;
   }
   function wireAcctChip() {
     if ($("#acct")) $("#acct").onclick = () => openAccount(A.user ? "profile" : "signin");
+    if ($("#frbtn")) $("#frbtn").onclick = () => openAccount("friends");
   }
 
   // ---- forms ----
@@ -1514,6 +1896,7 @@
         <span class="cs">${done ? e.score : ""}</span><span class="cn">${n}</span></div>`);
     }
     const winPct = P && P.games ? Math.round((P.wins / P.games) * 100) : 0;
+    const pg = myProgress();
     app.innerHTML = `
       <div class="topbar">
         <button class="ghost back" id="aback">← Home</button>
@@ -1524,7 +1907,23 @@
         <div class="tape"></div>
         ${fibFace({ mood: "happy", outfit: lookOf(u).outfit, color: lookOf(u).color, size: 120, cls: "pop" })}
         <div class="pname">${esc(u.username)}</div>
+        <div class="prank">${esc(pg.rank.name)}</div>
+        <div class="xpbox wide">
+          <div class="xprank"><span>${pg.rank.next ? `${pg.xp.toLocaleString()} / ${pg.rank.nextXp.toLocaleString()} XP to ${esc(pg.rank.next)}` : `${pg.xp.toLocaleString()} XP · top rank`}</span></div>
+          <div class="xpbar"><i style="width:${pg.rank.pct}%"></i></div>
+        </div>
         <p class="muted small">Detective since ${since}</p>
+        <button class="alt small-btn center-btn" id="pfriends">👥 Friends${A.friendCount ? ` (${A.friendCount})` : ""}</button>
+      </div>
+      <div class="card">
+        <h2>BADGES <span class="hcount">${pg.badges.length}/${FibProgress.BADGES.length}</span></h2>
+        <div class="badges">
+          ${FibProgress.BADGES.map((b) => {
+            const got = pg.badges.includes(b.id);
+            return `<div class="bdg ${got ? "got" : ""}" title="${esc(b.desc)}"><span class="bi">${got ? b.icon : "🔒"}</span><b>${esc(b.name)}</b><span class="bd">${esc(b.desc)}</span></div>`;
+          }).join("")}
+        </div>
+        <p class="muted small left" style="margin-top:10px">Unlimited cases: ${pg.counts.unlimited} · Themes finished: ${pg.counts.themes}/${FibProgress.THEMES.length}</p>
       </div>
       <div class="card">
         <h2>DAILY CASES</h2>
@@ -1602,6 +2001,7 @@
         </details>
       </div>`;
     $("#aback").onclick = closeAccount;
+    $("#pfriends").onclick = () => openAccount("friends", () => openAccount("profile"));
     pwToggle();
     const saveLook = async (look) => {
       const prev = A.user;
@@ -1670,8 +2070,107 @@
   }
   const ordinal = (n) => n + (["th", "st", "nd", "rd"][((n % 100) - 20) % 10] || ["th", "st", "nd", "rd"][n % 100] || "th");
 
+  // ---- friends ----
+  async function loadFriends() {
+    if (!A.token) return openAccount("signin");
+    const r = await acctApi("/api/friends?n=" + caseNumber());
+    if (!r.ok) {
+      if (!A.token) return openAccount("signin");
+      A.friends = { error: r.error || "Couldn't load your friends." };
+    } else {
+      A.friends = r;
+      A.incoming = r.incoming.length;
+      A.friendCount = r.friends.length;
+      cacheAccount();
+    }
+    if (A.view === "friends") render();
+  }
+  function renderFriends() {
+    if (!A.user) return renderSignin();
+    const F = A.friends;
+    const n = caseNumber();
+    const row = (f) => `
+      <div class="frow2">
+        ${avatar({ color: lookOf(f).color, outfit: lookOf(f).outfit }, 30)}
+        <div class="fmeta"><span class="fn">${esc(f.username)}</span><span class="fr">${esc(f.rank ? f.rank.name : "")}${f.streak ? ` · ${f.streak}🔥` : ""}</span></div>
+        <span class="fs">${f.today && f.today.score != null ? `${f.today.score}/7${f.today.timed ? " ⏱" : ""}` : f.today && f.today.playing ? "playing…" : "not yet"}</span>
+        <button class="kick frm" data-u="${esc(f.username)}" aria-label="Remove ${esc(f.username)}">✕</button>
+      </div>`;
+    const sorted = F && F.friends ? [...F.friends].sort((a, b) => (b.today && b.today.score != null ? b.today.score + 1 : 0) - (a.today && a.today.score != null ? a.today.score + 1 : 0) || b.xp - a.xp) : [];
+    app.innerHTML = `
+      <div class="topbar">
+        <button class="ghost back" id="aback">← Back</button>
+        <div class="pill">FRIENDS</div>
+        ${muteBtn()}
+      </div>
+      <div class="card stack">
+        <h2>ADD A FRIEND</h2>
+        <form id="addfr" class="pwrow" novalidate>
+          <input id="fruser" type="text" maxlength="16" placeholder="Their username" autocomplete="off" autocapitalize="off" spellcheck="false" />
+          <button type="submit" class="pwshow addbtn">Add</button>
+        </form>
+        <p class="aerr" id="frerr"></p>
+      </div>
+      ${
+        F && F.incoming && F.incoming.length
+          ? `<div class="card"><h2>FRIEND REQUESTS</h2>${F.incoming
+              .map(
+                (u) => `<div class="frow2">${avatar({ color: lookOf(u).color, outfit: lookOf(u).outfit }, 30)}<span class="fn">${esc(u.username)}</span>
+                  <button class="small-btn yes" data-u="${esc(u.username)}">Accept</button><button class="ghost small-btn no" data-u="${esc(u.username)}">Decline</button></div>`
+              )
+              .join("")}</div>`
+          : ""
+      }
+      <div class="card">
+        <h2>TODAY'S CASE #${n}</h2>
+        ${
+          !F
+            ? `<p class="muted">Loading…</p>`
+            : F.error
+            ? `<p class="muted">${esc(F.error)}</p>`
+            : sorted.length
+            ? `<div class="flist">${sorted.map(row).join("")}</div><p class="muted small left" style="margin-top:8px">Tap ✕ twice to remove a friend.</p>`
+            : `<p class="muted">No friends yet. Add them by username, or send a challenge link after a case. When they sign up, add each other here.</p>`
+        }
+      </div>
+      ${F && F.outgoing && F.outgoing.length ? `<p class="muted small center">Waiting on: ${F.outgoing.map((u) => esc(u.username)).join(", ")}</p>` : ""}`;
+    $("#aback").onclick = closeAccount;
+    $("#addfr").onsubmit = async (e) => {
+      e.preventDefault();
+      const username = val("#fruser").trim();
+      if (!username) return;
+      const r = await acctApi("/api/friends/add", { username });
+      if (!r.ok) return ($("#frerr").textContent = r.error || "Couldn't add that friend.");
+      toast(r.status === "accepted" ? `You and ${r.user.username} are now friends!` : r.status === "already" ? `You're already friends with ${r.user.username}.` : r.status === "pending" ? `Still waiting on ${r.user.username}.` : `Request sent to ${r.user.username}.`);
+      sfx.pop();
+      loadFriends();
+    };
+    app.querySelectorAll(".yes, .no").forEach(
+      (b) =>
+        (b.onclick = async () => {
+          const r = await acctApi("/api/friends/respond", { username: b.dataset.u, accept: b.classList.contains("yes") });
+          if (!r.ok) toast(r.error || "Couldn't do that.");
+          else if (b.classList.contains("yes")) { toast(`You and ${b.dataset.u} are now friends!`); sfx.ding(); }
+          loadFriends();
+        })
+    );
+    app.querySelectorAll(".frm").forEach(
+      (b) =>
+        (b.onclick = async () => {
+          if (!b.dataset.armed) {
+            b.dataset.armed = "1";
+            b.textContent = "Remove?";
+            b.classList.add("armed");
+            return setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = "✕"; b.classList.remove("armed"); } }, 3000);
+          }
+          await acctApi("/api/friends/remove", { username: b.dataset.u });
+          loadFriends();
+        })
+    );
+  }
+
   function renderAccount() {
-    ({ signin: renderSignin, signup: renderSignup, recovery: renderRecovery, reset: renderReset, profile: renderProfile }[A.view] || renderSignin)();
+    ({ signin: renderSignin, signup: renderSignup, recovery: renderRecovery, reset: renderReset, profile: renderProfile, friends: renderFriends }[A.view] || renderSignin)();
   }
 
   // ---------- "waking up" overlay (free servers nap when nobody's playing) ----------
@@ -1885,7 +2384,7 @@
       return;
     }
     if (!S && !TV && D.view) {
-      ({ play: renderDailyPlay, results: renderDailyResults, tut: renderDailyTut, archive: renderArchive }[D.view] || renderDailyPlay)();
+      ({ play: renderDailyPlay, results: renderDailyResults, tut: renderDailyTut, archive: renderArchive, themes: renderThemes }[D.view] || renderDailyPlay)();
       wireMute();
       if ($("#home")) $("#home").onclick = goHome;
       return;
@@ -1951,6 +2450,8 @@
     $("#daily").onclick = () => openDaily();
     $("#dhow").onclick = () => { D.tutHome = true; D.view = "tut"; render(); window.scrollTo(0, 0); };
     $("#dpast").onclick = openArchive;
+    if ($("#dmore")) $("#dmore").onclick = openThemes;
+    wireTimerToggle();
   }
 
   function packSummary() {
@@ -2497,6 +2998,16 @@
   }
   render();
   if (!TV && A.token) syncCases();
+  // opened from a challenge link: /?c=12&from=Jack
+  if (!TV) {
+    const qs = new URLSearchParams(location.search);
+    const c = Number(qs.get("c"));
+    if (Number.isInteger(c) && c >= 1 && c <= caseNumber()) {
+      const from = (qs.get("from") || "").slice(0, 16);
+      history.replaceState(null, "", "/");
+      openChallenge(c, /^[A-Za-z0-9_]{3,16}$/.test(from) ? from : null);
+    }
+  }
   // start fetching the case files right away; this also wakes a sleeping server before anyone taps
   if (!TV)
     loadBank()
