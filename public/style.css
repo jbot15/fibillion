@@ -970,6 +970,3 @@ button.infobtn, .card button.infobtn { display: inline-grid !important; width: 1
 .infobtn:active { transform: none; box-shadow: none; }
 .nw { white-space: nowrap; }
 
-/* Fibby's fly: its wings buzz here; client.js (fibbyLife) flies it around and has Fibby eat it */
-.mascot .fb-fly { animation: fly-buzz 0.4s steps(4) infinite; }
-@keyframes fly-buzz { 0% { transform: translate(0, 0); } 25% { transform: translate(1.2px, -1px); } 50% { transform: translate(-0.8px, 0.6px); } 75% { transform: translate(0.6px, 1px); } }
