@@ -76,6 +76,51 @@
       o.start(t);
       o.stop(t + dur + 0.02);
     }
+    // reptile tongue flick: an airy whoosh that sweeps up (out), a wet tick (catch), and sweeps down (back in)
+    function tongue(c, t, { len = 0.16, vol = 1, reach = 5000, catchClick = true } = {}) {
+      const half = len * 0.42;
+      // air: filtered noise with the filter riding the tongue out and back
+      const n = noise(c, len + 0.02);
+      const bp = c.createBiquadFilter();
+      bp.type = "bandpass";
+      bp.Q.value = 2.2;
+      bp.frequency.setValueAtTime(700, t);
+      bp.frequency.exponentialRampToValueAtTime(reach, t + half);
+      bp.frequency.exponentialRampToValueAtTime(600, t + len);
+      const ga = c.createGain();
+      ga.gain.setValueAtTime(0.0001, t);
+      ga.gain.exponentialRampToValueAtTime(0.55 * vol, t + half * 0.7);
+      ga.gain.exponentialRampToValueAtTime(0.25 * vol, t + half * 1.2);
+      ga.gain.exponentialRampToValueAtTime(0.0001, t + len);
+      n.connect(bp).connect(ga).connect(c.destination);
+      n.start(t);
+      // the "thwip": a quick pitch zip up, then down as it snaps back
+      const o = c.createOscillator();
+      const go = c.createGain();
+      o.type = "triangle";
+      o.frequency.setValueAtTime(260, t);
+      o.frequency.exponentialRampToValueAtTime(reach * 0.32, t + half);
+      o.frequency.exponentialRampToValueAtTime(180, t + len);
+      go.gain.setValueAtTime(0.0001, t);
+      go.gain.exponentialRampToValueAtTime(0.16 * vol, t + half * 0.6);
+      go.gain.exponentialRampToValueAtTime(0.0001, t + len);
+      o.connect(go).connect(c.destination);
+      o.start(t);
+      o.stop(t + len + 0.02);
+      if (!catchClick) return;
+      // wet tick right at full reach (the tongue sticking to its target)
+      const tc = t + half;
+      const nc = noise(c, 0.018);
+      const hp = c.createBiquadFilter();
+      hp.type = "highpass";
+      hp.frequency.value = 2500;
+      const gc = c.createGain();
+      gc.gain.setValueAtTime(0.5 * vol, tc);
+      gc.gain.exponentialRampToValueAtTime(0.001, tc + 0.018);
+      nc.connect(hp).connect(gc).connect(c.destination);
+      nc.start(tc);
+      tone(c, "sine", 2600, 900, tc, 0.025, 0.14 * vol);
+    }
     const play = (fn) => () => {
       if (muted) return;
       const c = ac();
@@ -152,54 +197,24 @@
         n.start(t);
       }),
       // soft button click
-      press: play((c, t) => {
-        const n = noise(c, 0.025);
-        const f = c.createBiquadFilter();
-        f.type = "bandpass";
-        f.frequency.value = 1700;
-        const g = c.createGain();
-        g.gain.setValueAtTime(0.28, t);
-        g.gain.exponentialRampToValueAtTime(0.001, t + 0.025);
-        n.connect(f).connect(g).connect(c.destination);
-        n.start(t);
-        tone(c, "sine", 420, 300, t, 0.05, 0.12);
-      }),
-      // Fibby's slurp + gulp
+      // tiny tongue flick for ordinary buttons
+      press: play((c, t) => tongue(c, t, { len: 0.075, vol: 0.5, reach: 3200, catchClick: false })),
+      // Fibby's tongue: shoots out, catches something, snaps back in
       enter: play((c, t) => {
-        // slurp: falling tone with a wobble
-        const t2 = t;
-        const o2 = c.createOscillator();
-        const g2 = c.createGain();
-        const lfo = c.createOscillator();
-        const lfoGain = c.createGain();
-        o2.type = "triangle";
-        o2.frequency.setValueAtTime(1500, t2);
-        o2.frequency.exponentialRampToValueAtTime(240, t2 + 0.2);
-        lfo.frequency.value = 32;
-        lfoGain.gain.value = 90;
-        lfo.connect(lfoGain).connect(o2.frequency);
-        g2.gain.setValueAtTime(0.0001, t2);
-        g2.gain.exponentialRampToValueAtTime(0.32, t2 + 0.02);
-        g2.gain.exponentialRampToValueAtTime(0.0001, t2 + 0.22);
-        o2.connect(g2).connect(c.destination);
-        o2.start(t2);
-        lfo.start(t2);
-        o2.stop(t2 + 0.24);
-        lfo.stop(t2 + 0.24);
-
-        // gulp (soft attack so it doesn't click)
-        const t3 = t + 0.26;
+        tongue(c, t, { len: 0.17, vol: 1, reach: 5200, catchClick: true });
+        // a quick little "mlem" after
+        const t3 = t + 0.2;
         const o3 = c.createOscillator();
         const g3 = c.createGain();
         o3.type = "sine";
-        o3.frequency.setValueAtTime(200, t3);
-        o3.frequency.exponentialRampToValueAtTime(85, t3 + 0.12);
+        o3.frequency.setValueAtTime(330, t3);
+        o3.frequency.exponentialRampToValueAtTime(150, t3 + 0.07);
         g3.gain.setValueAtTime(0.0001, t3);
-        g3.gain.exponentialRampToValueAtTime(0.55, t3 + 0.012);
-        g3.gain.exponentialRampToValueAtTime(0.0001, t3 + 0.13);
+        g3.gain.exponentialRampToValueAtTime(0.22, t3 + 0.01);
+        g3.gain.exponentialRampToValueAtTime(0.0001, t3 + 0.08);
         o3.connect(g3).connect(c.destination);
         o3.start(t3);
-        o3.stop(t3 + 0.15);
+        o3.stop(t3 + 0.1);
       }),
       pop: play((c, t) => tone(c, "sine", 520, 980, t, 0.09, 0.2)),
       fanfare: play((c, t) => {
@@ -983,6 +998,18 @@
     return `${title} 🦎${t}\n${score}/${PER_DAY} · ${RANK_FOR(score)}\n${grid}\n${location.origin}`;
   }
 
+  // the share text, drawn as a little case-file ticket (what gets copied is the plain text version)
+  function sharePreview() {
+    const [title, line2, , url] = shareText().split("\n");
+    const marks = D.qs.map((q, i) => (q.options[D.prog.picks[i]].fake ? "hit" : "miss"));
+    return `<div class="sharecard" aria-label="${esc(shareText())}">
+      <div class="sct">${esc(title.replace(/ 🦎.*$/, ""))}<span class="scf">${D.prog && D.prog.timed ? "⏱" : ""}</span></div>
+      <div class="scs">${esc(line2)}</div>
+      <div class="sqrow scgrid">${marks.map((m) => `<span class="sq ${m}"></span>`).join("")}</div>
+      <div class="scu">${esc(url.replace(/^https?:\/\//, ""))}</div>
+    </div>`;
+  }
+
   function copyText(text) {
     const ta = document.createElement("textarea");
     ta.value = text;
@@ -1097,11 +1124,23 @@
     D.qs.forEach((q, i) => {
       const hit = q.options[D.prog.picks[i]].fake;
       const x = -total / 2 + i * (sz + gap);
+      const tilt = [-0.035, 0.026, -0.009][i % 3];
+      g.save();
+      g.translate(x + sz / 2, 340 + sz / 2);
+      g.rotate(tilt);
+      g.fillStyle = "rgba(31,27,22,0.85)"; // ink shadow
+      g.fillRect(-sz / 2 + 5, -sz / 2 + 5, sz, sz);
       g.fillStyle = hit ? "#2f7d4a" : "#c8322b";
-      g.fillRect(x, 340, sz, sz);
+      g.fillRect(-sz / 2, -sz / 2, sz, sz);
       g.strokeStyle = "#1f1b16";
       g.lineWidth = 4;
-      g.strokeRect(x, 340, sz, sz);
+      g.strokeRect(-sz / 2, -sz / 2, sz, sz);
+      g.fillStyle = "#fffdf6";
+      g.font = `52px ${TYPE}`;
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      g.fillText(hit ? "✓" : "✗", 0, 3);
+      g.restore();
     });
     const beat = beatPct(score);
     g.fillStyle = "#1f1b16";
@@ -1180,7 +1219,7 @@
           ${daily ? `<button id="shareimg" class="alt">Share image</button>` : ""}
         </div>
         ${daily ? `<button class="ghost chbtn" id="challenge">⚔️ Challenge a friend to this case</button>` : ""}
-        <pre class="sharepreview">${esc(shareText())}</pre>
+        ${sharePreview()}
         ${daily && !D.archive ? `<p class="muted">Next case in <b id="countdown">--:--:--</b></p>` : ""}
       </div>
       ${daily && A.user ? `<div class="card" id="friendsToday"><h2>FRIENDS ON THIS CASE</h2><p class="muted">Loading…</p></div>` : ""}
