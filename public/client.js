@@ -373,8 +373,6 @@
           <!-- feet -->
           <path d="M88 126 C 82 124, 77 128, 79 134 C 83 136, 88 133, 90 130 Z M88 126 C 94 123, 99 127, 98 133 C 94 136, 89 133, 88 130 Z" fill="#3f9a3a"/>
           <path d="M142 125 C 136 123, 131 127, 133 133 C 137 135, 142 132, 144 129 Z M142 125 C 148 122, 153 126, 152 132 C 148 135, 143 132, 142 129 Z" fill="#6cc04a"/>
-          <!-- blush -->
-          <path d="M190 91 C 194 88, 202 89, 203 92 C 200 95, 193 95, 190 91 Z" fill="#f28da0"/>
         </g>
     
         <!-- ===== INK LAYER ===== -->
@@ -421,6 +419,25 @@
           <path d="M142 125 C 136 123, 131 127, 133 133 C 137 135, 142 132, 144 129 M142 125 C 148 122, 153 126, 152 132 C 148 135, 143 132, 142 129" stroke-width="2.4"/>
         </g>
     
+        <!-- blush, up on the cheek (stays pink when Fibby changes color) -->
+        <ellipse cx="203" cy="82.5" rx="5.5" ry="2.6" fill="#f28da0" opacity="0.8"/>
+        <!-- the fly Fibby is after -->
+        <g transform="translate(235.5 70)"><g class="fb-fly">
+          <ellipse cx="-2.2" cy="-3.4" rx="3.2" ry="2" transform="rotate(-35 -2.2 -3.4)" fill="#e8f4ff" stroke="#1f1b16" stroke-width="1.1" opacity="0.95"/>
+          <ellipse cx="2.2" cy="-3.6" rx="3.2" ry="2" transform="rotate(30 2.2 -3.6)" fill="#e8f4ff" stroke="#1f1b16" stroke-width="1.1" opacity="0.95"/>
+          <ellipse cx="0" cy="0" rx="3" ry="2.4" fill="#2b2622"/>
+          <circle cx="2.4" cy="-0.6" r="1" fill="#c8322b"/>
+        </g></g>
+        <!-- the tongue: hidden in the mouth until Fibby strikes at the fly, then snaps back -->
+        <g class="fb-strike" stroke-linecap="round">
+          <path class="fb-shot" d="M214 88.2 L 235.5 70" pathLength="1" fill="none" stroke="#1f1b16" stroke-width="5.4"/>
+          <path class="fb-shot" d="M214 88.2 L 235.5 70" pathLength="1" fill="none" stroke="#ef6f86" stroke-width="2.6"/>
+          <g transform="translate(214 88.2)"><g class="fb-shottip">
+            <circle r="4.4" fill="#ef6f86" stroke="#1f1b16" stroke-width="2.2"/>
+            <ellipse cx="-1.4" cy="-1.5" rx="1.3" ry="1" fill="#ffe0e7"/>
+          </g></g>
+        </g>
+
         <!-- eye (on top) -->
         <g class="fb-eye" stroke="#1f1b16" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="186" cy="70" r="14" fill="none" stroke-width="3"/>

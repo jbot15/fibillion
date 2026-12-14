@@ -969,3 +969,24 @@ button.infobtn, .card button.infobtn { display: inline-grid !important; width: 1
 .infobtn:hover { opacity: 1; transform: none; }
 .infobtn:active { transform: none; box-shadow: none; }
 .nw { white-space: nowrap; }
+
+/* Fibby's tongue stays in; every 7 seconds it shoots out, snags the fly and snaps back */
+.mascot .fb-shot { stroke-dasharray: 1 1; stroke-dashoffset: 1; animation: tongue-shot 7s infinite; }
+@keyframes tongue-shot {
+  0%, 76% { stroke-dashoffset: 1; animation-timing-function: cubic-bezier(.2,.9,.3,1); }
+  80% { stroke-dashoffset: 0; } 83% { stroke-dashoffset: 0; animation-timing-function: cubic-bezier(.6,0,.9,.4); }
+  89%, 100% { stroke-dashoffset: 1; }
+}
+.mascot .fb-shottip { opacity: 0; animation: tongue-tip 7s infinite; }
+@keyframes tongue-tip {
+  0%, 75.9% { opacity: 0; transform: translate(0, 0); }
+  76% { opacity: 1; transform: translate(0, 0); animation-timing-function: cubic-bezier(.2,.9,.3,1); }
+  80% { transform: translate(21.5px, -18.2px); } 83% { transform: translate(21.5px, -18.2px); animation-timing-function: cubic-bezier(.6,0,.9,.4); }
+  89% { opacity: 1; transform: translate(0, 0); } 89.1%, 100% { opacity: 0; }
+}
+.mascot .fb-fly { animation: fly-buzz 0.4s steps(4) infinite, fly-caught 7s infinite; }
+@keyframes fly-buzz { 0% { transform: translate(0, 0); } 25% { transform: translate(1.2px, -1px); } 50% { transform: translate(-0.8px, 0.6px); } 75% { transform: translate(0.6px, 1px); } }
+@keyframes fly-caught { 0%, 80% { opacity: 1; } 80.5%, 94% { opacity: 0; } 100% { opacity: 1; } }
+/* low power: everything sits still (the strike stays hidden) */
+body.lowpower .mascot .fb-shot { stroke-dashoffset: 1; }
+body.lowpower .mascot .fb-shottip { opacity: 0; }
