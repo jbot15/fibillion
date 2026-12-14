@@ -47,8 +47,9 @@
   const player = (id) => S && S.players.find((p) => p.id === id);
   const me = () => (S && S.me ? player(S.me) : null);
 
-  function toast(msg) {
+  function toast(msg, ic) {
     toastEl.textContent = msg;
+    if (ic) toastEl.insertAdjacentHTML("afterbegin", ic);
     toastEl.classList.add("show");
     clearTimeout(toast.t);
     toast.t = setTimeout(() => toastEl.classList.remove("show"), 2800);
@@ -614,13 +615,13 @@
     return seededShuffle(use, rnd).slice(0, PER_DAY).map((q, j) => buildQuestion(q, j, rngFrom(seed * 31 + j * 7 + 3)));
   }
   const THEME_INFO = {
-    food: { icon: "🍕", name: "Food & Drink" },
-    nature: { icon: "🦎", name: "Animals & Nature" },
-    pop: { icon: "🎬", name: "Pop Culture" },
-    games: { icon: "🏆", name: "Sports & Games" },
-    world: { icon: "🌍", name: "Around the World" },
-    words: { icon: "📚", name: "Words & Oddities" },
-    holiday: { icon: "❄️", name: "Holiday & Winter", featured: true },
+    food: { name: "Food & Drink" },
+    nature: { name: "Animals & Nature" },
+    pop: { name: "Pop Culture" },
+    games: { name: "Sports & Games" },
+    world: { name: "Around the World" },
+    words: { name: "Words & Oddities" },
+    holiday: { name: "Holiday & Winter", featured: true },
   };
   const timerOn = () => localStorage.getItem("fib_timed") === "1";
   function localRuns() {
@@ -826,9 +827,10 @@
   }
 
   function modeLabel() {
-    if (D.mode === "unlimited") return `${D.timed ? "⏱ " : ""}UNLIMITED`;
-    if (D.mode === "theme") return `${D.timed ? "⏱ " : ""}${(THEME_INFO[D.theme] || {}).icon || ""} THEME`;
-    return `${D.timed ? "⏱ " : ""}${D.archive ? "PAST " : ""}CASE #${D.n}`;
+    const tm = D.timed ? ART.icon("timer") : "";
+    if (D.mode === "unlimited") return `${tm}UNLIMITED`;
+    if (D.mode === "theme") return `${tm}${ART.theme(D.theme, 20, "pillart")}THEME`;
+    return `${tm}${D.archive ? "PAST " : ""}CASE #${D.n}`;
   }
   function dailyTopbar() {
     return `
@@ -933,7 +935,7 @@
       </div>
       ${
         !answered && i === 0 && D.mode === "daily" && D.challenge && D.challenge.n === D.n && D.challenge.from
-          ? `<div class="chbanner mlast">⚔️ <b>${esc(D.challenge.from)}</b> ${D.challenge.score != null ? `scored <b>${D.challenge.score}/7</b> on this case. Can you beat that?` : "challenged you to this case."}</div>`
+          ? `<div class="chbanner mlast"><b>${esc(D.challenge.from)}</b> ${D.challenge.score != null ? `scored <b>${D.challenge.score}/7</b> on this case. Can you beat that?` : "challenged you to this case."}</div>`
           : ""
       }
       ${!answered && i === 0 ? fibby(true, "sm mlast") : ""}
@@ -1013,9 +1015,9 @@
   function shareText() {
     const score = caseScore(D.qs, D.prog.picks);
     const grid = D.qs.map((q, i) => (q.options[D.prog.picks[i]].fake ? (SET.colorblind ? "🟦" : "🟩") : SET.colorblind ? "🟧" : "🟥")).join("");
-    const t = D.prog && D.prog.timed ? " ⏱" : "";
-    const title = D.mode === "unlimited" ? "Fibillion Unlimited" : D.mode === "theme" ? `Fibillion ${(THEME_INFO[D.theme] || {}).icon || ""} ${(THEME_INFO[D.theme] || {}).name || "Theme"}` : `Fibillion Case #${D.n}`;
-    return `${title} 🦎${t}\n${score}/${PER_DAY} · ${RANK_FOR(score)}\n${grid}\n${location.origin}`;
+    const t = D.prog && D.prog.timed ? " · timed" : "";
+    const title = D.mode === "unlimited" ? "Fibillion Unlimited" : D.mode === "theme" ? `Fibillion · ${(THEME_INFO[D.theme] || {}).name || "Theme"}` : `Fibillion Case #${D.n}`;
+    return `${title}${t}\n${score}/${PER_DAY} · ${RANK_FOR(score)}\n${grid}\n${location.origin}`;
   }
 
   // the share text, drawn as a little case-file ticket (what gets copied is the plain text version)
@@ -1023,7 +1025,7 @@
     const [title, line2, , url] = shareText().split("\n");
     const marks = D.qs.map((q, i) => (q.options[D.prog.picks[i]].fake ? "hit" : "miss"));
     return `<div class="sharecard" aria-label="${esc(shareText())}">
-      <div class="sct">${esc(title.replace(/ 🦎.*$/, ""))}<span class="scf">${D.prog && D.prog.timed ? "⏱" : ""}</span></div>
+      <div class="sct">${esc(title.replace(/ · timed$/, ""))}<span class="scf">${D.prog && D.prog.timed ? ART.icon("timer") : ""}</span></div>
       <div class="scs">${esc(line2)}</div>
       <div class="sqrow scgrid">${marks.map((m) => `<span class="sq ${m}"></span>`).join("")}</div>
       <div class="scu">${esc(url.replace(/^https?:\/\//, ""))}</div>
@@ -1204,7 +1206,7 @@
     const g = D.global;
     const prog = myProgress();
     const theme = THEME_INFO[D.theme] || {};
-    const label = daily ? `${D.archive ? "Past case" : "Case"} #${D.n} closed` : D.mode === "unlimited" ? "Unlimited case closed" : `${theme.icon || ""} ${theme.name || "Theme"} case closed`;
+    const label = daily ? `${D.archive ? "Past case" : "Case"} #${D.n} closed` : D.mode === "unlimited" ? "Unlimited case closed" : `${theme.name || "Theme"} case closed`;
     const ch = daily && D.challenge && D.challenge.n === D.n && D.challenge.from ? D.challenge : null;
     app.innerHTML = `
       ${dailyTopbar()}
@@ -1212,7 +1214,7 @@
       <div class="dsk-l">
       <div class="card center tilt-l">
         <div class="tape"></div>
-        <label>${label}${D.prog.timed ? " · ⏱ timed" : ""}</label>
+        <label>${label}${D.prog.timed ? " · timed" : ""}</label>
         <div class="suspect">${fibFace({ mood: score >= 4 ? "happy" : "fooled", outfit: outfitFor(score), size: 128, cls: "pop" })}</div>
         <div class="bigscore">${score}<span>/${PER_DAY}</span></div>
         <div class="rankstamp">${RANK_FOR(score)}</div>
@@ -1240,7 +1242,7 @@
           <button id="share">Share result</button>
           ${daily ? `<button id="shareimg" class="alt">Share image</button>` : ""}
         </div>
-        ${daily ? `<button class="ghost chbtn" id="challenge">⚔️ Challenge a friend to this case</button>` : ""}
+        ${daily ? `<button class="ghost chbtn" id="challenge">Challenge a friend to this case</button>` : ""}
         ${sharePreview()}
         ${daily && !D.archive ? `<p class="muted">Next case in <b id="countdown">--:--:--</b></p>` : ""}
       </div>
@@ -1248,15 +1250,15 @@
       ${
         daily
           ? `<div class="morebtns">
-              <button id="unl">∞ Unlimited</button>
-              <button class="alt" id="themes">🧭 Themes</button>
+              <button id="unl">Unlimited</button>
+              <button class="alt" id="themes">Themes</button>
             </div>
             ${A.user ? `<button class="alt" id="myfile">Your detective file</button>` : ""}
             <button class="alt" id="past">${D.archive ? "More past cases" : "Play past cases"}</button>
             <button class="alt" id="friends">Play with friends</button>`
-          : `<button id="again">${canPlay(D.mode, D.theme) ? "" : "🔒 "}Next ${D.mode === "theme" ? (theme.name || "theme") : "Unlimited"} case →</button>
+          : `<button id="again">${canPlay(D.mode, D.theme) ? "" : ART.icon("lock")}Next ${D.mode === "theme" ? (theme.name || "theme") : "Unlimited"} case →</button>
              <div class="morebtns">
-               <button class="alt" id="themes">🧭 Themes</button>
+               <button class="alt" id="themes">Themes</button>
                <button class="alt" id="home2">Home</button>
              </div>`
       }
@@ -1351,7 +1353,7 @@
                 (f) => `<div class="frow2 ${f.me ? "me" : ""}">
                   ${avatar({ color: lookOf(f).color, outfit: lookOf(f).outfit }, 26)}
                   <span class="fn">${esc(f.username)}${f.me ? " (you)" : ""}</span>
-                  <span class="fs">${f.today && f.today.score != null ? `${f.today.score}/7${f.today.timed ? " ⏱" : ""}` : f.today && f.today.playing ? "playing…" : "not yet"}</span>
+                  <span class="fs">${f.today && f.today.score != null ? `${f.today.score}/7${f.today.timed ? ART.icon("timer") : ""}` : f.today && f.today.playing ? "playing…" : "not yet"}</span>
                 </div>`
               )
               .join("")}</div>`
@@ -1371,7 +1373,7 @@
   async function sendChallenge() {
     const score = caseScore(D.qs, D.prog.picks);
     const url = challengeUrl();
-    const text = `I got ${score}/7 on Fibillion Case #${D.n}. Think you can spot the fakes better? 🦎`;
+    const text = `I got ${score}/7 on Fibillion Case #${D.n}. Think you can spot the fakes better?`;
     try {
       if (navigator.share && window.isSecureContext) return void (await navigator.share({ text, url }));
       if (navigator.clipboard && window.isSecureContext) {
@@ -1418,7 +1420,7 @@
       <div class="card center">
         <h2>UNLIMITED</h2>
         <p class="muted" style="margin-top:-4px">Random cases from every category, as many as you want. Doesn't touch your Daily streak.</p>
-        <button id="unl">${hasUnlimited() ? "∞ Play an Unlimited case" : "🔒 Unlock Unlimited · $5"}</button>
+        <button id="unl">${hasUnlimited() ? "Play an Unlimited case" : `${ART.icon("lock")}Unlock Unlimited · $5`}</button>
         ${timerToggle()}
       </div>
       <div class="card">
@@ -1430,7 +1432,7 @@
               const t = THEME_INFO[id];
               const n = playedIn(id);
               return `<button class="theme ${t.featured ? "featured" : ""}" data-t="${id}">
-                <span class="ti">${t.icon}</span><b>${esc(t.name)}</b><span class="tp">${t.featured ? "New for December · " : ""}${hasUnlimited() ? (n ? `${n} played` : "Not played yet") : themeUsed(id) ? "🔒 Free case used" : "1 free case"}</span>
+                <span class="ti">${ART.theme(id, 52)}</span><b>${esc(t.name)}</b><span class="tp">${t.featured ? "New for December · " : ""}${hasUnlimited() ? (n ? `${n} played` : "Not played yet") : themeUsed(id) ? `${ART.icon("lock")}Free case used` : "1 free case"}</span>
               </button>`;
             })
             .join("")}
@@ -1442,7 +1444,7 @@
     wireTimerToggle();
   }
   function timerToggle() {
-    return `<button class="toggle timertoggle ${timerOn() ? "on" : ""}" id="timertg"><span>⏱ Timer</span><small>${timerOn() ? "On: 20 seconds a question, +25% XP" : "Off"}</small></button>`;
+    return `<button class="toggle timertoggle ${timerOn() ? "on" : ""}" id="timertg"><span>${ART.icon("timer")}Timer</span><small>${timerOn() ? "On: 20 seconds a question, +25% XP" : "Off"}</small></button>`;
   }
   function wireTimerToggle() {
     if ($("#timertg"))
@@ -1552,9 +1554,9 @@
         <div class="casenum">CASE #${n}</div>
         <p class="muted">7 prompts. Each has 4 real answers and <b>one fake</b>. Can you spot every lie?</p>
         <button id="daily">${done ? `See results · ${prog.score ?? "✓"}/${PER_DAY}` : started ? `Continue (${prog.picks.length}/${PER_DAY})` : "Start today's case"}</button>
-        ${streak ? `<p class="muted" style="margin:8px 0 0">🔥 ${streak}-day streak</p>` : ""}
+        ${streak ? `<p class="muted" style="margin:8px 0 0">${ART.icon("flame")}${streak}-day streak</p>` : ""}
         ${timerToggle()}
-        <div class="dlinks"><button class="ghost" id="dhow">How it works</button><button class="ghost" id="dpast">Past cases</button><button class="ghost" id="dmore">∞ Unlimited &amp; themes</button></div>
+        <div class="dlinks"><button class="ghost" id="dhow">How it works</button><button class="ghost" id="dpast">Past cases</button><button class="ghost" id="dmore">Unlimited &amp; themes</button></div>
         ${A.user ? "" : `<p class="muted small savehint"><button class="linkish" id="dsave">Sign in</button> to keep your streak on every device.</p>`}
       </div>`;
   }
@@ -1580,12 +1582,12 @@
     const g = D.xpGain;
     if (!g) return;
     const msgs = [];
-    if (g.rankUp) msgs.push(`🎖️ Promoted to ${g.rankUp}!`);
+    if (g.rankUp) msgs.push([`Promoted to ${g.rankUp}!`, ART.icon("medal")]);
     for (const id of g.badges) {
       const b = badgeInfo(id);
-      if (b) msgs.push(`${b.icon} New badge: ${b.name}`);
+      if (b) msgs.push([`New badge: ${b.name}`, ART.badge(id)]);
     }
-    msgs.forEach((m, i) => setTimeout(() => { toast(m); sfx.ding(); }, i * 2800));
+    msgs.forEach(([m, ic], i) => setTimeout(() => { toast(m, ic); sfx.ding(); }, i * 2800));
   }
 
   async function acctApi(path, body, method) {
@@ -1735,8 +1737,8 @@
 
   function acctChip() {
     return A.user
-      ? `<button class="acct gear" id="gear" aria-label="Settings">⚙️</button><button class="acct" id="frbtn" aria-label="Friends">👥 Friends${A.incoming ? `<i class="dot">${A.incoming}</i>` : ""}</button><button class="acct on" id="acct">${avatar({ color: lookOf(A.user).color }, 22)}<span>${esc(A.user.username)}</span></button>`
-      : `<button class="acct gear" id="gear" aria-label="Settings">⚙️</button><button class="acct" id="acct"><span>Sign in</span></button>`;
+      ? `<button class="acct gear" id="gear" aria-label="Settings">${ART.icon("gear")}</button><button class="acct" id="frbtn" aria-label="Friends">${ART.icon("people")}Friends${A.incoming ? `<i class="dot">${A.incoming}</i>` : ""}</button><button class="acct on" id="acct">${avatar({ color: lookOf(A.user).color }, 22)}<span>${esc(A.user.username)}</span></button>`
+      : `<button class="acct gear" id="gear" aria-label="Settings">${ART.icon("gear")}</button><button class="acct" id="acct"><span>Sign in</span></button>`;
   }
   function wireAcctChip() {
     if ($("#acct")) $("#acct").onclick = () => openAccount(A.user ? "profile" : "signin");
@@ -1985,14 +1987,14 @@
           <div class="xpbar"><i style="width:${pg.rank.pct}%"></i></div>
         </div>
         <p class="muted small">Detective since ${since}</p>
-        <button class="alt small-btn center-btn" id="pfriends">👥 Friends${A.friendCount ? ` (${A.friendCount})` : ""}</button>
+        <button class="alt small-btn center-btn" id="pfriends">${ART.icon("people")}Friends${A.friendCount ? ` (${A.friendCount})` : ""}</button>
       </div>
       <div class="card">
         <h2>BADGES <span class="hcount">${pg.badges.length}/${FibProgress.BADGES.length}</span></h2>
         <div class="badges">
           ${FibProgress.BADGES.map((b) => {
             const got = pg.badges.includes(b.id);
-            return `<div class="bdg ${got ? "got" : ""}" title="${esc(b.desc)}"><span class="bi">${got ? b.icon : "🔒"}</span><b>${esc(b.name)}</b><span class="bd">${esc(b.desc)}</span></div>`;
+            return `<div class="bdg ${got ? "got" : ""}" title="${esc(b.desc)}"><span class="bi">${got ? ART.badge(b.id) : ART.icon("lock")}</span><b>${esc(b.name)}</b><span class="bd">${esc(b.desc)}</span></div>`;
           }).join("")}
         </div>
         <p class="muted small left" style="margin-top:10px">Unlimited cases: ${pg.counts.unlimited} · Themes finished: ${pg.counts.themes}/${FibProgress.THEMES.length}</p>
@@ -2001,7 +2003,7 @@
         <h2>DAILY CASES</h2>
         <div class="stats five">
           <div><b>${st.played}</b><span>Played</span></div>
-          <div><b>${streak}${streak ? "🔥" : ""}</b><span>Streak</span></div>
+          <div><b>${streak}${streak ? ART.icon("flame") : ""}</b><span>Streak</span></div>
           <div><b>${st.best}</b><span>Best streak</span></div>
           <div><b>${st.dist[7]}</b><span>Perfect</span></div>
           <div><b>${avg}</b><span>Avg score</span></div>
@@ -2048,7 +2050,7 @@
               ${P.bestLie ? `<div class="bestlie"><label>Best lie</label><div class="bl">“${esc(P.bestLie.text)}”</div><span class="muted small">fooled ${P.bestLie.votes} ${P.bestLie.votes === 1 ? "person" : "people"}</span></div>` : ""}
               <label style="margin-top:12px">Recent games</label>
               <div class="recent">${P.recent
-                .map((g) => `<div class="rg"><span class="rp ${g.place === 1 ? "win" : ""}">${g.place === 1 ? "🏆 1st" : ordinal(g.place)}</span><span>of ${g.players}</span><span class="rs">${g.score} pts</span><span class="rd">${new Date(g.played).toLocaleDateString(undefined, { month: "short", day: "numeric" })}</span></div>`)
+                .map((g) => `<div class="rg"><span class="rp ${g.place === 1 ? "win" : ""}">${g.place === 1 ? `${ART.icon("trophy")}1st` : ordinal(g.place)}</span><span>of ${g.players}</span><span class="rs">${g.score} pts</span><span class="rd">${new Date(g.played).toLocaleDateString(undefined, { month: "short", day: "numeric" })}</span></div>`)
                 .join("")}</div>`
         }
       </div>
@@ -2164,8 +2166,8 @@
     const row = (f) => `
       <div class="frow2">
         ${avatar({ color: lookOf(f).color, outfit: lookOf(f).outfit }, 30)}
-        <div class="fmeta"><span class="fn">${esc(f.username)}</span><span class="fr">${esc(f.rank ? f.rank.name : "")}${f.streak ? ` · ${f.streak}🔥` : ""}</span></div>
-        <span class="fs">${f.today && f.today.score != null ? `${f.today.score}/7${f.today.timed ? " ⏱" : ""}` : f.today && f.today.playing ? "playing…" : "not yet"}</span>
+        <div class="fmeta"><span class="fn">${esc(f.username)}</span><span class="fr">${esc(f.rank ? f.rank.name : "")}${f.streak ? ` · ${f.streak}${ART.icon("flame")}` : ""}</span></div>
+        <span class="fs">${f.today && f.today.score != null ? `${f.today.score}/7${f.today.timed ? ART.icon("timer") : ""}` : f.today && f.today.playing ? "playing…" : "not yet"}</span>
         <button class="kick frm" data-u="${esc(f.username)}" aria-label="Remove ${esc(f.username)}">✕</button>
       </div>`;
     const sorted = F && F.friends ? [...F.friends].sort((a, b) => (b.today && b.today.score != null ? b.today.score + 1 : 0) - (a.today && a.today.score != null ? a.today.score + 1 : 0) || b.xp - a.xp) : [];
@@ -2267,7 +2269,7 @@
   function renderPaywall() {
     const pw = D.pw || {};
     const t = THEME_INFO[pw.theme] || {};
-    const why = pw.kind === "theme" ? `You've used your free ${t.icon || ""} ${esc(t.name || "theme")} case.` : "Unlimited cases are part of Fibillion Unlimited.";
+    const why = pw.kind === "theme" ? `You've used your free ${esc(t.name || "theme")} case.` : "Unlimited cases are part of Fibillion Unlimited.";
     app.innerHTML = `
       <div class="topbar">
         <button class="ghost back" id="home">← Home</button>
@@ -2281,10 +2283,10 @@
         <p class="muted">${why}</p>
         <div class="pwprice">$5<span>one time · yours forever</span></div>
         <ul class="pwlist">
-          <li><b>∞ Unlimited cases</b> whenever you want, as many as you want</li>
+          <li><b>Unlimited cases</b> whenever you want, as many as you want</li>
           <li><b>Every theme, over and over</b>, including Holiday &amp; Winter</li>
           <li>Rank up faster and chase the Night Shift and Marathon badges</li>
-          <li>Supports a small indie game 🦎</li>
+          <li>Supports a small indie game</li>
         </ul>
         <button id="buy">${A.user ? "Unlock Unlimited · $5" : "Make an account to unlock · $5"}</button>
         <p class="muted small">Always free: the Daily Case every day, past cases, party games, and one case in each theme.</p>
@@ -2334,7 +2336,7 @@
     localStorage.setItem("fib_user", JSON.stringify(r.user));
     sfx.fanfare();
     shreds();
-    toast("Unlimited unlocked! Thanks for supporting Fibillion 🦎");
+    toast("Unlimited unlocked! Thanks for supporting Fibillion.");
     if (!S && !D.view && !A.view) render();
   }
   async function restorePurchases() {
@@ -2349,7 +2351,7 @@
 
   // ======================= SETTINGS =======================
   function setToggle(id, label, on, desc) {
-    return `<button class="toggle stoggle ${on ? "on" : ""}" id="${id}" role="switch" aria-checked="${on}"><span>${label}<small class="sdesc">${desc}</small></span><i class="sw"><b></b></i></button>`;
+    return `<button class="toggle stoggle ${on ? "on" : ""}" id="${id}" role="switch" aria-checked="${on}"><span><b class="slabel">${label}</b><small class="sdesc">${desc}</small></span><i class="sw"><b></b></i></button>`;
   }
   function renderSettings() {
     const cfg = A.config;
@@ -2363,17 +2365,17 @@
       <div class="dsk set-dsk">
       <div class="card stack">
         <h2>DISPLAY &amp; SOUND</h2>
-        ${setToggle("s_low", "🔋 Low power mode", !!SET.lowpower, "Turns off animations and slows the polygraph to save battery.")}
-        ${setToggle("s_cb", "🎨 Colorblind mode", !!SET.colorblind, "Blue and orange instead of green and red, everywhere.")}
-        ${setToggle("s_snd", "🔊 Sound effects", !sfx.muted, "Tongue flicks, stamps and the typewriter.")}
-        ${setToggle("s_tmr", "⏱ Timer", timerOn(), "20 seconds a question, +25% XP.")}
+        ${setToggle("s_low", `${ART.icon("battery")}Low power mode`, !!SET.lowpower, "Turns off animations and slows the polygraph to save battery.")}
+        ${setToggle("s_cb", `${ART.icon("palette")}Colorblind mode`, !!SET.colorblind, "Blue and orange instead of green and red, everywhere.")}
+        ${setToggle("s_snd", `${ART.icon("sound")}Sound effects`, !sfx.muted, "Tongue flicks, stamps and the typewriter.")}
+        ${setToggle("s_tmr", `${ART.icon("timer")}Timer`, timerOn(), "20 seconds a question, +25% XP.")}
       </div>
       <div class="card stack">
         <h2>ACCOUNT</h2>
         ${
           A.user
             ? `<div class="srow">${avatar({ color: lookOf(A.user).color, outfit: lookOf(A.user).outfit }, 30)}<span>Signed in as <b>${esc(A.user.username)}</b></span></div>
-               <div class="morebtns"><button class="alt" id="s_file">Detective file</button><button class="alt" id="s_friends">👥 Friends</button></div>
+               <div class="morebtns"><button class="alt" id="s_file">Detective file</button><button class="alt" id="s_friends">${ART.icon("people")}Friends</button></div>
                <button class="ghost" id="s_out">Sign out</button>`
             : `<p class="muted" style="margin:0">Make a free account to keep your streak, rank and badges on every device.</p>
                <div class="morebtns"><button id="s_up">Create account</button><button class="alt" id="s_in">Sign in</button></div>`
@@ -2386,7 +2388,7 @@
             ? `<div class="owned">✓ <b>Fibillion Unlimited</b> is unlocked. Thanks for supporting the game!</div>`
             : `<div class="srow"><span><b>Fibillion Unlimited</b><br><span class="muted small">Endless cases and every theme as often as you like. $5, one time.</span></span></div>
                <button id="s_buy">Unlock Unlimited · $5</button>
-               <p class="muted small left">Free theme cases left: ${freeLeft.length ? freeLeft.map((id) => THEME_INFO[id].icon).join(" ") : "none"}</p>`
+               <p class="muted small left">Free theme cases left: ${freeLeft.length ? freeLeft.map((id) => ART.theme(id, 26, "mini")).join("") : "none"}</p>`
         }
         <button class="ghost" id="s_restore">Restore purchases</button>
       </div>
@@ -2564,7 +2566,7 @@
     const pill = S.final
       ? `<div class="pill final">FINAL ROUND ×2</div>`
       : S.lightning
-      ? `<div class="pill final lightning">⚡ ${S.round}/${S.totalRounds} ×2</div>`
+      ? `<div class="pill final lightning">${ART.icon("bolt")}${S.round}/${S.totalRounds} ×2</div>`
       : `<div class="pill">ROUND ${S.round}/${S.totalRounds}</div>`;
     return `
       <div class="topbar">
@@ -2579,7 +2581,7 @@
     return `<div class="players">${list
       .map(
         (p) => `<span class="chip ${opts.small ? "small" : ""} ${p.connected === false ? "off" : ""} ${opts.showDone && p.done ? "done" : ""}" style="--c:${p.color}">
-          ${avatar(p, size)}<span class="nm">${esc(p.name)}${p.host && opts.crown ? " ★" : ""}</span>${opts.showDone ? `<span class="ck">${p.done ? "✓" : "…"}</span>` : ""}${opts.kick && p.id !== S.me ? `<button class="kick" data-kick="${p.id}" aria-label="Remove ${esc(p.name)}">✕</button>` : ""}
+          ${avatar(p, size)}<span class="nm">${esc(p.name)}${p.host && opts.crown ? ART.icon("crown", "hostmark") : ""}</span>${opts.showDone ? `<span class="ck">${p.done ? "✓" : "…"}</span>` : ""}${opts.kick && p.id !== S.me ? `<button class="kick" data-kick="${p.id}" aria-label="Remove ${esc(p.name)}">✕</button>` : ""}
         </span>`
       )
       .join("")}</div>`;
@@ -2831,12 +2833,12 @@
                   .join("")}
               </div>
               <button class="pack custom ${S.packs.includes("custom") ? "on" : ""}" id="custompack">
-                <b>✎ Your own pack</b><span>${S.customCount ? `${S.customCount} prompt${S.customCount === 1 ? "" : "s"} · tap to ${S.packs.includes("custom") ? "turn off" : "turn on"}` : "Write prompts about your own group"}</span>
+                <b>${ART.icon("pencil")}Your own pack</b><span>${S.customCount ? `${S.customCount} prompt${S.customCount === 1 ? "" : "s"} · tap to ${S.packs.includes("custom") ? "turn off" : "turn on"}` : "Write prompts about your own group"}</span>
               </button>
               ${S.customCount ? `<button class="ghost small-btn" id="editpack">Edit your pack</button>` : ""}
               <label>Rounds</label>
               <div class="seg">${[4, 6, 8, 10].map((r) => `<button data-r="${r}" class="${r === rounds ? "on" : ""}">${r}</button>`).join("")}</div>
-              <button class="toggle ${S.lightningOn ? "on" : ""}" id="lightning"><span>⚡ Lightning round</span><small>${S.lightningOn ? "On: one quick round, double points" : "Off"}</small></button>
+              <button class="toggle ${S.lightningOn ? "on" : ""}" id="lightning"><span>${ART.icon("bolt")}Lightning round</span><small>${S.lightningOn ? "On: one quick round, double points" : "Off"}</small></button>
               <button id="start" ${enough ? "" : "disabled"}>${enough ? "Begin interrogation" : `Need ${need} more suspect${need === 1 ? "" : "s"}`}</button>
             </div>`
           : `<div class="card center">
@@ -2889,7 +2891,7 @@
 
   function finalBanner() {
     if (S.final) return `<div class="finalstamp">FINAL INTERROGATION<small>DOUBLE POINTS</small></div>`;
-    if (S.lightning) return `<div class="finalstamp lightning"><span class="bolt">⚡</span>LIGHTNING ROUND<small>${S.phase === "write" ? "25 SECONDS · " : ""}DOUBLE POINTS</small></div>`;
+    if (S.lightning) return `<div class="finalstamp lightning"><span class="bolt">${ART.icon("bolt")}</span>LIGHTNING ROUND<small>${S.phase === "write" ? "25 SECONDS · " : ""}DOUBLE POINTS</small></div>`;
     return "";
   }
   function hintBox() {
@@ -3171,7 +3173,7 @@
         </div>
         <div class="card">
           <h2>SUSPECTS (${live.length})</h2>
-          ${live.length ? `<div class="tvsuspects">${live.map((p) => `<div class="tvsus">${avatar(p, 86)}<span>${esc(p.name)}${p.host ? " ★" : ""}</span></div>`).join("")}</div>` : `<p class="muted">Nobody yet. Grab your phones!</p>`}
+          ${live.length ? `<div class="tvsuspects">${live.map((p) => `<div class="tvsus">${avatar(p, 86)}<span>${esc(p.name)}${p.host ? ART.icon("crown", "hostmark") : ""}</span></div>`).join("")}</div>` : `<p class="muted">Nobody yet. Grab your phones!</p>`}
           <p class="muted" style="margin-top:14px">Packs: <b>${packSummary()}</b></p>
           <p class="muted">${host ? `<b>${esc(host.name)}</b> starts the game from their phone.` : "The first phone to join becomes the host."}${live.length < S.minPlayers ? ` Need ${S.minPlayers} suspects.` : ""}</p>
         </div>

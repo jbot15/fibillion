@@ -521,12 +521,12 @@ async function challengePreview(req) {
     const from = String(q.get("from") || "");
     if (!from || !accounts.USERNAME_RE.test(from)) return { title: `Fibillion Case #${n}`, desc: "Four answers are real. One is a lie. Can you spot the fake in all seven?", img: "og.png", n, from: "" };
     const info = await Promise.race([accounts.challengeInfo(from, n), new Promise((r) => setTimeout(() => r(undefined), 1500))]);
-    if (info === undefined) return { title: `⚔️ You've been challenged to Fibillion Case #${n}`, desc: "Same seven prompts. Can you spot more fakes?", img: "og-challenge.png", n, from };
+    if (info === undefined) return { title: `You've been challenged to Fibillion Case #${n}`, desc: "Same seven prompts. Can you spot more fakes?", img: "og-challenge.png", n, from };
     if (!info) return null;
     const name = info.username;
     return info.score != null
-      ? { title: `⚔️ ${name} scored ${info.score}/7 on Fibillion Case #${n}`, desc: `Same seven prompts. Can you beat ${name}? Four answers are real, one is a lie.`, img: "og-challenge.png", n, from: name }
-      : { title: `⚔️ ${name} challenged you to Fibillion Case #${n}`, desc: "Same seven prompts. Four answers are real, one is a lie. Can you spot the fakes?", img: "og-challenge.png", n, from: name };
+      ? { title: `${name} scored ${info.score}/7 on Fibillion Case #${n}`, desc: `Same seven prompts. Can you beat ${name}? Four answers are real, one is a lie.`, img: "og-challenge.png", n, from: name }
+      : { title: `${name} challenged you to Fibillion Case #${n}`, desc: "Same seven prompts. Four answers are real, one is a lie. Can you spot the fakes?", img: "og-challenge.png", n, from: name };
   } catch {
     return null;
   }
@@ -1209,7 +1209,7 @@ process.on("uncaughtException", (e) => console.error("Unexpected error:", e && e
 process.on("unhandledRejection", (e) => console.error("Unexpected rejection:", e));
 
 server.listen(PORT, () => {
-  console.log(`\n  🦎 Fibillion is running${FAST ? " (FAST test mode)" : ""}\n`);
+  console.log(`\n  Fibillion is running${FAST ? " (FAST test mode)" : ""}\n`);
   console.log(`  On this computer:     http://localhost:${PORT}`);
   console.log(`  TV / big screen:      http://localhost:${PORT}/tv`);
   for (const u of lanUrls()) console.log(`  Phones on your Wi-Fi: ${u}`);

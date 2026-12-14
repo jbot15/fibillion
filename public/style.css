@@ -926,3 +926,38 @@ body.cb .stoggle.on .sw { background: #1f6fb2; }
 @media (hover: hover) and (pointer: fine) {
   #dnext::after { content: "↵ Enter"; font-size: 11px; letter-spacing: 1px; margin-left: 12px; padding: 2px 6px; border: 1.5px solid currentColor; border-radius: 4px; opacity: 0.75; vertical-align: 2px; }
 }
+
+/* ================= drawn icons + theme art (no emojis) ================= */
+.ic { display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -0.2em; margin-right: 0.35em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+.ic .f { fill: currentColor; }
+.ic-flame { color: var(--red); margin: 0 0 0 0.15em; }
+.muted .ic-flame { margin: 0 0.3em 0 0; }
+.fs .ic-timer, .scf .ic-timer { margin: 0 0 0 0.3em; }
+.acct.gear .ic { margin: 0; width: 18px; height: 18px; vertical-align: -4px; }
+.hostmark { color: #c98a12; margin: 0 0 0 0.3em; width: 1em; height: 1em; }
+.pill .ic { width: 13px; height: 13px; vertical-align: -2px; margin-right: 5px; }
+.tart.pillart { display: inline-block; width: 20px; height: 20px; vertical-align: -6px; margin: -4px 5px -4px -2px; }
+.tart { display: block; overflow: visible; }
+.tart.mini { display: inline-block; vertical-align: -8px; margin-right: 3px; }
+#toast .ic { width: 20px; height: 20px; vertical-align: -5px; margin-right: 8px; }
+.finalstamp .bolt .ic { width: 1em; height: 1em; margin: 0; vertical-align: -0.12em; }
+
+/* theme tiles: the illustration on top, the name under it */
+.theme { gap: 4px; }
+.theme .ti { display: block; margin: -2px 0 2px -2px; transition: transform 0.15s; }
+.theme:hover .ti { transform: rotate(-6deg) scale(1.06); }
+.theme.featured { flex-direction: row; align-items: center; gap: 14px; }
+.theme.featured .ti { margin: 0; }
+.theme.featured .ti .tart { width: 64px; height: 64px; }
+.theme.featured > b, .theme.featured > .tp { display: block; }
+.theme.featured { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 14px; row-gap: 2px; align-items: end; }
+.theme.featured .ti { grid-row: 1 / span 2; align-self: center; }
+.theme.featured .tp { align-self: start; }
+.theme .tp .ic { width: 11px; height: 11px; vertical-align: -1px; margin-right: 3px; }
+
+/* badges: drawn icons on a stamped seal */
+.bdg .bi { filter: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 2px dashed var(--ink-soft); color: var(--ink-soft); margin-bottom: 2px; }
+.bdg .bi .ic { width: 22px; height: 22px; margin: 0; }
+.bdg.got .bi { border: 2px solid var(--ink); background: var(--red); color: #fff; box-shadow: 2px 2px 0 var(--ink); transform: rotate(-6deg); }
+body.cb .bdg.got .bi { background: #1f6fb2; }
+.slabel { font-weight: normal; }
