@@ -893,7 +893,7 @@
       if (!bar || D.view !== "play" || D.showing !== null || S || A.view) return clearQTimer();
       const left = D.qDeadline - Date.now();
       const total = QUESTION_SECONDS * 1000;
-      bar.style.width = Math.max(0, Math.min(100, (left / total) * 100)) + "%";
+      bar.style.transform = `scaleX(${Math.max(0, Math.min(1, left / total))})`;
       bar.classList.toggle("low", left < 5000);
       const s2 = Math.max(0, Math.ceil(Math.min(left, total) / 1000));
       sec.textContent = s2 + "s";
@@ -930,7 +930,7 @@
                  </div>
                </div>`
             : `<p class="instruct">Four of these are <b>real</b>. One is <b>fake</b>. Find the fake.</p>
-               ${D.timed ? `<div class="qtimer"><div class="qbar" id="qbar"></div><span id="qsec"></span></div>` : ""}`
+               ${D.timed ? `<div class="qtimer"><div class="qtrack"><div class="qbar" id="qbar"></div></div><span id="qsec"></span></div>` : ""}`
         }
       </div>
       ${

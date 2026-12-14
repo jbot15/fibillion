@@ -726,8 +726,10 @@ button.danger { background: #fff; color: var(--red); border-color: var(--red); b
 
 /* ================= timer ================= */
 .qtimer { display: flex; align-items: center; gap: 8px; margin: 10px auto 0; max-width: 320px; }
-.qtimer .qbar { flex: 1; height: 10px; background: var(--green); border: 2px solid var(--ink); transition: width 0.1s linear, background 0.2s; width: 100%; }
-.qtimer .qbar.low { background: var(--red); animation: pulse 0.5s ease-in-out infinite alternate; }
+.qtimer .qtrack { flex: 1; height: 12px; border: 2px solid var(--ink); background: #fff; overflow: hidden; }
+.qtimer .qbar { height: 100%; width: 100%; background: var(--green); transform-origin: left center; transition: transform 0.1s linear, background 0.2s; }
+.qtimer .qbar.low { background: var(--red); animation: qflash 0.5s ease-in-out infinite alternate; }
+@keyframes qflash { to { opacity: 0.45; } }
 .qtimer span { font-family: var(--type); font-size: 15px; min-width: 32px; text-align: right; }
 .toggle.timertoggle { margin-top: 10px; }
 
