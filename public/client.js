@@ -461,36 +461,52 @@
     const rnd = (a, b) => a + Math.random() * (b - a);
     const ease = (x) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
     const lerp = (a, b, k) => a + (b - a) * k;
+    // where the fly can roam: all around Fibby, from tail to past the snout and up above his back
+    const AREA = { x0: -15, x1: 252, y0: -40, y1: 78 };
+    function waypoint() {
+      // keep it out of Fibby's body: if a spot lands inside him, lift it above his back
+      let x = rnd(AREA.x0, AREA.x1), y = rnd(AREA.y0, AREA.y1);
+      if (x > 55 && x < 222 && y > 42) y = rnd(AREA.y0, 40);
+      return [x, y];
+    }
     function newFly(now) {
+      const left = Math.random() < 0.5;
       return {
-        state: "fly", t0: now, eatAt: now + rnd(5000, 10000),
-        from: [rnd(250, 268), rnd(8, 50)],
-        cx: rnd(196, 212), cy: rnd(28, 40),
-        ph: [rnd(0, 6.3), rnd(0, 6.3), rnd(0, 6.3), rnd(0, 6.3)],
-        sp: [rnd(0.9, 1.3), rnd(1.7, 2.3), rnd(1.1, 1.6), rnd(2.4, 3.1)],
-        pos: [0, 0], face: 1,
+        state: "fly", eatAt: now + rnd(5000, 10000),
+        pos: [left ? -35 : 275, rnd(-30, 50)], vel: [left ? 60 : -60, 0],
+        target: waypoint(), retarget: now + rnd(700, 1600),
+        wob: rnd(0, 6.3), face: left ? 1 : -1,
       };
     }
-    // a loopy, wandering path around Fibby's head
-    function wander(f, now) {
-      const t = (now - f.t0) / 1000;
-      const x = f.cx + Math.sin(t * f.sp[0] + f.ph[0]) * 34 + Math.sin(t * f.sp[1] + f.ph[1]) * 10;
-      const y = f.cy + Math.sin(t * f.sp[2] + f.ph[2]) * 18 + Math.cos(t * f.sp[3] + f.ph[3]) * 6;
-      const k = ease((now - f.t0) / 1400); // fly in from off to the side
-      return [lerp(f.from[0], x, k), lerp(f.from[1], y, k)];
+    // steer toward the current spot with a buzzy wobble, picking a new spot every second or so
+    function fly(f, now, dt, goal, maxSpeed) {
+      if (!goal && (now > f.retarget || Math.hypot(f.target[0] - f.pos[0], f.target[1] - f.pos[1]) < 14)) {
+        f.target = waypoint();
+        f.retarget = now + rnd(700, 1600);
+      }
+      const tg = goal || f.target;
+      const dx = tg[0] - f.pos[0], dy = tg[1] - f.pos[1], d = Math.hypot(dx, dy) || 1;
+      const want = Math.min(maxSpeed, d * 3);
+      f.wob += dt * 9;
+      const ax = (dx / d) * want - f.vel[0] + Math.sin(f.wob * 1.3) * 40;
+      const ay = (dy / d) * want - f.vel[1] + Math.cos(f.wob) * 55;
+      f.vel[0] += ax * Math.min(1, dt * 4);
+      f.vel[1] += ay * Math.min(1, dt * 4);
+      return [f.pos[0] + f.vel[0] * dt, f.pos[1] + f.vel[1] * dt];
     }
     function step(svg, L, now) {
       let f = L.f;
       const flyPos = L.el.flypos, strike = L.el.strike, tip = L.el.tip, shots = L.el.shots;
       let p = f.pos, tongue = null, flyShown = true, flyScale = 1;
+      const dt = Math.min(0.05, (now - (L.last || now)) / 1000);
+      L.last = now;
       if (f.state === "fly") {
-        p = wander(f, now);
-        if (now >= f.eatAt) { f.state = "approach"; f.a0 = now; f.aFrom = p; }
+        p = fly(f, now, dt, null, 95);
+        if (now >= f.eatAt) { f.state = "approach"; f.a0 = now; }
       } else if (f.state === "approach") {
-        const k = ease((now - f.a0) / 650);
-        const w = wander(f, now);
-        p = [lerp(f.aFrom[0], REACH[0], k) + (w[0] - f.aFrom[0]) * 0.08 * (1 - k), lerp(f.aFrom[1], REACH[1], k)];
-        if (k >= 1) { f.state = "strike"; f.s0 = now; f.target = p; }
+        // drift in front of Fibby's snout...
+        p = fly(f, now, dt, REACH, 70);
+        if (Math.hypot(REACH[0] - p[0], REACH[1] - p[1]) < 9 || now - f.a0 > 2500) { f.state = "strike"; f.s0 = now; f.target = p; }
       } else if (f.state === "strike") {
         const e = now - f.s0;
         const out = 110, hold = 70, back = 240;
@@ -508,7 +524,7 @@
       }
       if (p) {
         const dx = p[0] - f.pos[0];
-        if (Math.abs(dx) > 0.15) f.face = dx > 0 ? 1 : -1;
+        if (Math.abs(dx) > 0.4) f.face = dx > 0 ? 1 : -1;
         f.pos = p;
       }
       flyPos.style.display = flyShown ? "" : "none";
