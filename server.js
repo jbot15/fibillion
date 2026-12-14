@@ -404,6 +404,7 @@ function stateFor(room, me) {
       id: p.id,
       name: p.name,
       color: p.color,
+      outfit: p.outfit || null,
       score: p.score,
       connected: p.connected,
       host: p.id === room.hostId,
@@ -634,6 +635,15 @@ async function handleAccountApi(req, res, url) {
   if (url === "/api/me/profile" && req.method === "GET") {
     return sendJson(res, 200, { ok: true, user: accounts.publicUser(user), daily: await accounts.getDaily(user.id), party: await accounts.partySummary(user.id) });
   }
+  if (url === "/api/me/look" && req.method === "POST") {
+    const b = await body();
+    const color = b.color == null ? null : String(b.color);
+    const outfit = b.outfit ? String(b.outfit) : null;
+    if (color && !COLORS.includes(color)) return fail(400, "Pick one of the colors.");
+    const r = await accounts.setLook(user.id, color, outfit);
+    if (r.error) return fail(400, r.error);
+    return sendJson(res, 200, { ok: true, user: accounts.publicUser(r.user) });
+  }
   if (url === "/api/me/password" && req.method === "POST") {
     const b = await body();
     if (tooManyTries("ip:" + ip, "u:" + user.uname)) return fail(429, "Too many tries. Wait 15 minutes and try again.");
@@ -744,6 +754,23 @@ wss.on("connection", (ws) => {
   let me = null; // player (phones)
   let isScreen = false;
   let wsUser = null; // account id for this connection, if signed in
+  let wsLook = null; // { color, outfit } from the account
+  // put the account's color (if nobody else has it) and outfit on this player
+  const applyLook = () => {
+    if (!me || !room) return false;
+    me.userId = wsUser;
+    if (!wsLook) return false;
+    let changed = false;
+    if (wsLook.color && wsLook.color !== me.color && !takenColors(room, me.id).has(wsLook.color)) {
+      me.color = wsLook.color;
+      changed = true;
+    }
+    if ((wsLook.outfit || null) !== (me.outfit || null)) {
+      me.outfit = wsLook.outfit || null;
+      changed = true;
+    }
+    return changed;
+  };
   const err = (msg) => send(ws, { type: "error", msg });
 
   ws.on("error", () => {}); // a broken connection must never take the server down
@@ -767,14 +794,25 @@ wss.on("connection", (ws) => {
     if (m.type === "auth") {
       if (!m.token) {
         wsUser = null;
-        if (me) me.userId = null;
+        wsLook = null;
+        if (me) {
+          me.userId = null;
+          if (me.outfit) {
+            me.outfit = null;
+            if (room) broadcast(room);
+          }
+        }
         return;
       }
       accounts
         .userForToken(String(m.token))
         .then((u) => {
           wsUser = u ? u.id : null;
-          if (me && me.ws === ws) me.userId = wsUser;
+          wsLook = u ? { color: u.color || null, outfit: u.outfit || null } : null;
+          if (!me || me.ws !== ws || !room) return;
+          me.userId = wsUser;
+          // colors and outfits only change between games, never in the middle of one
+          if (room.phase === "lobby" && applyLook()) broadcast(room);
         })
         .catch(() => {});
       return;
@@ -797,7 +835,7 @@ wss.on("connection", (ws) => {
     if (m.type === "create") {
       room = newRoom();
       me = addPlayer(room, m.name, ws);
-      me.userId = wsUser;
+      applyLook();
       send(ws, { type: "joined", code: room.code, pid: me.id });
       return broadcast(room);
     }
@@ -814,6 +852,7 @@ wss.on("connection", (ws) => {
         room = r;
         me = existing;
         if (wsUser) me.userId = wsUser;
+        if (room.phase === "lobby") applyLook();
         fixHost(room);
         send(ws, { type: "joined", code: room.code, pid: me.id });
         return broadcast(room);
@@ -827,6 +866,7 @@ wss.on("connection", (ws) => {
         room = r;
         me = ghost;
         if (wsUser) me.userId = wsUser;
+        if (room.phase === "lobby") applyLook();
         fixHost(room);
         send(ws, { type: "joined", code: room.code, pid: me.id });
         return broadcast(room);
@@ -836,7 +876,7 @@ wss.on("connection", (ws) => {
       if (taken) return err("Someone in that case already has that name.");
       room = r;
       me = addPlayer(room, m.name, ws);
-      me.userId = wsUser;
+      applyLook();
       send(ws, { type: "joined", code: room.code, pid: me.id });
       return broadcast(room);
     }

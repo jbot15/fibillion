@@ -710,3 +710,16 @@ button.danger { background: #fff; color: var(--red); border-color: var(--red); b
 .rg .rp.win { color: var(--green); }
 .rg .rs { text-align: right; }
 .rg .rd { color: var(--ink-soft); font-size: 12px; }
+
+/* ================= your look ================= */
+.lookcolors { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.lc { padding: 4px 0; background: #fff; box-shadow: 2px 2px 0 var(--ink); display: flex; justify-content: center; }
+.lc.on { background: #fff8e3; outline: 3px solid var(--ink); outline-offset: -6px; }
+.outfits:has(.pick) { grid-template-columns: repeat(5, 1fr); }
+.ofit.pick { text-transform: none; letter-spacing: 0; color: var(--ink); box-shadow: 2px 2px 0 var(--ink); }
+.ofit.pick.on { background: #fff8e3; outline: 3px solid var(--red); outline-offset: -6px; }
+.ofit.pick.locked { box-shadow: none; cursor: not-allowed; }
+@media (max-width: 420px) { .outfits:has(.pick) { grid-template-columns: repeat(3, 1fr); } }
+/* dressed avatars are a bit taller (hats): let them poke out of chips instead of stretching them */
+.av.dressed { margin: -10px 0 -3px; }
+.chip .av.dressed { margin: -12px -2px -4px 0; }

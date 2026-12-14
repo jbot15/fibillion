@@ -11,6 +11,8 @@
 
   // Size = rendered pixel height.
   function avatar(p, size = 28, cls = "") {
+    // a player wearing an outfit from their account gets the full Fibby with the outfit on
+    if (p.outfit) return fibFace({ mood: "calm", outfit: p.outfit, color: p.color || "#63b86a", size: Math.round(size * 1.32), cls: `av dressed ${cls}` });
     const skin = p.color || "#63b86a";
     const dark = shade(skin, -0.2);
     const light = shade(skin, 0.18);

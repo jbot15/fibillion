@@ -50,6 +50,8 @@ const normCode = (c) => String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
 
 // ---------- storage: Postgres ----------
 let pool = null;
+let dbError = null;
+let waitDb = () => Promise.resolve();
 let ready = Promise.resolve();
 
 // ---------- storage: file ----------
@@ -81,7 +83,7 @@ if (process.env.DATABASE_URL) {
   const ssl = /localhost|127\.0\.0\.1/.test(url) || !/\./.test(url.split("@")[1] || "") ? false : { rejectUnauthorized: false };
   pool = new Pool({ connectionString: url, ssl, max: 5 });
   pool.on("error", (e) => console.error("Postgres error:", e.message));
-  ready = pool
+  const runSetup = () => pool
     .query(
       `CREATE TABLE IF NOT EXISTS users (
          id         SERIAL PRIMARY KEY,
@@ -91,6 +93,8 @@ if (process.env.DATABASE_URL) {
          rec_hash   TEXT NOT NULL,
          created    TIMESTAMPTZ NOT NULL DEFAULT now()
        );
+       ALTER TABLE users ADD COLUMN IF NOT EXISTS color TEXT;
+       ALTER TABLE users ADD COLUMN IF NOT EXISTS outfit TEXT;
        CREATE TABLE IF NOT EXISTS sessions (
          token_hash TEXT PRIMARY KEY,
          user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -121,30 +125,70 @@ if (process.env.DATABASE_URL) {
          best_votes INTEGER NOT NULL DEFAULT 0
        );
        CREATE INDEX IF NOT EXISTS user_party_user ON user_party(user_id);`
-    )
-    .then(() => console.log("  Accounts: Postgres"))
-    .catch((e) => {
-      console.error("  Postgres unavailable for accounts, using file storage instead:", e.message);
-      pool = null;
-      loadFile();
-    });
+    );
+
+  // keep retrying instead of falling back to a file that gets wiped: if the database is set up,
+  // nothing should ever be saved anywhere else
+  let setupDone = false;
+  const trySetup = () =>
+    runSetup()
+      .then(() => {
+        setupDone = true;
+        dbError = null;
+        console.log("  Accounts: Postgres");
+      })
+      .catch((e) => {
+        dbError = e.message;
+        console.error("  Accounts: can't reach the database (" + e.message + "). Retrying in 15 seconds.");
+        return new Promise((r) => setTimeout(r, 15000)).then(trySetup);
+      });
+  const setup = trySetup();
+  // callers wait at most a few seconds, then get an error instead of hanging
+  ready = Promise.resolve();
+  waitDb = () =>
+    setupDone
+      ? Promise.resolve()
+      : Promise.race([setup, new Promise((_, rej) => setTimeout(() => rej(new Error("Database unavailable: " + (dbError || "connecting"))), 6000))]);
 } else {
   loadFile();
 }
 
 const q = async (sql, args) => {
-  await ready;
+  await waitDb();
   return pool.query(sql, args);
 };
 const usePg = async () => {
-  await ready;
+  await waitDb();
   return !!pool;
 };
 
 // ---------- users ----------
 const USERNAME_RE = /^[A-Za-z0-9_]{3,16}$/;
 const uname = (u) => String(u || "").trim().toLowerCase();
-const publicUser = (u) => u && { id: u.id, username: u.username, created: new Date(u.created).toISOString() };
+const publicUser = (u) => u && { id: u.id, username: u.username, created: new Date(u.created).toISOString(), color: u.color || null, outfit: u.outfit || null };
+
+// ---------- your look: Fibby color + an outfit you've earned ----------
+const OUTFIT_NEED = { cap: 4, glass: 5, fedora: 6, full: 7 }; // best Daily score (played on the day) needed
+async function bestLiveScore(userId) {
+  if (await usePg()) {
+    const r = await q("SELECT coalesce(max(score), 0)::int AS best FROM user_daily WHERE user_id = $1 AND live", [userId]);
+    return r.rows[0].best;
+  }
+  return Object.values(mem.daily[userId] || {}).reduce((m, e) => (e.live && Number.isInteger(e.score) ? Math.max(m, e.score) : m), 0);
+}
+async function setLook(userId, color, outfit) {
+  if (outfit && !(outfit in OUTFIT_NEED)) return { error: "That outfit doesn't exist." };
+  if (outfit && (await bestLiveScore(userId)) < OUTFIT_NEED[outfit]) return { error: `Score ${OUTFIT_NEED[outfit]}/7 on a Daily Case to unlock that outfit.` };
+  if (await usePg()) {
+    const r = await q("UPDATE users SET color = $2, outfit = $3 WHERE id = $1 RETURNING *", [userId, color || null, outfit || null]);
+    return { user: r.rows[0] };
+  }
+  const u = mem.users[userId];
+  u.color = color || null;
+  u.outfit = outfit || null;
+  saveSoon();
+  return { user: u };
+}
 
 async function findUser(username) {
   if (await usePg()) {
@@ -360,7 +404,9 @@ module.exports = {
   addParty,
   partySummary,
   publicUser,
+  setLook,
+  OUTFIT_NEED,
   get backend() {
-    return pool ? "postgres" : "file";
+    return pool ? (dbError ? "postgres (not connected: " + dbError + ")" : "postgres") : "file";
   },
 };

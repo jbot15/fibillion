@@ -1284,7 +1284,7 @@
 
   function acctChip() {
     return A.user
-      ? `<button class="acct on" id="acct">${fibFace({ mood: "calm", size: 22 })}<span>${esc(A.user.username)}</span></button>`
+      ? `<button class="acct on" id="acct">${avatar({ color: lookOf(A.user).color }, 22)}<span>${esc(A.user.username)}</span></button>`
       : `<button class="acct" id="acct"><span>Sign in</span></button>`;
   }
   function wireAcctChip() {
@@ -1484,6 +1484,8 @@
     st.last = prev > 0 ? prev : 0;
     return st;
   }
+  const FIB_COLORS = ["#e4572e", "#f2c14e", "#4caf50", "#3a86ff", "#9b5de5", "#ff8c42", "#17bebb", "#f15bb5", "#8ac926", "#b08968", "#5c6bc0", "#90a4ae"];
+  const lookOf = (u) => ({ color: (u && u.color) || "#63b86a", outfit: (u && u.outfit) || "" });
   const OUTFITS = [
     { outfit: "cap", name: "Rookie Cop", need: 4 },
     { outfit: "glass", name: "Magnifier", need: 5 },
@@ -1520,7 +1522,7 @@
       </div>
       <div class="card center tilt-l profilehead">
         <div class="tape"></div>
-        ${fibFace({ mood: st.played ? "happy" : "calm", outfit: outfitFor(st.top), size: 120, cls: "pop" })}
+        ${fibFace({ mood: "happy", outfit: lookOf(u).outfit, color: lookOf(u).color, size: 120, cls: "pop" })}
         <div class="pname">${esc(u.username)}</div>
         <p class="muted small">Detective since ${since}</p>
       </div>
@@ -1541,12 +1543,20 @@
           ${st.dist.map((v, s) => `<div class="drow"><span>${s}</span><div class="bar" style="width:${Math.max(6, (v / maxDist) * 100)}%">${v}</div></div>`).join("")}
         </div>
       </div>
-      <div class="card">
-        <h2>OUTFITS</h2>
+      <div class="card lookcard">
+        <h2>YOUR LOOK</h2>
+        <p class="muted small left" style="margin:-4px 0 10px">Your Fibby in party games. Outfits unlock with high Daily Case scores.</p>
+        <label>Color</label>
+        <div class="lookcolors">
+          ${FIB_COLORS.map((col) => `<button class="lc ${lookOf(u).color === col ? "on" : ""}" data-c="${col}" style="--c:${col}" aria-label="Color ${col}">${avatar({ color: col }, 30)}</button>`).join("")}
+        </div>
+        <label style="margin-top:12px">Outfit</label>
         <div class="outfits">
+          <button class="ofit pick ${!lookOf(u).outfit ? "on" : ""}" data-o="">${fibFace({ mood: "calm", color: lookOf(u).color, size: 62 })}<b>None</b><span>Classic</span></button>
           ${OUTFITS.map((o) => {
             const got = st.top >= o.need;
-            return `<div class="ofit ${got ? "got" : "locked"}">${fibFace({ mood: got ? "happy" : "calm", outfit: o.outfit, size: 62 })}<b>${o.name}</b><span>${got ? "Earned" : `Score ${o.need}/7`}</span></div>`;
+            const on = lookOf(u).outfit === o.outfit;
+            return `<button class="ofit pick ${got ? "got" : "locked"} ${on ? "on" : ""}" data-o="${o.outfit}" ${got ? "" : "aria-disabled=\"true\""}>${fibFace({ mood: got ? "happy" : "calm", outfit: o.outfit, color: got ? lookOf(u).color : "#63b86a", size: 62 })}<b>${o.name}</b><span>${on ? "Wearing" : got ? "Tap to wear" : `Score ${o.need}/7`}</span></button>`;
           }).join("")}
         </div>
       </div>
@@ -1593,6 +1603,31 @@
       </div>`;
     $("#aback").onclick = closeAccount;
     pwToggle();
+    const saveLook = async (look) => {
+      const prev = A.user;
+      A.user = { ...A.user, ...look }; // show it right away
+      render();
+      const r = await acctApi("/api/me/look", { color: A.user.color, outfit: A.user.outfit || null });
+      if (!r.ok) {
+        A.user = prev;
+        render();
+        return toast(r.error || "Couldn't save your look.");
+      }
+      A.user = r.user;
+      localStorage.setItem("fib_user", JSON.stringify(r.user));
+      sfx.pop();
+    };
+    app.querySelectorAll(".lc").forEach((b) => (b.onclick = () => saveLook({ color: b.dataset.c })));
+    app.querySelectorAll(".ofit.pick").forEach(
+      (b) =>
+        (b.onclick = () => {
+          if (b.classList.contains("locked")) {
+            sfx.buzz();
+            return toast(`${b.querySelector("span").textContent} on a Daily Case to unlock this.`);
+          }
+          saveLook({ outfit: b.dataset.o || null });
+        })
+    );
     $("#signout").onclick = async () => {
       await acctApi("/api/logout", {});
       signOutLocal();
@@ -2240,7 +2275,7 @@
       const people = (k) => `${k} ${k === 1 ? "suspect" : "suspects"}`;
       const happy = gotIt || fooled;
       const me = S.players.find((p) => p.id === S.me);
-      const face = fibFace({ mood: happy ? "happy" : "fooled", color: me ? me.color : undefined, size: 58, cls: t - doneAt < 0.6 ? (happy ? "pop" : "wobble") : "" });
+      const face = fibFace({ mood: happy ? "happy" : "fooled", color: me ? me.color : undefined, outfit: me ? me.outfit || "" : "", size: 58, cls: t - doneAt < 0.6 ? (happy ? "pop" : "wobble") : "" });
       if (gotIt && fooled) banner = `<div class="result-banner good">Found the truth AND fooled ${people(fooled)}!</div>`;
       else if (gotIt) banner = `<div class="result-banner good">You found the truth.</div>`;
       else if (fooled) banner = `<div class="result-banner good">You fooled ${people(fooled)}.</div>`;
