@@ -6,6 +6,23 @@
   if (TV) document.body.classList.add("tv");
   const { avatar, fibFace, outfitFor } = window.FibAvatars;
 
+  // ---------- settings (saved on this device) ----------
+  const SET = (() => {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem("fib_settings")) || {}; } catch {}
+    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    return { lowpower: saved.lowpower ?? reduce, colorblind: !!saved.colorblind };
+  })();
+  function applySettings() {
+    document.body.classList.toggle("lowpower", !!SET.lowpower);
+    document.body.classList.toggle("cb", !!SET.colorblind);
+    localStorage.setItem("fib_settings", JSON.stringify(SET));
+  }
+  applySettings();
+  // right / wrong colors (blue / orange in colorblind mode)
+  const GOOD = () => (SET.colorblind ? "#1f6fb2" : "#2f7d4a");
+  const BAD = () => (SET.colorblind ? "#e07a10" : "#c8322b");
+
   let ws = null;
   let S = null; // latest state from server
   let endAt = 0; // local timestamp when the phase timer ends
@@ -222,6 +239,13 @@
   const TYPE_MS = 34;
   const typed = { key: "", text: "", t0: 0, n: 0, raf: 0 };
   function typeIn(key, text) {
+    if (SET.lowpower) {
+      typed.key = key;
+      typed.text = text;
+      typed.n = text.length;
+      typed.t0 = -1e9;
+      return `<span class="tw">${esc(text)}</span><span class="tw-rest" aria-hidden="true"></span>`;
+    }
     if (typed.key !== key) {
       typed.key = key;
       typed.text = text;
@@ -254,6 +278,7 @@
 
   // ---- shredded-paper confetti ----
   function shreds() {
+    if (SET.lowpower) return;
     const box = document.createElement("div");
     box.className = "shreds";
     const colors = ["#fbf6e8", "#fffdf6", "#f4ecd6", "#e8dcc0", "#ffffff", "#c8322b"];
@@ -271,6 +296,7 @@
 
   // ---- TV: a spotlight sweeps across the answers before the stamps start ----
   function sweep() {
+    if (SET.lowpower) return;
     const el = document.createElement("div");
     el.className = "sweep";
     document.body.appendChild(el);
@@ -279,6 +305,7 @@
 
   // a quick bump of the whole screen when a stamp lands
   function thump(big) {
+    if (SET.lowpower) return;
     app.classList.remove("thump", "thump-big");
     void app.offsetWidth;
     app.classList.add(big ? "thump-big" : "thump");
@@ -460,7 +487,8 @@
         i ? ctx.lineTo(startX + i * step, yy) : ctx.moveTo(startX, yy);
       });
       ctx.stroke();
-      requestAnimationFrame(frame);
+      if (SET.lowpower) setTimeout(() => requestAnimationFrame(frame), 250);
+      else requestAnimationFrame(frame);
     }
     window.addEventListener("resize", size);
     size();
@@ -603,6 +631,7 @@
   }
   async function openRun(kind, theme) {
     A.view = null;
+    if (!canPlay(kind, theme)) return openPaywall(kind, theme);
     const busy = setTimeout(() => wake.show("Opening the case files…"), 700);
     try {
       await loadBank();
@@ -977,7 +1006,7 @@
 
   function shareText() {
     const score = caseScore(D.qs, D.prog.picks);
-    const grid = D.qs.map((q, i) => (q.options[D.prog.picks[i]].fake ? "🟩" : "🟥")).join("");
+    const grid = D.qs.map((q, i) => (q.options[D.prog.picks[i]].fake ? (SET.colorblind ? "🟦" : "🟩") : SET.colorblind ? "🟧" : "🟥")).join("");
     const t = D.prog && D.prog.timed ? " ⏱" : "";
     const title = D.mode === "unlimited" ? "Fibillion Unlimited" : D.mode === "theme" ? `Fibillion ${(THEME_INFO[D.theme] || {}).icon || ""} ${(THEME_INFO[D.theme] || {}).name || "Theme"}` : `Fibillion Case #${D.n}`;
     return `${title} 🦎${t}\n${score}/${PER_DAY} · ${RANK_FOR(score)}\n${grid}\n${location.origin}`;
@@ -1115,7 +1144,7 @@
       g.rotate(tilt);
       g.fillStyle = "rgba(31,27,22,0.85)"; // ink shadow
       g.fillRect(-sz / 2 + 5, -sz / 2 + 5, sz, sz);
-      g.fillStyle = hit ? "#2f7d4a" : "#c8322b";
+      g.fillStyle = hit ? GOOD() : BAD();
       g.fillRect(-sz / 2, -sz / 2, sz, sz);
       g.strokeStyle = "#1f1b16";
       g.lineWidth = 4;
@@ -1266,7 +1295,7 @@
             ${A.user ? `<button class="alt" id="myfile">Your detective file</button>` : ""}
             <button class="alt" id="past">${D.archive ? "More past cases" : "Play past cases"}</button>
             <button class="alt" id="friends">Play with friends</button>`
-          : `<button id="again">Next ${D.mode === "theme" ? (theme.name || "theme") : "Unlimited"} case →</button>
+          : `<button id="again">${canPlay(D.mode, D.theme) ? "" : "🔒 "}Next ${D.mode === "theme" ? (theme.name || "theme") : "Unlimited"} case →</button>
              <div class="morebtns">
                <button class="alt" id="themes">🧭 Themes</button>
                <button class="alt" id="home2">Home</button>
@@ -1374,7 +1403,7 @@
       <div class="card center">
         <h2>UNLIMITED</h2>
         <p class="muted" style="margin-top:-4px">Random cases from every category, as many as you want. Doesn't touch your Daily streak.</p>
-        <button id="unl">∞ Play an Unlimited case</button>
+        <button id="unl">${hasUnlimited() ? "∞ Play an Unlimited case" : "🔒 Unlock Unlimited · $5"}</button>
         ${timerToggle()}
       </div>
       <div class="card">
@@ -1386,7 +1415,7 @@
               const t = THEME_INFO[id];
               const n = playedIn(id);
               return `<button class="theme ${t.featured ? "featured" : ""}" data-t="${id}">
-                <span class="ti">${t.icon}</span><b>${esc(t.name)}</b><span class="tp">${t.featured ? "New for December · " : ""}${n ? `${n} played` : "Not played yet"}</span>
+                <span class="ti">${t.icon}</span><b>${esc(t.name)}</b><span class="tp">${t.featured ? "New for December · " : ""}${hasUnlimited() ? (n ? `${n} played` : "Not played yet") : themeUsed(id) ? "🔒 Free case used" : "1 free case"}</span>
               </button>`;
             })
             .join("")}
@@ -1660,6 +1689,7 @@
     window.scrollTo(0, 0);
     if (view === "profile") loadProfile();
     if (view === "friends") loadFriends();
+    if (view === "settings" && !A.config) loadConfig().then(() => A.view === "settings" && render());
   }
   function closeAccount() {
     const after = A.after;
@@ -1689,12 +1719,13 @@
 
   function acctChip() {
     return A.user
-      ? `<button class="acct" id="frbtn" aria-label="Friends">👥 Friends${A.incoming ? `<i class="dot">${A.incoming}</i>` : ""}</button><button class="acct on" id="acct">${avatar({ color: lookOf(A.user).color }, 22)}<span>${esc(A.user.username)}</span></button>`
-      : `<button class="acct" id="acct"><span>Sign in</span></button>`;
+      ? `<button class="acct gear" id="gear" aria-label="Settings">⚙️</button><button class="acct" id="frbtn" aria-label="Friends">👥 Friends${A.incoming ? `<i class="dot">${A.incoming}</i>` : ""}</button><button class="acct on" id="acct">${avatar({ color: lookOf(A.user).color }, 22)}<span>${esc(A.user.username)}</span></button>`
+      : `<button class="acct gear" id="gear" aria-label="Settings">⚙️</button><button class="acct" id="acct"><span>Sign in</span></button>`;
   }
   function wireAcctChip() {
     if ($("#acct")) $("#acct").onclick = () => openAccount(A.user ? "profile" : "signin");
     if ($("#frbtn")) $("#frbtn").onclick = () => openAccount("friends");
+    if ($("#gear")) $("#gear").onclick = () => openAccount("settings");
   }
 
   // ---- forms ----
@@ -1828,7 +1859,8 @@
     $("#saved").onclick = () => {
       A.recovery = null;
       toast(`You're signed in as ${A.user ? A.user.username : ""}.`);
-      openAccount("profile");
+      if (A.buying) { A.buying = false; closeAccount(); }
+      else openAccount("profile");
     };
   }
 
@@ -2193,8 +2225,178 @@
     );
   }
 
+  // ======================= UNLIMITED ($5) =======================
+  // Free: the Daily every day, past cases, party games, and one case in each theme.
+  // Unlimited: endless random cases and every theme as often as you like.
+  const hasUnlimited = () => !!(A.user && A.user.unlimited);
+  const themeUsed = (id) =>
+    localRuns().some((r) => r.kind === "theme" && r.theme === id) || (A.serverRuns || []).some((r) => r.kind === "theme" && r.theme === id);
+  const canPlay = (kind, theme) => hasUnlimited() || (kind === "theme" && !themeUsed(theme));
+  async function loadConfig() {
+    try {
+      const r = await fetch("/api/config", { cache: "no-store" });
+      A.config = await r.json();
+    } catch {
+      A.config = A.config || null;
+    }
+    return A.config;
+  }
+  function openPaywall(kind, theme) {
+    A.view = null;
+    D.view = "paywall";
+    D.pw = { kind, theme };
+    render();
+    window.scrollTo(0, 0);
+  }
+  function renderPaywall() {
+    const pw = D.pw || {};
+    const t = THEME_INFO[pw.theme] || {};
+    const why = pw.kind === "theme" ? `You've used your free ${t.icon || ""} ${esc(t.name || "theme")} case.` : "Unlimited cases are part of Fibillion Unlimited.";
+    app.innerHTML = `
+      <div class="topbar">
+        <button class="ghost back" id="home">← Home</button>
+        <div class="pill">UNLIMITED</div>
+        ${muteBtn()}
+      </div>
+      <div class="card center tilt-l paywall">
+        <div class="tape"></div>
+        ${fibFace({ mood: "happy", outfit: "full", size: 120, cls: "pop" })}
+        <h2>FIBILLION UNLIMITED</h2>
+        <p class="muted">${why}</p>
+        <div class="pwprice">$5<span>one time · yours forever</span></div>
+        <ul class="pwlist">
+          <li><b>∞ Unlimited cases</b> whenever you want, as many as you want</li>
+          <li><b>Every theme, over and over</b>, including Holiday &amp; Winter</li>
+          <li>Rank up faster and chase the Night Shift and Marathon badges</li>
+          <li>Supports a small indie game 🦎</li>
+        </ul>
+        <button id="buy">${A.user ? "Unlock Unlimited · $5" : "Make an account to unlock · $5"}</button>
+        <p class="muted small">Always free: the Daily Case every day, past cases, party games, and one case in each theme.</p>
+      </div>
+      <button class="alt" id="pwback">Not now</button>`;
+    $("#buy").onclick = buyUnlimited;
+    $("#pwback").onclick = () => (pw.kind ? openThemes() : goHome());
+  }
+  async function buyUnlimited() {
+    if (hasUnlimited()) return toast("You already have Unlimited!");
+    const cfg = A.config || (await loadConfig());
+    if (!cfg || !cfg.purchases) return toast("Purchases aren't set up yet. Check back soon!");
+    if (!A.user) {
+      toast("Make a free account first, so your purchase is saved to it.");
+      A.buying = true;
+      return openAccount("signup", () => { A.buying = false; buyUnlimited(); });
+    }
+    const btn = $("#buy");
+    if (btn) { btn.disabled = true; btn.textContent = "Opening checkout…"; }
+    const r = await acctApi("/api/buy/unlimited", {});
+    if (r.ok && r.already) {
+      A.user.unlimited = true;
+      localStorage.setItem("fib_user", JSON.stringify(A.user));
+      toast("You already have Unlimited!");
+      return goHome();
+    }
+    if (!r.ok || !r.url) {
+      if (btn) { btn.disabled = false; btn.textContent = "Unlock Unlimited · $5"; }
+      return toast(r.error || "Couldn't open checkout. Try again.");
+    }
+    location.href = r.url; // Stripe's secure checkout page
+  }
+  // back from Stripe: /?purchase=cs_... (paid) or /?purchase=cancel
+  async function finishPurchase(session) {
+    if (session === "cancel") return toast("No worries. Nothing was charged.");
+    if (!A.token) return toast("Sign in to finish unlocking Unlimited.");
+    wake.show("Confirming your purchase…");
+    let r = null;
+    for (let i = 0; i < 5; i++) {
+      r = await acctApi("/api/buy/confirm?session=" + encodeURIComponent(session));
+      if (r.ok || (r.status && r.status !== 402)) break;
+      await new Promise((res) => setTimeout(res, 2000)); // payment still settling
+    }
+    wake.hide();
+    if (!r || !r.ok) return toast((r && r.error) || "We couldn't confirm that purchase yet. If you paid, it'll unlock shortly. Tap Restore purchases in Settings.");
+    A.user = r.user;
+    localStorage.setItem("fib_user", JSON.stringify(r.user));
+    sfx.fanfare();
+    shreds();
+    toast("Unlimited unlocked! Thanks for supporting Fibillion 🦎");
+    if (!S && !D.view && !A.view) render();
+  }
+  async function restorePurchases() {
+    if (!A.token) return openAccount("signin", () => openAccount("settings"));
+    const r = await acctApi("/api/me");
+    if (!r.ok) return toast(r.error || "Couldn't check your purchases.");
+    A.user = r.user;
+    localStorage.setItem("fib_user", JSON.stringify(r.user));
+    toast(r.user.unlimited ? "Unlimited is unlocked on this device." : "No purchases found on this account.");
+    render();
+  }
+
+  // ======================= SETTINGS =======================
+  function setToggle(id, label, on, desc) {
+    return `<button class="toggle stoggle ${on ? "on" : ""}" id="${id}" role="switch" aria-checked="${on}"><span>${label}<small class="sdesc">${desc}</small></span><i class="sw"><b></b></i></button>`;
+  }
+  function renderSettings() {
+    const cfg = A.config;
+    const freeLeft = Object.keys(THEME_INFO).filter((id) => !themeUsed(id));
+    app.innerHTML = `
+      <div class="topbar">
+        <button class="ghost back" id="aback">← Back</button>
+        <div class="pill">SETTINGS</div>
+        ${muteBtn()}
+      </div>
+      <div class="card stack">
+        <h2>DISPLAY &amp; SOUND</h2>
+        ${setToggle("s_low", "🔋 Low power mode", !!SET.lowpower, "Turns off animations and slows the polygraph to save battery.")}
+        ${setToggle("s_cb", "🎨 Colorblind mode", !!SET.colorblind, "Blue and orange instead of green and red, everywhere.")}
+        ${setToggle("s_snd", "🔊 Sound effects", !sfx.muted, "Tongue flicks, stamps and the typewriter.")}
+        ${setToggle("s_tmr", "⏱ Timer", timerOn(), "20 seconds a question, +25% XP.")}
+      </div>
+      <div class="card stack">
+        <h2>ACCOUNT</h2>
+        ${
+          A.user
+            ? `<div class="srow">${avatar({ color: lookOf(A.user).color, outfit: lookOf(A.user).outfit }, 30)}<span>Signed in as <b>${esc(A.user.username)}</b></span></div>
+               <div class="morebtns"><button class="alt" id="s_file">Detective file</button><button class="alt" id="s_friends">👥 Friends</button></div>
+               <button class="ghost" id="s_out">Sign out</button>`
+            : `<p class="muted" style="margin:0">Make a free account to keep your streak, rank and badges on every device.</p>
+               <div class="morebtns"><button id="s_up">Create account</button><button class="alt" id="s_in">Sign in</button></div>`
+        }
+      </div>
+      <div class="card stack">
+        <h2>PURCHASES</h2>
+        ${
+          hasUnlimited()
+            ? `<div class="owned">✓ <b>Fibillion Unlimited</b> is unlocked. Thanks for supporting the game!</div>`
+            : `<div class="srow"><span><b>Fibillion Unlimited</b><br><span class="muted small">Endless cases and every theme as often as you like. $5, one time.</span></span></div>
+               <button id="s_buy">Unlock Unlimited · $5</button>
+               <p class="muted small left">Free theme cases left: ${freeLeft.length ? freeLeft.map((id) => THEME_INFO[id].icon).join(" ") : "none"}</p>`
+        }
+        <button class="ghost" id="s_restore">Restore purchases</button>
+      </div>
+      <div class="card">
+        <h2>HELP</h2>
+        <p class="muted small left">Purchases are a one-time payment, handled securely by Stripe. Fibillion never sees your card. Unlimited is tied to your account, so sign in on any device to use it.${cfg && cfg.support ? ` Questions or problems: <a href="mailto:${esc(cfg.support)}">${esc(cfg.support)}</a>` : ""}</p>
+        <button class="ghost" id="s_how">How to play</button>
+      </div>`;
+    $("#aback").onclick = closeAccount;
+    const flip = (id, fn) => ($(id).onclick = () => { fn(); sfx.pop(); render(); });
+    flip("#s_low", () => { SET.lowpower = !SET.lowpower; applySettings(); });
+    flip("#s_cb", () => { SET.colorblind = !SET.colorblind; applySettings(); });
+    flip("#s_snd", () => sfx.toggle());
+    flip("#s_tmr", () => localStorage.setItem("fib_timed", timerOn() ? "0" : "1"));
+    const back = () => openAccount("settings");
+    if ($("#s_file")) $("#s_file").onclick = () => openAccount("profile", back);
+    if ($("#s_friends")) $("#s_friends").onclick = () => openAccount("friends", back);
+    if ($("#s_out")) $("#s_out").onclick = async () => { await acctApi("/api/logout", {}); signOutLocal(); toast("Signed out. Your progress stays on this device."); render(); };
+    if ($("#s_up")) $("#s_up").onclick = () => openAccount("signup", back);
+    if ($("#s_in")) $("#s_in").onclick = () => openAccount("signin", back);
+    if ($("#s_buy")) $("#s_buy").onclick = buyUnlimited;
+    $("#s_restore").onclick = restorePurchases;
+    $("#s_how").onclick = () => { A.view = null; D.tutHome = true; D.view = "tut"; render(); };
+  }
+
   function renderAccount() {
-    ({ signin: renderSignin, signup: renderSignup, recovery: renderRecovery, reset: renderReset, profile: renderProfile, friends: renderFriends }[A.view] || renderSignin)();
+    ({ signin: renderSignin, signup: renderSignup, recovery: renderRecovery, reset: renderReset, profile: renderProfile, friends: renderFriends, settings: renderSettings }[A.view] || renderSignin)();
   }
 
   // ---------- "waking up" overlay (free servers nap when nobody's playing) ----------
@@ -2408,7 +2610,7 @@
       return;
     }
     if (!S && !TV && D.view) {
-      ({ play: renderDailyPlay, results: renderDailyResults, tut: renderDailyTut, archive: renderArchive, themes: renderThemes }[D.view] || renderDailyPlay)();
+      ({ play: renderDailyPlay, results: renderDailyResults, tut: renderDailyTut, archive: renderArchive, themes: renderThemes, paywall: renderPaywall }[D.view] || renderDailyPlay)();
       wireMute();
       if ($("#home")) $("#home").onclick = goHome;
       return;
@@ -3022,6 +3224,15 @@
   }
   render();
   if (!TV && A.token) syncCases();
+  if (!TV) loadConfig();
+  // back from Stripe checkout
+  if (!TV) {
+    const pq = new URLSearchParams(location.search).get("purchase");
+    if (pq && (pq === "cancel" || /^cs_[A-Za-z0-9_]{6,200}$/.test(pq))) {
+      history.replaceState(null, "", "/");
+      setTimeout(() => finishPurchase(pq), 300);
+    }
+  }
   // opened from a challenge link: /?c=12&from=Jack
   if (!TV) {
     const qs = new URLSearchParams(location.search);

@@ -9,6 +9,7 @@ const { WebSocketServer } = require("ws");
 const PACKS = require("./prompts");
 const dailyStats = require("./stats");
 const accounts = require("./accounts");
+const crypto = require("crypto");
 const { isBad } = require("./wordfilter");
 
 const PORT = Number(process.env.PORT) || 3000;
@@ -566,6 +567,39 @@ setInterval(() => {
 }, 10 * 60 * 1000);
 const THEME_IDS = PACKS.map((p) => p.id);
 
+// ---------- purchases (Stripe Checkout) ----------
+// Set STRIPE_SECRET_KEY (and STRIPE_WEBHOOK_SECRET for the webhook) in Render's Environment.
+const STRIPE_API = process.env.STRIPE_API_BASE || "https://api.stripe.com";
+const UNLIMITED_PRICE_CENTS = 500;
+const stripeOn = () => !!process.env.STRIPE_SECRET_KEY;
+const formEncode = (obj) => Object.entries(obj).map(([k, v]) => encodeURIComponent(k) + "=" + encodeURIComponent(v)).join("&");
+async function stripe(method, pathname, params) {
+  const r = await fetch(STRIPE_API + pathname, {
+    method,
+    headers: { Authorization: "Bearer " + process.env.STRIPE_SECRET_KEY, "Content-Type": "application/x-www-form-urlencoded" },
+    body: params ? formEncode(params) : undefined,
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error((j.error && j.error.message) || "Stripe error " + r.status);
+  return j;
+}
+// Stripe signs every webhook; only trust events whose signature checks out (and are recent)
+function stripeSignatureOk(raw, header, secret) {
+  if (!header || !secret) return false;
+  const parts = Object.fromEntries(String(header).split(",").map((kv) => kv.split("=")));
+  const t = Number(parts.t);
+  if (!t || Math.abs(Date.now() / 1000 - t) > 300) return false;
+  const want = crypto.createHmac("sha256", secret).update(`${t}.${raw}`).digest("hex");
+  const sigs = String(header).split(",").filter((kv) => kv.startsWith("v1=")).map((kv) => kv.slice(3));
+  return sigs.some((sig) => sig.length === want.length && crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(want)));
+}
+async function unlockFromSession(session) {
+  if (!session || session.payment_status !== "paid" || !session.metadata || session.metadata.item !== "unlimited") return false;
+  const userId = Number(session.client_reference_id);
+  if (!Number.isInteger(userId)) return false;
+  return accounts.grantUnlimited(userId, session.id, session.amount_total, session.currency);
+}
+
 async function handleAccountApi(req, res, url) {
   const ip = clientIp(req);
   const query = new URLSearchParams((req.url || "").split("?")[1] || "");
@@ -634,6 +668,10 @@ async function handleAccountApi(req, res, url) {
     await accounts.endAllSessions(user.id);
     const token = await accounts.startSession(user.id);
     return sendJson(res, 200, { ok: true, token, user: accounts.publicUser(user), recovery });
+  }
+
+  if (url === "/api/config" && req.method === "GET") {
+    return sendJson(res, 200, { ok: true, purchases: stripeOn(), price: "$5", support: process.env.SUPPORT_EMAIL || null });
   }
 
   // public: what did this player score on case n? (for challenge links)
@@ -717,6 +755,37 @@ async function handleAccountApi(req, res, url) {
     if (r.error) return fail(400, r.error);
     return sendJson(res, 200, { ok: true, user: accounts.publicUser(r.user) });
   }
+  if (url === "/api/buy/unlimited" && req.method === "POST") {
+    if (user.unlimited) return sendJson(res, 200, { ok: true, already: true });
+    if (!stripeOn()) return fail(503, "Purchases aren't set up yet. Check back soon!");
+    if (overLimit("buy:" + user.id, 20, 3600000)) return fail(429, "Slow down a little.");
+    const origin = originOf(req);
+    const session = await stripe("POST", "/v1/checkout/sessions", {
+      mode: "payment",
+      "line_items[0][quantity]": 1,
+      "line_items[0][price_data][currency]": "usd",
+      "line_items[0][price_data][unit_amount]": UNLIMITED_PRICE_CENTS,
+      "line_items[0][price_data][product_data][name]": "Fibillion Unlimited",
+      "line_items[0][price_data][product_data][description]": "Endless cases and every theme, as much as you want. One-time purchase.",
+      client_reference_id: String(user.id),
+      "metadata[item]": "unlimited",
+      "metadata[username]": user.username,
+      success_url: origin + "/?purchase={CHECKOUT_SESSION_ID}",
+      cancel_url: origin + "/?purchase=cancel",
+    });
+    return sendJson(res, 200, { ok: true, url: session.url });
+  }
+  if (url === "/api/buy/confirm" && req.method === "GET") {
+    // the player just came back from paying: check with Stripe directly (the webhook does this too)
+    const id = String(query.get("session") || "");
+    if (!/^cs_[A-Za-z0-9_]{6,200}$/.test(id)) return fail(400, "That purchase link isn't right.");
+    if (!stripeOn()) return fail(503, "Purchases aren't set up yet.");
+    const session = await stripe("GET", "/v1/checkout/sessions/" + encodeURIComponent(id));
+    if (String(session.client_reference_id) !== String(user.id)) return fail(403, "That purchase belongs to a different account.");
+    if (session.payment_status !== "paid") return fail(402, "That payment hasn't gone through yet.");
+    await unlockFromSession(session);
+    return sendJson(res, 200, { ok: true, user: accounts.publicUser(await accounts.getUser(user.id)) });
+  }
   if (url === "/api/me/password" && req.method === "POST") {
     const b = await body();
     if (tooManyTries("ip:" + ip, "u:" + user.uname)) return fail(429, "Too many tries. Wait 15 minutes and try again.");
@@ -751,7 +820,24 @@ const server = http.createServer(async (req, res) => {
     return res.writeHead(400).end();
   }
   if (url === "/healthz") return sendJson(res, 200, { ok: true, rooms: rooms.size, stats: dailyStats.backend, accounts: accounts.backend });
-  if (/^\/api\/(signup|login|logout|reset|me|friends|challenge)(\/|$)/.test(url)) {
+  if (url === "/api/stripe/webhook" && req.method === "POST") {
+    let raw = "";
+    try {
+      raw = await readBody(req, 1024 * 1024);
+    } catch {
+      return sendJson(res, 400, { ok: false });
+    }
+    if (!stripeSignatureOk(raw, req.headers["stripe-signature"], process.env.STRIPE_WEBHOOK_SECRET)) return sendJson(res, 400, { ok: false, error: "bad signature" });
+    try {
+      const ev = JSON.parse(raw);
+      if (ev.type === "checkout.session.completed" || ev.type === "checkout.session.async_payment_succeeded") await unlockFromSession(ev.data && ev.data.object);
+    } catch (e) {
+      console.error("Webhook error:", e.message);
+      return sendJson(res, 500, { ok: false });
+    }
+    return sendJson(res, 200, { ok: true });
+  }
+  if (/^\/api\/(signup|login|logout|reset|me|friends|challenge|config|buy)(\/|$)/.test(url)) {
     try {
       return await handleAccountApi(req, res, url);
     } catch (e) {

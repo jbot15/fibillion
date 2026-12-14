@@ -57,12 +57,12 @@ let ready = Promise.resolve();
 // ---------- storage: file ----------
 const DATA_DIR = path.join(__dirname, "data");
 const FILE = path.join(DATA_DIR, "accounts.json");
-let mem = { nextId: 1, users: {}, sessions: {}, daily: {}, party: {}, runs: {}, friends: [] };
+let mem = { nextId: 1, users: {}, sessions: {}, daily: {}, party: {}, runs: {}, friends: [], purchases: [] };
 let saveTimer = null;
 function loadFile() {
   try {
     const m = JSON.parse(fs.readFileSync(FILE, "utf8"));
-    if (m && m.users) mem = { nextId: 1, sessions: {}, daily: {}, party: {}, runs: {}, friends: [], ...m };
+    if (m && m.users) mem = { nextId: 1, sessions: {}, daily: {}, party: {}, runs: {}, friends: [], purchases: [], ...m };
   } catch {}
 }
 function saveSoon() {
@@ -144,7 +144,17 @@ if (process.env.DATABASE_URL) {
          created TIMESTAMPTZ NOT NULL DEFAULT now(),
          PRIMARY KEY (from_id, to_id)
        );
-       CREATE INDEX IF NOT EXISTS friends_to ON friends(to_id);`
+       CREATE INDEX IF NOT EXISTS friends_to ON friends(to_id);
+       ALTER TABLE users ADD COLUMN IF NOT EXISTS unlimited BOOLEAN NOT NULL DEFAULT false;
+       CREATE TABLE IF NOT EXISTS purchases (
+         id         SERIAL PRIMARY KEY,
+         user_id    INTEGER REFERENCES users(id) ON DELETE SET NULL,
+         session_id TEXT NOT NULL UNIQUE,
+         item       TEXT NOT NULL,
+         amount     INTEGER NOT NULL,
+         currency   TEXT NOT NULL,
+         created    TIMESTAMPTZ NOT NULL DEFAULT now()
+       );`
     );
 
   // keep retrying instead of falling back to a file that gets wiped: if the database is set up,
@@ -185,7 +195,7 @@ const usePg = async () => {
 // ---------- users ----------
 const USERNAME_RE = /^[A-Za-z0-9_]{3,16}$/;
 const uname = (u) => String(u || "").trim().toLowerCase();
-const publicUser = (u) => u && { id: u.id, username: u.username, created: new Date(u.created).toISOString(), color: u.color || null, outfit: u.outfit || null };
+const publicUser = (u) => u && { id: u.id, username: u.username, created: new Date(u.created).toISOString(), color: u.color || null, outfit: u.outfit || null, unlimited: !!u.unlimited };
 
 // ---------- your look: Fibby color + an outfit you've earned ----------
 const OUTFIT_NEED = { cap: 4, glass: 5, fedora: 6, full: 7 }; // best Daily score (played on the day) needed
@@ -418,8 +428,18 @@ function cleanRun(r, themes) {
   return { clientId, kind: r.kind, theme, score, timed: !!r.timed };
 }
 async function addRuns(userId, list, themes) {
-  const runs = (Array.isArray(list) ? list : []).slice(0, 300).map((r) => cleanRun(r, themes)).filter(Boolean);
+  let runs = (Array.isArray(list) ? list : []).slice(0, 300).map((r) => cleanRun(r, themes)).filter(Boolean);
   if (!runs.length) return 0;
+  // without Unlimited: no Unlimited cases, and only the first case of each theme counts
+  if (!(await hasUnlimited(userId))) {
+    const done = new Set((await getRuns(userId)).filter((r) => r.kind === "theme").map((r) => r.theme));
+    runs = runs.filter((r) => {
+      if (r.kind !== "theme" || done.has(r.theme)) return false;
+      done.add(r.theme);
+      return true;
+    });
+    if (!runs.length) return 0;
+  }
   if (await usePg()) {
     // at most 300 a day, so nobody can farm XP with a script
     const c = await q("SELECT count(*)::int AS n FROM user_runs WHERE user_id = $1 AND played > now() - interval '1 day'", [userId]);
@@ -564,6 +584,37 @@ async function challengeInfo(username, n) {
   return { ...publicUser(u), score: done ? e.score : null };
 }
 
+// ---------- purchases ----------
+async function hasUnlimited(userId) {
+  if (await usePg()) {
+    const r = await q("SELECT unlimited FROM users WHERE id = $1", [userId]);
+    return !!(r.rows[0] && r.rows[0].unlimited);
+  }
+  return !!(mem.users[userId] && mem.users[userId].unlimited);
+}
+// record a paid checkout and unlock Unlimited (safe to call twice for the same session)
+async function grantUnlimited(userId, sessionId, amount, currency) {
+  if (await usePg()) {
+    const u = await q("SELECT id FROM users WHERE id = $1", [userId]);
+    await q("INSERT INTO purchases (user_id, session_id, item, amount, currency) VALUES ($1,$2,'unlimited',$3,$4) ON CONFLICT (session_id) DO NOTHING", [u.rows[0] ? userId : null, sessionId, amount | 0, String(currency || "usd")]);
+    if (!u.rows[0]) return false;
+    await q("UPDATE users SET unlimited = true WHERE id = $1", [userId]);
+    return true;
+  }
+  if (!mem.purchases.some((p) => p.session_id === sessionId)) mem.purchases.push({ user_id: userId, session_id: sessionId, item: "unlimited", amount: amount | 0, currency, created: Date.now() });
+  if (!mem.users[userId]) return saveSoon(), false;
+  mem.users[userId].unlimited = true;
+  saveSoon();
+  return true;
+}
+async function getUser(id) {
+  if (await usePg()) {
+    const r = await q("SELECT * FROM users WHERE id = $1", [id]);
+    return r.rows[0] || null;
+  }
+  return mem.users[id] || null;
+}
+
 module.exports = {
   USERNAME_RE,
   get DUMMY_HASH() {
@@ -597,6 +648,9 @@ module.exports = {
   progressFor,
   challengeInfo,
   getPartyRows,
+  hasUnlimited,
+  grantUnlimited,
+  getUser,
   get backend() {
     return pool ? (dbError ? "postgres (not connected: " + dbError + ")" : "postgres") : "file";
   },
