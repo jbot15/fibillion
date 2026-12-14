@@ -963,3 +963,9 @@ body.cb .stoggle.on .sw { background: #1f6fb2; }
 .bdg.got .bi { border: 2px solid var(--ink); background: var(--red); color: #fff; box-shadow: 2px 2px 0 var(--ink); transform: rotate(-6deg); }
 body.cb .bdg.got .bi { background: #1f6fb2; }
 .slabel { font-weight: normal; }
+
+/* tiny info button next to the crowd stats */
+button.infobtn, .card button.infobtn { display: inline-grid !important; width: 15px !important; flex: none; place-items: center; width: 15px; height: 15px; min-height: 0; padding: 0; margin: 0 0 0 6px; border: 1.5px solid var(--ink-soft); border-radius: 50%; background: transparent; color: var(--ink-soft); box-shadow: none; font-family: Georgia, serif; font-style: italic; font-weight: bold; font-size: 10px; line-height: 1; letter-spacing: 0; text-transform: none; vertical-align: 1px; cursor: pointer; opacity: 0.7; }
+.infobtn:hover { opacity: 1; transform: none; }
+.infobtn:active { transform: none; box-shadow: none; }
+.nw { white-space: nowrap; }

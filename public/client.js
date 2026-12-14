@@ -743,12 +743,54 @@
     }
     return id;
   }
+  // ---- practice bots ----
+  // While Fibillion is new, 100 bot detectives "play" each Daily so the first real players have something to
+  // compare against. Every player sees the same bots for a case. As real players arrive the bots step aside
+  // one for one, and from 100 real players on, the stats are real players only. The ⓘ next to the stats says so.
+  const BOT_POOL = 100;
+  function botsFor(n, realPlayers) {
+    const count = Math.max(0, BOT_POOL - realPlayers);
+    if (!count || !D.qs || D.qs.length !== PER_DAY) return null;
+    const rnd = rngFrom(0xb07 + n * 7919);
+    const fakes = D.qs.map((q) => q.options.findIndex((o) => o.fake));
+    const hard = D.qs.map(() => (rnd() - 0.5) * 0.4); // some fakes are trickier than others
+    const dist = new Array(PER_DAY + 1).fill(0);
+    const perQ = Array.from({ length: PER_DAY }, () => [0, 0, 0, 0, 0]);
+    for (let b = 0; b < BOT_POOL; b++) {
+      const skill = 0.28 + 0.62 * ((rnd() + rnd() + rnd()) / 3); // most bots are middling, a few are sharp
+      let score = 0;
+      const picks = fakes.map((fk, i) => {
+        if (rnd() < Math.min(0.97, Math.max(0.08, skill - hard[i]))) { score++; return fk; }
+        const reals = [0, 1, 2, 3, 4].filter((k) => k !== fk);
+        return reals[Math.floor(rnd() * reals.length)];
+      });
+      if (b >= count) continue; // same bots every time; the extra ones just sit out
+      dist[score]++;
+      picks.forEach((p, i) => perQ[i][p]++);
+    }
+    return { count, dist, perQ };
+  }
+  function withBots(g, n) {
+    if (!g) return g;
+    const real = g.players || 0;
+    const bots = botsFor(n, real);
+    if (!bots) return { ...g, bots: 0 };
+    return {
+      ...g,
+      bots: bots.count,
+      players: real + bots.count,
+      dist: g.dist.map((v, i) => v + bots.dist[i]),
+      perQ: g.perQ.map((row, i) => row.map((v, k) => v + bots.perQ[i][k])),
+    };
+  }
+  const botNote = () => (D.global && D.global.bots ? `<button class="infobtn" data-info="bots" aria-label="About these numbers">i</button>` : "");
+
   async function fetchGlobal(n) {
     try {
       const r = await fetch("/api/daily/" + n, { cache: "no-cache" });
       if (!r.ok) return;
       const g = await r.json();
-      if (D.n === n) { D.global = g; if (D.view && !S) render(); }
+      if (D.n === n) { D.global = withBots(g, n); if (D.view && !S) render(); }
     } catch {}
   }
   async function submitResult() {
@@ -764,7 +806,7 @@
       if (j && j.ok) {
         p.sent = true;
         saveProgress(p);
-        if (D.n === p.n) { D.global = j.stats; if (D.view && !S) render(); }
+        if (D.n === p.n) { D.global = withBots(j.stats, p.n); if (D.view && !S) render(); }
       }
     } catch {}
   }
@@ -926,7 +968,7 @@
                  ${fibFace({ mood: gotIt ? "happy" : "fooled", size: 66, cls: Date.now() - D.answeredAt < 700 ? (gotIt ? "pop" : "wobble") : "" })}
                  <div>
                    <div class="result-banner ${gotIt ? "good" : "bad"}">${gotIt ? "Caught the fake!" : D.timedOut === i ? "Time's up!" : "Fooled! That one's real."}</div>
-                   ${pct !== null ? `<div class="gpct">${pct}% of detectives caught this fake</div>` : ""}
+                   ${pct !== null ? `<div class="gpct">${pct}% of detectives caught this <span class="nw">fake${botNote()}</span></div>` : ""}
                  </div>
                </div>`
             : `<p class="instruct">Four of these are <b>real</b>. One is <b>fake</b>. Find the fake.</p>
@@ -1228,9 +1270,9 @@
           !daily
             ? ""
             : beat !== null && beat > 0
-            ? `<p class="beat">You beat <b>${beat}%</b> of ${g.players.toLocaleString()} detectives</p>`
+            ? `<p class="beat">You beat <b>${beat}%</b> of ${g.players.toLocaleString()} <span class="nw">detectives${botNote()}</span></p>`
             : beat === 0
-            ? `<p class="beat">Tough case. ${g.players.toLocaleString()} detectives have tried it so far.</p>`
+            ? `<p class="beat">Tough case. ${g.players.toLocaleString()} detectives have tried it so <span class="nw">far.${botNote()}</span></p>`
             : `<p class="muted">You're one of the first detectives on this case.</p>`
         }
         <div class="xpbox">
@@ -3250,6 +3292,13 @@
   }
   render();
   if (!TV && A.token) syncCases();
+  // the little ⓘ next to the crowd stats
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest && e.target.closest(".infobtn");
+    if (!b) return;
+    e.stopPropagation();
+    toast("Includes practice bots while Fibillion is new. They step aside as more people play.");
+  });
   // keyboard: Enter goes to the next question (or closes the case)
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Enter" || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
