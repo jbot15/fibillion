@@ -7,6 +7,8 @@ const path = require("path");
 const os = require("os");
 const { WebSocketServer } = require("ws");
 const PACKS = require("./prompts");
+const dailyStats = require("./stats");
+const { isBad } = require("./wordfilter");
 
 const PORT = Number(process.env.PORT) || 3000;
 const FAST = process.env.FAST === "1"; // short timers for testing
@@ -65,6 +67,7 @@ const DAILY_BANK = JSON.stringify(
         // don't show the prompt's own word as an answer (e.g. "Nonsense" for a word meaning nonsense)
         easy: q.known.filter((k) => k.length >= 3 && !norm(q.p).includes(norm(k))),
         fakes: q.fakes,
+        facts: q.facts || {},
         cat: pack.name,
       }))
   )
@@ -76,8 +79,11 @@ function realityCheck(fibText, q) {
   if (n.length < 2) return "Type something first!";
   for (const r of q.realSet) {
     if (n === r) return "Plot twist: that's actually a REAL answer. Lies have to be fake!";
-    if (r.length >= 5 && (n.includes(r) || (n.length >= 5 && r.includes(n))))
-      return "Too close to a real answer. Make up something fake!";
+    // block lies that are basically a real answer ("Popliteus muscle"), but allow ones that just
+    // share a word with one ("Brannigan Twist" is fine even though "Twist" is a real dance)
+    const mostlyReal = r.length >= 5 && n.includes(r) && r.length >= n.length * 0.6;
+    const partOfReal = n.length >= 5 && r.includes(n);
+    if (mostlyReal || partOfReal) return "Too close to a real answer. Make up something fake!";
   }
   return null;
 }
@@ -185,7 +191,8 @@ function nextRound(room) {
   room.cur = {
     q,
     prompt: q.p,
-    real: pick(q.deep),
+    // prefer a real answer that comes with a fun fact
+    real: pick(q.deep.filter((d) => q.facts && q.facts[d]).length ? q.deep.filter((d) => q.facts[d]) : q.deep),
     final: room.round === room.totalRounds,
     fibs: new Map(), // playerId -> text
     options: [],
@@ -357,6 +364,7 @@ function stateFor(room, me) {
     s.myVote = me ? c.votes.get(me.id) || null : null;
     s.gains = c.gains;
     s.awards = c.awards;
+    s.fact = (c.q.facts && c.q.facts[c.real]) || null;
   }
   return s;
 }
@@ -371,33 +379,110 @@ function broadcast(room) {
 }
 
 // ---------- server ----------
-const MIME = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon" };
+const MIME = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon", ".webmanifest": "application/manifest+json" };
 const PUBLIC = path.join(__dirname, "public");
 
-const server = http.createServer((req, res) => {
-  let url = decodeURIComponent((req.url || "/").split("?")[0]);
+function originOf(req) {
+  const proto = String(req.headers["x-forwarded-proto"] || "http").split(",")[0].trim();
+  const host = req.headers["x-forwarded-host"] || req.headers.host || `localhost:${PORT}`;
+  return `${proto}://${host}`;
+}
+
+function sendJson(res, code, obj) {
+  res.writeHead(code, { "Content-Type": "application/json", "Cache-Control": "no-store" });
+  res.end(JSON.stringify(obj));
+}
+
+function readBody(req, limit = 4096) {
+  return new Promise((resolve, reject) => {
+    let body = "";
+    req.on("data", (chunk) => {
+      body += chunk;
+      if (body.length > limit) { reject(new Error("too big")); req.destroy(); }
+    });
+    req.on("end", () => resolve(body));
+    req.on("error", reject);
+  });
+}
+
+// index.html gets the real site address filled in, so link previews (iMessage, Discord...) work
+let INDEX_HTML = null;
+function serveIndex(req, res) {
+  const send = (html) => {
+    const out = html.toString().replace(/__ORIGIN__/g, originOf(req));
+    res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" });
+    res.end(out);
+  };
+  if (INDEX_HTML && !FAST) return send(INDEX_HTML);
+  fs.readFile(path.join(PUBLIC, "index.html"), (e, html) => {
+    if (e) return res.writeHead(404).end("Not found");
+    INDEX_HTML = html;
+    send(html);
+  });
+}
+
+const server = http.createServer(async (req, res) => {
+  let url;
+  try {
+    url = decodeURIComponent((req.url || "/").split("?")[0]);
+  } catch {
+    return res.writeHead(400).end();
+  }
+  if (url === "/healthz") return sendJson(res, 200, { ok: true, rooms: rooms.size, stats: dailyStats.backend });
+
+  // Daily Case results: POST /api/daily  {n, client, picks, score}   GET /api/daily/123
+  if (url === "/api/daily" && req.method === "POST") {
+    try {
+      const b = JSON.parse(await readBody(req));
+      const ok = await dailyStats.submit(Number(b.n), String(b.client || ""), b.picks, Number(b.score));
+      if (!ok) return sendJson(res, 400, { ok: false });
+      return sendJson(res, 200, { ok: true, stats: await dailyStats.stats(Number(b.n)) });
+    } catch (e) {
+      return sendJson(res, 400, { ok: false });
+    }
+  }
+  const statsMatch = url.match(/^\/api\/daily\/(\d{1,6})$/);
+  if (statsMatch && req.method === "GET") {
+    try {
+      return sendJson(res, 200, await dailyStats.stats(Number(statsMatch[1])));
+    } catch (e) {
+      return sendJson(res, 500, { error: "stats unavailable" });
+    }
+  }
+
   if (url === "/daily-bank.json") {
     res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-cache" });
     return res.end(DAILY_BANK);
   }
-  if (url === "/") url = "/index.html";
+  if (url === "/" || url === "/index.html") return serveIndex(req, res);
   const file = path.normalize(path.join(PUBLIC, url));
-  if (!file.startsWith(PUBLIC)) return res.writeHead(403).end();
+  if (!file.startsWith(PUBLIC + path.sep)) return res.writeHead(403).end();
   fs.readFile(file, (err, data) => {
-    if (err) {
-      // unknown paths (like /ABCD room links or /tv) get the app
-      return fs.readFile(path.join(PUBLIC, "index.html"), (e2, html) => {
-        if (e2) return res.writeHead(404).end("Not found");
-        res.writeHead(200, { "Content-Type": "text/html" }).end(html);
-      });
-    }
-    res.writeHead(200, { "Content-Type": MIME[path.extname(file)] || "application/octet-stream" }).end(data);
+    // unknown paths (like /ABCD room links or /tv) get the app
+    if (err) return serveIndex(req, res);
+    const ext = path.extname(file);
+    res.writeHead(200, {
+      "Content-Type": MIME[ext] || "application/octet-stream",
+      "Cache-Control": ext === ".png" ? "public, max-age=86400" : "no-cache",
+    });
+    res.end(data);
   });
 });
 
 const wss = new WebSocketServer({ server });
 
+// ping every phone/screen every 25s; drop ones that stopped answering
+setInterval(() => {
+  for (const ws of wss.clients) {
+    if (ws.isAlive === false) { try { ws.terminate(); } catch {} continue; }
+    ws.isAlive = false;
+    try { ws.ping(); } catch {}
+  }
+}, 25000);
+
 wss.on("connection", (ws) => {
+  ws.isAlive = true;
+  ws.on("pong", () => (ws.isAlive = true));
   let room = null;
   let me = null; // player (phones)
   let isScreen = false;
@@ -423,6 +508,8 @@ wss.on("connection", (ws) => {
     }
 
     // ----- phones -----
+    if ((m.type === "create" || m.type === "join") && isBad(m.name)) return err("Pick a different name.");
+
     if (m.type === "create") {
       room = newRoom();
       me = addPlayer(room, m.name, ws);
@@ -482,6 +569,7 @@ wss.on("connection", (ws) => {
       case "fib": {
         if (room.phase !== "write" || c.fibs.has(me.id)) return;
         const text = String(m.text || "").replace(/\s+/g, " ").trim().slice(0, 40);
+        if (isBad(text)) return send(ws, { type: "fibRejected", msg: "Keep it clean. Try another lie!" });
         const problem = realityCheck(text, c.q);
         if (problem) return send(ws, { type: "fibRejected", msg: problem });
         if (norm(text) === norm(c.real) || [...c.fibs.values()].some((f) => norm(f) === norm(text)))
@@ -510,6 +598,22 @@ wss.on("connection", (ws) => {
       case "lobby":
         if (!isHost || room.phase !== "final") return;
         return backToLobby(room);
+
+      case "kick": {
+        if (!isHost || m.pid === me.id) return;
+        const target = room.players.get(m.pid);
+        if (!target) return;
+        room.players.delete(target.id);
+        room.order = room.order.filter((x) => x !== target.id);
+        if (target.ws) {
+          send(target.ws, { type: "kicked" });
+          try { target.ws.close(); } catch {}
+        }
+        fixHost(room);
+        broadcast(room);
+        if (room.phase === "write" || room.phase === "vote") checkAllDone(room);
+        return;
+      }
 
       case "leave":
         room.players.delete(me.id);

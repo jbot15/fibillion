@@ -4,7 +4,7 @@
   const toastEl = document.getElementById("toast");
   const TV = location.pathname.replace(/\/+$/, "").toLowerCase() === "/tv";
   if (TV) document.body.classList.add("tv");
-  const { avatar } = window.FibAvatars;
+  const { avatar, fibFace, outfitFor } = window.FibAvatars;
 
   let ws = null;
   let S = null; // latest state from server
@@ -17,7 +17,7 @@
   let revealTimer = null;
   let lastStampKey = ""; // which stamp we last played a sound for
   let lastTick = -1;
-  const D = { view: null, n: 0, qs: null, prog: null, showing: null }; // Daily Case state
+  const D = { view: null, n: 0, qs: null, prog: null, showing: null, archive: false, global: null, tutHome: false }; // Daily Case state
 
   // ---------- helpers ----------
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -181,6 +181,13 @@
 
   // Fibby the chameleon: hand-inked look with boiling lines and off-register color.
   // Blinks, glances around, and cycles colors while it is lying.
+  // a quick bump of the whole screen when a stamp lands
+  function thump(big) {
+    app.classList.remove("thump", "thump-big");
+    void app.offsetWidth;
+    app.classList.add(big ? "thump-big" : "thump");
+  }
+
   function fibby(lying = false, cls = "") {
     return `
     <svg class="mascot ${lying ? "lying" : ""} ${cls}" viewBox="0 0 240 160" aria-hidden="true">
@@ -395,15 +402,31 @@
   }
 
   let bank = null;
-  async function loadBank() {
-    if (!bank) bank = await (await fetch("/daily-bank.json")).json();
-    return bank;
+  let bankLoading = null;
+  // Fetch the prompt bank, retrying while a sleeping server wakes up.
+  function loadBank() {
+    if (bank) return Promise.resolve(bank);
+    if (bankLoading) return bankLoading;
+    bankLoading = (async () => {
+      for (let i = 0; i < 8; i++) {
+        try {
+          const r = await fetch("/daily-bank.json", { cache: "no-cache" });
+          if (r.ok) {
+            bank = await r.json();
+            return bank;
+          }
+        } catch {}
+        await new Promise((res) => setTimeout(res, Math.min(6000, 1200 * (i + 1))));
+      }
+      throw new Error("bank");
+    })().finally(() => (bankLoading = null));
+    return bankLoading;
   }
 
   // Difficulty curve: how many WELL-KNOWN real answers each question shows (the rest are deep cuts).
   // Early questions are warm-ups you can narrow down; the last ones are mostly deep cuts.
   const KNOWN_PER_Q = [3, 3, 2, 2, 2, 1, 1];
-  const normKey = (s) => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
+  const normKey = (s) => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]/g, "");
 
   function buildCase(n) {
     const perCycle = Math.floor(bank.length / PER_DAY);
@@ -412,6 +435,7 @@
     const order = seededShuffle(bank.map((_, i) => i), rngFrom(7919 + cycle * 104729));
     return order.slice(k * PER_DAY, k * PER_DAY + PER_DAY).map((bi, j) => {
       const q = bank[bi];
+      const facts = q.facts || {};
       const rnd = rngFrom(n * 1000 + j * 37 + 11);
       const fake = q.fakes[Math.floor(rnd() * q.fakes.length)];
       const picked = [];
@@ -428,21 +452,39 @@
       };
       const wantKnown = Math.min(KNOWN_PER_Q[j] ?? 2, (q.easy || []).length);
       take(q.easy || [], wantKnown);
+      take(q.real.filter((t) => facts[t]), picked.length + 1); // one deep cut that comes with a "wait, that's real?!" fact
       take(q.real, 4);
       if (picked.length < 4) take(q.easy || [], 4); // safety: always 4 real answers
-      const options = seededShuffle([...picked.map((t) => ({ t, fake: false })), { t: fake, fake: true }], rnd);
+      const options = seededShuffle([...picked.map((t) => ({ t, fake: false, f: facts[t] || null })), { t: fake, fake: true }], rnd);
       return { p: q.p, cat: q.cat, options };
     });
   }
-
-  function loadProgress(n) {
-    try {
-      const s = JSON.parse(localStorage.getItem("fib_daily"));
-      if (s && s.n === n) return s;
-    } catch {}
-    return { n, picks: [] };
+  // fingerprint of a case, so saved picks are thrown out if the prompt list ever changes
+  function caseSig(qs) {
+    let h = 5381;
+    for (const ch of qs.map((q) => q.p + "|" + q.options.map((o) => o.t).join("/")).join("#")) h = ((h * 33) ^ ch.charCodeAt(0)) >>> 0;
+    return h.toString(36);
   }
-  const saveProgress = (p) => localStorage.setItem("fib_daily", JSON.stringify(p));
+
+  // ---- saved progress: one entry per case number ----
+  function allCases() {
+    try {
+      const m = JSON.parse(localStorage.getItem("fib_cases"));
+      if (m && typeof m === "object") return m;
+    } catch {}
+    return {};
+  }
+  localStorage.removeItem("fib_daily"); // old single-case format (from before the prompt list grew)
+  function loadProgress(n, sig) {
+    const p = allCases()[n];
+    if (p && p.sig && (!sig || p.sig === sig)) return { n, sig: p.sig, picks: p.picks || [], score: p.score, sent: !!p.sent };
+    return { n, sig, picks: [] };
+  }
+  function saveProgress(p) {
+    const m = allCases();
+    m[p.n] = { sig: p.sig, picks: p.picks, score: p.score, sent: !!p.sent };
+    localStorage.setItem("fib_cases", JSON.stringify(m));
+  }
   function loadStats() {
     try {
       const s = JSON.parse(localStorage.getItem("fib_stats"));
@@ -450,9 +492,10 @@
     } catch {}
     return { played: 0, streak: 0, best: 0, last: 0, dist: [0, 0, 0, 0, 0, 0, 0, 0] };
   }
+  // only today's case counts toward your record and streak; past cases are just for fun
   function recordResult(n, score) {
     const st = loadStats();
-    if (st.last === n) return st;
+    if (n !== caseNumber() || st.last >= n) return st;
     st.played++;
     st.streak = st.last === n - 1 ? st.streak + 1 : 1;
     st.best = Math.max(st.best, st.streak);
@@ -464,17 +507,77 @@
   const currentStreak = (st, n) => (st.last >= n - 1 ? st.streak : 0);
   const caseScore = (qs, picks) => picks.reduce((s, pick, i) => s + (qs[i] && qs[i].options[pick] && qs[i].options[pick].fake ? 1 : 0), 0);
 
-  async function openDaily() {
+  // ---- everyone's results (anonymous) ----
+  function clientId() {
+    let id = localStorage.getItem("fib_cid");
+    if (!id || !/^[a-z0-9]{8,40}$/.test(id)) {
+      id = Array.from({ length: 20 }, () => "abcdefghijklmnopqrstuvwxyz0123456789"[Math.floor(Math.random() * 36)]).join("");
+      localStorage.setItem("fib_cid", id);
+    }
+    return id;
+  }
+  async function fetchGlobal(n) {
+    try {
+      const r = await fetch("/api/daily/" + n, { cache: "no-cache" });
+      if (!r.ok) return;
+      const g = await r.json();
+      if (D.n === n) { D.global = g; if (D.view && !S) render(); }
+    } catch {}
+  }
+  async function submitResult() {
+    const p = D.prog;
+    if (p.sent || p.picks.length < PER_DAY) return;
+    try {
+      const r = await fetch("/api/daily", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ n: p.n, client: clientId(), picks: p.picks, score: p.score }),
+      });
+      const j = await r.json();
+      if (j && j.ok) {
+        p.sent = true;
+        saveProgress(p);
+        if (D.n === p.n) { D.global = j.stats; if (D.view && !S) render(); }
+      }
+    } catch {}
+  }
+  const MIN_CROWD = 3; // don't show percentages until a few people have played
+  function caughtPct(i) {
+    const g = D.global;
+    if (!g || g.players < MIN_CROWD || !g.perQ || !g.perQ[i]) return null;
+    const row = g.perQ[i];
+    const total = row.reduce((a, b) => a + b, 0);
+    const fk = D.qs[i].options.findIndex((o) => o.fake);
+    return total ? Math.round((row[fk] / total) * 100) : null;
+  }
+  function beatPct(score) {
+    const g = D.global;
+    if (!g || g.players < MIN_CROWD) return null;
+    const lower = g.dist.slice(0, score).reduce((a, b) => a + b, 0);
+    return Math.round((lower / g.players) * 100);
+  }
+
+  async function openDaily(n = caseNumber()) {
+    const busy = !bank && setTimeout(() => wake.show("Opening the case files…"), 700);
     try {
       await loadBank();
     } catch {
-      return toast("Couldn't load today's case. Is the server running?");
+      return toast("Couldn't load the case. Check your connection and try again.");
+    } finally {
+      clearTimeout(busy);
+      wake.hide();
     }
-    D.n = caseNumber();
-    D.qs = buildCase(D.n);
-    D.prog = loadProgress(D.n);
+    if (n < 1 || n > caseNumber()) n = caseNumber();
+    D.n = n;
+    D.archive = n !== caseNumber();
+    D.qs = buildCase(n);
+    D.prog = loadProgress(n, caseSig(D.qs));
+    D.global = null;
     D.showing = null;
-    D.view = D.prog.picks.length >= PER_DAY ? "results" : "play";
+    const done = D.prog.picks.length >= PER_DAY;
+    D.view = done ? "results" : !D.archive && !D.prog.picks.length && !localStorage.getItem("fib_seen_tut") ? "tut" : "play";
+    if (done && !D.prog.sent) submitResult();
+    fetchGlobal(n);
     sfx.enter();
     render();
     window.scrollTo(0, 0);
@@ -493,9 +596,47 @@
     return `
       <div class="topbar">
         <button class="ghost back" id="home">← Home</button>
-        <div class="pill">CASE #${D.n}</div>
+        <div class="pill">${D.archive ? "PAST " : ""}CASE #${D.n}</div>
         ${muteBtn()}
       </div>`;
+  }
+
+  // first-time walkthrough (also reachable from "How it works")
+  function renderDailyTut() {
+    app.innerHTML = `
+      <div class="topbar">
+        <button class="ghost back" id="home">← Home</button>
+        <div class="pill">HOW IT WORKS</div>
+        ${muteBtn()}
+      </div>
+      <div class="card tut tilt-l">
+        <div class="tape"></div>
+        <div class="tstep"><span class="tn">1</span><div><b>Every prompt has five answers.</b><br>Like <i>"Name a pasta shape."</i></div></div>
+        <div class="tstep"><span class="tn">2</span><div><b>Four of them are real.</b><br>Some are famous. Some are so weird you won't believe they're real.</div></div>
+        <div class="tstep"><span class="tn">3</span><div><b>One is a lie.</b> Tap the one you think is fake.</div></div>
+        <div class="tdemo">
+          <div class="option revealed isreal"><span class="num">A.</span>Radiatori<span class="dstamp real">REAL</span></div>
+          <div class="option revealed isfake"><span class="num">B.</span>Brindelli<span class="dstamp fake">FAKE</span></div>
+          <div class="option revealed isreal"><span class="num">C.</span>Strozzapreti<span class="dstamp real">REAL</span></div>
+        </div>
+        <p class="muted">7 prompts a day, the same for everyone. Then share your score.</p>
+      </div>
+      <button id="tutgo">${D.prog && D.prog.picks.length < PER_DAY ? "Got it. Open the case" : "Got it"}</button>`;
+    $("#tutgo").onclick = () => {
+      localStorage.setItem("fib_seen_tut", "1");
+      if (D.tutHome || !D.qs) { D.tutHome = false; return goHome(); }
+      D.view = D.prog.picks.length >= PER_DAY ? "results" : "play";
+      render();
+      window.scrollTo(0, 0);
+    };
+  }
+
+  function factBox(q, pick) {
+    // the answer you wrongly called fake gets the fact first; otherwise any real answer with one
+    const mine = q.options[pick];
+    const o = mine && !mine.fake && mine.f ? mine : q.options.find((x) => !x.fake && x.f);
+    if (!o) return "";
+    return `<div class="fact fadein"><div class="fh">Wait, that's REAL?!</div><b>${esc(o.t)}:</b> ${esc(o.f)}</div>`;
   }
 
   function renderDailyPlay() {
@@ -505,6 +646,7 @@
     const answered = D.showing !== null;
     const pick = answered ? picks[i] : null;
     const gotIt = answered && q.options[pick].fake;
+    const pct = answered ? caughtPct(i) : null;
     app.innerHTML = `
       ${dailyTopbar()}
       <div class="sqrow">${squares(D.qs, picks, i)}</div>
@@ -513,7 +655,13 @@
         <div class="prompt">${esc(q.p)}</div>
         ${
           answered
-            ? `<div class="result-banner ${gotIt ? "good" : "bad"}">${gotIt ? "Caught the fake!" : "Fooled! That one's real."}</div>`
+            ? `<div class="reactrow">
+                 ${fibFace({ mood: gotIt ? "happy" : "fooled", size: 66, cls: Date.now() - D.answeredAt < 700 ? (gotIt ? "pop" : "wobble") : "" })}
+                 <div>
+                   <div class="result-banner ${gotIt ? "good" : "bad"}">${gotIt ? "Caught the fake!" : "Fooled! That one's real."}</div>
+                   ${pct !== null ? `<div class="gpct">${pct}% of detectives caught this fake</div>` : ""}
+                 </div>
+               </div>`
             : `<p class="instruct">Four of these are <b>real</b>. One is <b>fake</b>. Find the fake.</p>`
         }
       </div>
@@ -529,6 +677,7 @@
           })
           .join("")}
       </div>
+      ${answered ? factBox(q, pick) : ""}
       ${answered ? `<button id="dnext">${picks.length >= PER_DAY ? "Close the case" : "Next →"}</button>` : ""}
       ${!answered && i === 0 ? fibby(true, "sm") : ""}`;
 
@@ -540,11 +689,13 @@
           if (D.prog.picks.length >= PER_DAY) D.prog.score = caseScore(D.qs, D.prog.picks);
           saveProgress(D.prog);
           D.showing = D.prog.picks.length - 1;
+          D.answeredAt = Date.now();
           const ok = q.options[k].fake;
           sfx.thud();
           setTimeout(ok ? sfx.ding : sfx.buzz, 140);
           poly.jolt(ok ? 0.6 : 1);
           render();
+          thump(!ok);
         })
     );
     if ($("#dnext"))
@@ -552,6 +703,7 @@
         D.showing = null;
         if (D.prog.picks.length >= PER_DAY) {
           recordResult(D.n, caseScore(D.qs, D.prog.picks));
+          submitResult();
           D.view = "results";
           sfx.fanfare();
         }
@@ -564,6 +716,21 @@
     const score = caseScore(D.qs, D.prog.picks);
     const grid = D.qs.map((q, i) => (q.options[D.prog.picks[i]].fake ? "🟩" : "🟥")).join("");
     return `Fibillion Case #${D.n} 🦎\n${score}/${PER_DAY} · ${RANK_FOR(score)}\n${grid}\n${location.origin}`;
+  }
+
+  function copyText(text) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    ta.setSelectionRange(0, text.length);
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch {}
+    ta.remove();
+    return ok;
   }
 
   async function share() {
@@ -581,18 +748,125 @@
       if (e && e.name === "AbortError") return;
     }
     // fallback for plain http (like playing over Wi-Fi)
-    const ta = document.createElement("textarea");
-    ta.value = text;
-    ta.setAttribute("readonly", "");
-    ta.style.position = "fixed";
-    ta.style.opacity = "0";
-    document.body.appendChild(ta);
-    ta.select();
-    ta.setSelectionRange(0, text.length);
-    let ok = false;
-    try { ok = document.execCommand("copy"); } catch {}
-    ta.remove();
-    toast(ok ? "Copied! Paste it anywhere." : "Couldn't copy. Long-press the result to copy it.");
+    toast(copyText(text) ? "Copied! Paste it anywhere." : "Couldn't copy. Long-press the result to copy it.");
+  }
+
+  // ---- share image: a 1080x1350 case-file card for stories ----
+  async function shareCard() {
+    const score = caseScore(D.qs, D.prog.picks);
+    const W = 1080, H = 1350;
+    const c = document.createElement("canvas");
+    c.width = W;
+    c.height = H;
+    const g = c.getContext("2d");
+    try { await Promise.all([document.fonts.load('80px "Special Elite"'), document.fonts.load('40px "Courier Prime"'), document.fonts.load('bold 40px "Courier Prime"')]); } catch {}
+    const TYPE = '"Special Elite", "Courier New", monospace';
+    const BODY = '"Courier Prime", "Courier New", monospace';
+    // paper + graph lines
+    g.fillStyle = "#f4ecd6";
+    g.fillRect(0, 0, W, H);
+    g.strokeStyle = "rgba(70,120,170,0.16)";
+    g.lineWidth = 2;
+    for (let x = 0; x <= W; x += 40) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
+    for (let y = 0; y <= H; y += 40) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+    // the case file card
+    g.save();
+    g.translate(W / 2, 700);
+    g.rotate(-0.012);
+    g.fillStyle = "rgba(0,0,0,0.12)";
+    g.fillRect(-430 + 10, -520 + 12, 860, 1040);
+    g.fillStyle = "#fbf6e8";
+    g.fillRect(-430, -520, 860, 1040);
+    g.strokeStyle = "#1f1b16";
+    g.lineWidth = 5;
+    g.strokeRect(-430, -520, 860, 1040);
+    g.fillStyle = "rgba(230,215,160,0.85)"; // tape
+    g.save(); g.rotate(0.05); g.fillRect(-110, -548, 220, 56); g.restore();
+    g.textAlign = "center";
+    g.fillStyle = "#1f1b16";
+    g.font = `92px ${TYPE}`;
+    g.textAlign = "left";
+    const wFib = g.measureText("FIB").width, wIll = g.measureText("ILLION").width;
+    g.fillText("FIB", -(wFib + wIll) / 2, -380);
+    g.fillStyle = "#c8322b";
+    g.fillText("ILLION", -(wFib + wIll) / 2 + wFib, -380);
+    g.textAlign = "center";
+    g.fillStyle = "#5d5446";
+    g.font = `36px ${TYPE}`;
+    g.fillText(`DAILY CASE #${D.n}`, 0, -300);
+    // Fibby
+    try {
+      const svg = fibFace({ mood: score >= 4 ? "happy" : "fooled", outfit: outfitFor(score), size: 220 }).replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ');
+      const img = new Image();
+      await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg); });
+      g.drawImage(img, -100, -285, 198, 220);
+    } catch {}
+    g.textAlign = "left";
+    g.font = `bold 230px ${BODY}`;
+    const wS = g.measureText(`${score}`).width;
+    g.font = `bold 110px ${BODY}`;
+    const wT = g.measureText(`/${PER_DAY}`).width;
+    const x0 = -(wS + wT + 8) / 2;
+    g.fillStyle = "#1f1b16";
+    g.font = `bold 230px ${BODY}`;
+    g.fillText(`${score}`, x0, 150);
+    g.fillStyle = "#5d5446";
+    g.font = `bold 110px ${BODY}`;
+    g.fillText(`/${PER_DAY}`, x0 + wS + 8, 150);
+    g.textAlign = "center";
+    // rank stamp
+    g.save();
+    g.translate(0, 250);
+    g.rotate(-0.06);
+    g.font = `58px ${TYPE}`;
+    const rank = RANK_FOR(score).toUpperCase();
+    const rw = g.measureText(rank).width + 60;
+    g.strokeStyle = "#c8322b";
+    g.lineWidth = 7;
+    g.strokeRect(-rw / 2, -58, rw, 84);
+    g.fillStyle = "#c8322b";
+    g.fillText(rank, 0, 4);
+    g.restore();
+    // squares
+    const sz = 84, gap = 18, total = PER_DAY * sz + (PER_DAY - 1) * gap;
+    D.qs.forEach((q, i) => {
+      const hit = q.options[D.prog.picks[i]].fake;
+      const x = -total / 2 + i * (sz + gap);
+      g.fillStyle = hit ? "#2f7d4a" : "#c8322b";
+      g.fillRect(x, 340, sz, sz);
+      g.strokeStyle = "#1f1b16";
+      g.lineWidth = 4;
+      g.strokeRect(x, 340, sz, sz);
+    });
+    const beat = beatPct(score);
+    g.fillStyle = "#1f1b16";
+    g.font = `40px ${BODY}`;
+    g.fillText(beat ? `Beat ${beat}% of detectives` : "Can you spot the fake?", 0, 485);
+    g.restore();
+    g.textAlign = "center";
+    g.fillStyle = "#1f1b16";
+    g.font = `44px ${TYPE}`;
+    g.fillText(location.host, W / 2, H - 70);
+
+    const blob = await new Promise((res) => c.toBlob(res, "image/png"));
+    if (!blob) return toast("Couldn't make the image.");
+    const file = new File([blob], `fibillion-case-${D.n}.png`, { type: "image/png" });
+    try {
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], text: shareText() });
+        return;
+      }
+    } catch (e) {
+      if (e && e.name === "AbortError") return;
+    }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = file.name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toast("Image saved. Post it to your story!");
   }
 
   function renderDailyResults() {
@@ -601,19 +875,35 @@
     const streak = currentStreak(st, D.n);
     const maxDist = Math.max(1, ...st.dist);
     const perfect = st.dist[7] || 0;
+    const beat = beatPct(score);
+    const g = D.global;
     app.innerHTML = `
       ${dailyTopbar()}
       <div class="card center tilt-l">
         <div class="tape"></div>
-        <label>Case #${D.n} closed</label>
+        <label>${D.archive ? "Past case" : "Case"} #${D.n} closed</label>
+        <div class="suspect">${fibFace({ mood: score >= 4 ? "happy" : "fooled", outfit: outfitFor(score), size: 128, cls: "pop" })}</div>
         <div class="bigscore">${score}<span>/${PER_DAY}</span></div>
         <div class="rankstamp">${RANK_FOR(score)}</div>
         <div class="sqrow big">${squares(D.qs, D.prog.picks, -1)}</div>
-        <button id="share">Share result</button>
+        ${
+          beat !== null && beat > 0
+            ? `<p class="beat">You beat <b>${beat}%</b> of ${g.players.toLocaleString()} detectives</p>`
+            : beat === 0
+            ? `<p class="beat">Tough case. ${g.players.toLocaleString()} detectives have tried it so far.</p>`
+            : `<p class="muted">You're one of the first detectives on this case.</p>`
+        }
+        <div class="sharebtns">
+          <button id="share">Share result</button>
+          <button id="shareimg" class="alt">Share image</button>
+        </div>
         <pre class="sharepreview">${esc(shareText())}</pre>
-        <p class="muted">Next case in <b id="countdown">--:--:--</b></p>
+        ${D.archive ? "" : `<p class="muted">Next case in <b id="countdown">--:--:--</b></p>`}
       </div>
-      <div class="card">
+      ${
+        D.archive
+          ? ""
+          : `<div class="card">
         <h2>YOUR RECORD</h2>
         <div class="stats">
           <div><b>${st.played}</b><span>Played</span></div>
@@ -626,23 +916,104 @@
             .map((v, s) => `<div class="drow ${s === score ? "me" : ""}"><span>${s}</span><div class="bar" style="width:${Math.max(6, (v / maxDist) * 100)}%">${v}</div></div>`)
             .join("")}
         </div>
-      </div>
-      <div class="card">
-        <h2>TODAY'S FAKES</h2>
-        <div class="fakelist">
+      </div>`
+      }
+      <div class="card boardcard">
+        <h2>EVIDENCE BOARD</h2>
+        <div class="cork" id="cork">
+          <svg class="string" id="string" aria-hidden="true"></svg>
           ${D.qs
             .map((q, i) => {
               const fake = q.options.find((o) => o.fake);
               const ok = q.options[D.prog.picks[i]].fake;
-              return `<div class="frow"><span class="fmark ${ok ? "hit" : "miss"}">${ok ? "✓" : "✗"}</span><div><div class="fq">${esc(q.p)}</div><div class="fa">Fake: <b>${esc(fake.t)}</b></div></div></div>`;
+              const pct = caughtPct(i);
+              const tilt = [-3, 2.2, -1.4, 2.8, -2.4, 1.6, -1][i];
+              return `<div class="note ${ok ? "hit" : "miss"}" style="--r:${tilt}deg">
+                <i class="pin"></i>
+                <div class="nh"><span class="nn">#${i + 1}</span><span class="nmark">${ok ? "✓" : "✗"}</span></div>
+                <div class="nq">${esc(q.p)}</div>
+                <div class="nf">Fake: <b>${esc(fake.t)}</b></div>
+                ${pct !== null ? `<div class="np">${pct}% caught it</div>` : ""}
+              </div>`;
             })
             .join("")}
         </div>
       </div>
+      <button class="alt" id="past">${D.archive ? "More past cases" : "Play past cases"}</button>
       <button class="alt" id="friends">Play with friends</button>`;
     $("#share").onclick = share;
+    $("#shareimg").onclick = shareCard;
     $("#friends").onclick = goHome;
+    $("#past").onclick = openArchive;
     tick();
+    drawString();
+  }
+
+  // red string between the pins on the evidence board
+  function drawString() {
+    const cork = $("#cork"), svg = $("#string");
+    if (!cork || !svg) return;
+    const box = cork.getBoundingClientRect();
+    const pts = [...cork.querySelectorAll(".pin")].map((p) => {
+      const r = p.getBoundingClientRect();
+      return [r.left + r.width / 2 - box.left, r.top + r.height / 2 - box.top];
+    });
+    svg.setAttribute("viewBox", `0 0 ${box.width} ${box.height}`);
+    let d = "";
+    pts.forEach(([x, y], i) => {
+      if (!i) return void (d += `M${x} ${y}`);
+      const [px, py] = pts[i - 1];
+      d += ` Q${(px + x) / 2} ${Math.max(py, y) + (Math.abs(py - y) < 20 ? 26 : 10)} ${x} ${y}`;
+    });
+    svg.innerHTML = `<path d="${d}" fill="none" stroke="#b3261e" stroke-width="3" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#e05a50" stroke-width="0.8" stroke-dasharray="2 5"/>`;
+  }
+  window.addEventListener("resize", () => { if (D.view === "results") drawString(); });
+
+  // ---- past cases ----
+  async function openArchive() {
+    const busy = !bank && setTimeout(() => wake.show("Opening the case files…"), 700);
+    try {
+      await loadBank();
+    } catch {
+      return toast("Couldn't load the case files. Try again in a moment.");
+    } finally {
+      clearTimeout(busy);
+      wake.hide();
+    }
+    D.view = "archive";
+    D.n = 0;
+    render();
+    window.scrollTo(0, 0);
+  }
+  function renderArchive() {
+    const today = caseNumber();
+    const saved = allCases();
+    const rows = [];
+    for (let n = today - 1; n >= 1; n--) {
+      const qs = buildCase(n);
+      const p = saved[n] && saved[n].sig === caseSig(qs) ? saved[n] : null;
+      const done = p && p.picks && p.picks.length >= PER_DAY;
+      const day = new Date(DAILY_EPOCH.getFullYear(), DAILY_EPOCH.getMonth(), DAILY_EPOCH.getDate() + n - 1);
+      rows.push(`<button class="arow ${done ? "done" : ""}" data-n="${n}">
+        <span class="an">#${n}</span>
+        <span class="ad">${day.toLocaleDateString(undefined, { month: "short", day: "numeric" })}</span>
+        <span class="as">${done ? `${p.score ?? caseScore(qs, p.picks)}/${PER_DAY}` : p && p.picks.length ? `${p.picks.length}/${PER_DAY} done` : "Unsolved"}</span>
+      </button>`);
+    }
+    app.innerHTML = `
+      <div class="topbar">
+        <button class="ghost back" id="home">← Home</button>
+        <div class="pill">PAST CASES</div>
+        ${muteBtn()}
+      </div>
+      <div class="card">
+        <h2>CASE FILES</h2>
+        <p class="muted" style="margin-top:-4px">Missed a day? Solve old cases here. They don't count toward your streak.</p>
+        ${rows.length ? `<div class="archive">${rows.join("")}</div>` : `<p class="muted"><b>No past cases yet.</b> Case #1 is today, so check back tomorrow.</p>`}
+      </div>
+      <button id="today">Today's case</button>`;
+    app.querySelectorAll(".arow").forEach((b) => (b.onclick = () => openDaily(+b.dataset.n)));
+    $("#today").onclick = () => openDaily();
   }
 
   function goHome() {
@@ -663,7 +1034,7 @@
 
   function dailyCard() {
     const n = caseNumber();
-    const prog = loadProgress(n);
+    const prog = bank ? loadProgress(n, caseSig(buildCase(n))) : loadProgress(n);
     const st = loadStats();
     const done = prog.picks.length >= PER_DAY;
     const started = prog.picks.length > 0 && !done;
@@ -676,22 +1047,75 @@
         <p class="muted">7 prompts. Each has 4 real answers and <b>one fake</b>. Can you spot every lie?</p>
         <button id="daily">${done ? `See results · ${prog.score ?? "✓"}/${PER_DAY}` : started ? `Continue (${prog.picks.length}/${PER_DAY})` : "Start today's case"}</button>
         ${streak ? `<p class="muted" style="margin:8px 0 0">🔥 ${streak}-day streak</p>` : ""}
+        <div class="dlinks"><button class="ghost" id="dhow">How it works</button><button class="ghost" id="dpast">Past cases</button></div>
       </div>`;
   }
 
+  // ---------- "waking up" overlay (free servers nap when nobody's playing) ----------
+  const wake = (() => {
+    let el = null;
+    return {
+      show(msg) {
+        if (!el) {
+          el = document.createElement("div");
+          el.className = "wake";
+          document.body.appendChild(el);
+        }
+        el.innerHTML = `<div class="wakecard">${fibby(false, "sm")}<div class="wt">${esc(msg || "Waking up the lab…")}</div><div class="ws">The server naps when nobody's playing. This can take up to a minute.</div><div class="wdots"><i></i><i></i><i></i></div></div>`;
+        el.classList.add("on");
+      },
+      hide() { if (el) el.classList.remove("on"); },
+    };
+  })();
+
   // ---------- networking ----------
+  let retries = 0;
+  let wakeTimer = null;
+  let nextOpen = null; // what to send once the socket opens
   function connect(onOpen) {
+    if (ws && ws.readyState === 0) { nextOpen = onOpen; return; } // already connecting: just update what to send
+    nextOpen = onOpen;
     const proto = location.protocol === "https:" ? "wss" : "ws";
-    ws = new WebSocket(`${proto}://${location.host}`);
-    ws.onopen = () => onOpen && onOpen();
-    ws.onmessage = (e) => handle(JSON.parse(e.data));
-    ws.onclose = () => {
+    const sock = new WebSocket(`${proto}://${location.host}`);
+    ws = sock;
+    let opened = false;
+    clearTimeout(wakeTimer);
+    wakeTimer = setTimeout(() => { if (!opened && ws === sock) wake.show(); }, 2500);
+    sock.onopen = () => {
+      opened = true;
+      retries = 0;
+      clearTimeout(wakeTimer);
+      wake.hide();
+      const f = nextOpen;
+      nextOpen = null;
+      f && f();
+    };
+    sock.onmessage = (e) => handle(JSON.parse(e.data));
+    sock.onclose = () => {
+      if (ws !== sock) return;
+      if (!opened) {
+        // never got through: the server is probably waking up, keep trying for about a minute
+        if (retries++ < 14) {
+          wake.show();
+          setTimeout(() => { if (ws === sock) connect(nextOpen || onOpen); }, Math.min(5000, 700 * retries));
+        } else {
+          retries = 0;
+          clearTimeout(wakeTimer);
+          wake.hide();
+          toast("Can't reach the lab. Check your connection and try again.");
+        }
+        return;
+      }
       if (S) {
         toast("Connection lost. Reconnecting…");
-        setTimeout(() => connect(TV ? reWatch : tryRejoin), 1200);
+        setTimeout(() => { if (ws === sock) connect(TV ? reWatch : tryRejoin); }, 1200);
       }
     };
   }
+  // phones kill sockets in the background; reconnect as soon as the page is visible again
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && S && (!ws || ws.readyState > 1)) connect(TV ? reWatch : tryRejoin);
+  });
   const send = (m) => ws && ws.readyState === 1 && ws.send(JSON.stringify(m));
 
   function tryRejoin() {
@@ -718,7 +1142,17 @@
       render();
     } else if (m.type === "rejoinFailed") {
       clearSession();
+      if (S) toast("That case is closed.");
       S = null;
+      history.replaceState(null, "", "/");
+      render();
+    } else if (m.type === "kicked") {
+      clearSession();
+      S = null;
+      history.replaceState(null, "", "/");
+      joinCode = "";
+      toast("The host removed you from the case.");
+      sfx.buzz();
       render();
     } else if (m.type === "error") {
       toast(m.msg);
@@ -774,7 +1208,7 @@
     return `<div class="players">${list
       .map(
         (p) => `<span class="chip ${opts.small ? "small" : ""} ${p.connected === false ? "off" : ""} ${opts.showDone && p.done ? "done" : ""}" style="--c:${p.color}">
-          ${avatar(p, size)}<span class="nm">${esc(p.name)}${p.host && opts.crown ? " ★" : ""}</span>${opts.showDone ? `<span class="ck">${p.done ? "✓" : "…"}</span>` : ""}
+          ${avatar(p, size)}<span class="nm">${esc(p.name)}${p.host && opts.crown ? " ★" : ""}</span>${opts.showDone ? `<span class="ck">${p.done ? "✓" : "…"}</span>` : ""}${opts.kick && p.id !== S.me ? `<button class="kick" data-kick="${p.id}" aria-label="Remove ${esc(p.name)}">✕</button>` : ""}
         </span>`
       )
       .join("")}</div>`;
@@ -818,7 +1252,7 @@
   function render() {
     clearTimeout(revealTimer);
     if (!S && !TV && D.view) {
-      (D.view === "play" ? renderDailyPlay : renderDailyResults)();
+      ({ play: renderDailyPlay, results: renderDailyResults, tut: renderDailyTut, archive: renderArchive }[D.view] || renderDailyPlay)();
       wireMute();
       if ($("#home")) $("#home").onclick = goHome;
       return;
@@ -865,7 +1299,7 @@
       else connect(() => send(msg));
     };
     $("#create").onclick = () => { if (!needName()) go({ type: "create", name: nameEl.value }); };
-    $("#daily").onclick = openDaily;
+    wireDailyCard();
     $("#join").onclick = () => {
       if (needName()) return;
       if (joinCode.length !== 4) return toast("Case codes are 4 letters.");
@@ -873,6 +1307,12 @@
       go({ type: "join", code: joinCode, name: nameEl.value, pid: s && s.code === joinCode ? s.pid : undefined });
     };
     if (joinCode.length === 4 && !nameEl.value) nameEl.focus();
+  }
+
+  function wireDailyCard() {
+    $("#daily").onclick = () => openDaily();
+    $("#dhow").onclick = () => { D.tutHome = true; D.view = "tut"; render(); window.scrollTo(0, 0); };
+    $("#dpast").onclick = openArchive;
   }
 
   function packSummary() {
@@ -894,7 +1334,8 @@
       </div>
       <div class="card">
         <h2>SUSPECTS (${live.length})</h2>
-        ${chips(S.players, { crown: true })}
+        ${chips(S.players, { crown: true, kick: S.host })}
+        ${S.host && S.players.length > 1 ? `<p class="muted small">Tap ✕ twice to remove someone.</p>` : ""}
       </div>
       <div class="card">
         <h2>YOUR COLOR</h2>
@@ -937,6 +1378,17 @@
       }
       <div class="footer-link"><button class="ghost" id="leave">Leave case</button></div>`;
 
+    app.querySelectorAll(".kick").forEach(
+      (b) =>
+        (b.onclick = (e) => {
+          e.stopPropagation();
+          if (b.dataset.armed) return send({ type: "kick", pid: b.dataset.kick });
+          b.dataset.armed = "1";
+          b.textContent = "Remove?";
+          b.classList.add("armed");
+          setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = "✕"; b.classList.remove("armed"); } }, 3000);
+        })
+    );
     app.querySelectorAll(".cz:not([disabled])").forEach((b) => (b.onclick = () => { sfx.pop(); send({ type: "color", color: b.dataset.c }); }));
     app.querySelectorAll(".pack").forEach(
       (b) =>
@@ -1062,6 +1514,7 @@
       const o = ordered[step - 1];
       if (fresh(step - 1)) {
         poly.jolt(o.real ? 1 : 0.7);
+        if (o.real) setTimeout(() => thump(false), 0);
         const mineHere = S.myVote && S.myVote === o.id;
         if (o.real) { if (isShowScreen() || mineHere) sfx.ding(); }
         else if (mineHere) sfx.buzz();
@@ -1076,11 +1529,15 @@
       const myLie = S.options.find((o) => o.author === S.me);
       const fooled = myLie ? myLie.voters.length : 0;
       const people = (k) => `${k} ${k === 1 ? "suspect" : "suspects"}`;
+      const happy = gotIt || fooled;
+      const me = S.players.find((p) => p.id === S.me);
+      const face = fibFace({ mood: happy ? "happy" : "fooled", color: me ? me.color : undefined, size: 58, cls: t - doneAt < 0.6 ? (happy ? "pop" : "wobble") : "" });
       if (gotIt && fooled) banner = `<div class="result-banner good">Found the truth AND fooled ${people(fooled)}!</div>`;
       else if (gotIt) banner = `<div class="result-banner good">You found the truth.</div>`;
       else if (fooled) banner = `<div class="result-banner good">You fooled ${people(fooled)}.</div>`;
       else if (S.myVote) banner = `<div class="result-banner bad">You believed a lie.</div>`;
       else banner = `<div class="result-banner bad">No pick this round.</div>`;
+      banner = `<div class="reactrow">${face}<div>${banner}</div></div>`;
     }
 
     const awardsFor = (optId) => (S.awards || []).filter((a) => a.opt === optId);
@@ -1105,6 +1562,7 @@
                   ? `<div class="by">${o.real ? "The real answer" : `Lie by ${author ? `${avatar(author, 22)} <b>${esc(author.name)}</b>` : "<b>someone who left</b>"}`}</div>
                      ${o.voters.length ? `<div class="voters"><span class="vl">${o.real ? "Found it:" : "Fooled:"}</span>${chips(o.voters.map(player).filter(Boolean), { small: true, size: TV ? 30 : 22 })}</div>` : ""}
                      <div class="stamp ${o.real ? "truth" : "lie"} ${fresh(i) ? "slam" : ""}">${o.real ? "TRUTH" : "LIE"}</div>
+                     ${o.real && S.fact ? `<div class="fact inreveal"><div class="fh">Wait, that's REAL?!</div>${esc(S.fact)}</div>` : ""}
                      ${aw.length ? `<div class="awards">${aw.map((a) => `<span class="award">${esc(a.label)} +${a.pts}</span>`).join("")}</div>` : ""}`
                   : `<div class="by">Checking…</div>`
               }
@@ -1142,7 +1600,7 @@
       <div class="card center tilt-l">
         <div class="tape"></div>
         <label>Final verdict</label>
-        ${winner ? `<div class="winner">${avatar(winner, TV ? 130 : 92)}</div>` : ""}
+        ${winner ? `<div class="winner">${fibFace({ mood: "happy", outfit: "full", color: winner.color, size: TV ? 170 : 124, cls: "pop" })}</div>` : ""}
         <div class="prompt">${esc(winner ? winner.name : "")}</div>
         <p class="muted">Master of Disguise · ${winner ? winner.score : 0} pts</p>
         ${fibby(true, "sm")}
@@ -1243,7 +1701,7 @@
     const cd = document.getElementById("countdown");
     if (cd) {
       cd.textContent = hms(msToMidnight());
-      if (D.view && D.n && caseNumber() !== D.n) openDaily(); // midnight rolled over: new case
+      if (D.view && D.n && !D.archive && caseNumber() !== D.n) openDaily(); // midnight rolled over: new case
     }
     const el = document.getElementById("timer");
     if (!el) return;
@@ -1258,7 +1716,7 @@
   setInterval(tick, 250);
 
   // ---------- button clicks ----------
-  const QUIET = "#create, #join, #daily, #screenCreate, #watch, #start, #mute, #fibBtn, .option, .dopt, .cz";
+  const QUIET = "#create, #join, #daily, #screenCreate, #watch, #start, #mute, #fibBtn, .option, .dopt, .cz, .arow, #today";
   document.addEventListener("click", (e) => {
     const b = e.target.closest("button");
     if (!b || b.disabled || b.matches(QUIET)) return;
@@ -1268,8 +1726,9 @@
   // ---------- boot ----------
   // testing helper: open /?reset to wipe your Daily Case progress and stats on this device
   if (new URLSearchParams(location.search).has("reset")) {
-    localStorage.removeItem("fib_daily");
+    localStorage.removeItem("fib_cases");
     localStorage.removeItem("fib_stats");
+    localStorage.removeItem("fib_seen_tut");
     history.replaceState(null, "", location.pathname);
     setTimeout(() => toast("Daily Case progress reset."), 300);
   }
@@ -1281,4 +1740,12 @@
     if (saved && saved.code && saved.pid) connect(() => send({ type: "rejoin", code: saved.code, pid: saved.pid }));
   }
   render();
+  // start fetching the case files right away; this also wakes a sleeping server before anyone taps
+  if (!TV)
+    loadBank()
+      .then(() => {
+        const card = !S && !D.view && app.querySelector(".card.daily");
+        if (card) { card.outerHTML = dailyCard(); wireDailyCard(); }
+      })
+      .catch(() => {});
 })();
