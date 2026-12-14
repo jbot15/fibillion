@@ -419,23 +419,21 @@
           <path d="M142 125 C 136 123, 131 127, 133 133 C 137 135, 142 132, 144 129 M142 125 C 148 122, 153 126, 152 132 C 148 135, 143 132, 142 129" stroke-width="2.4"/>
         </g>
     
-        <!-- blush, up on the cheek (stays pink when Fibby changes color) -->
-        <ellipse cx="203" cy="82.5" rx="5.5" ry="2.6" fill="#f28da0" opacity="0.8"/>
-        <!-- the fly Fibby is after -->
-        <g transform="translate(235.5 70)"><g class="fb-fly">
+        <!-- the fly Fibby is after (flown around by fibbyLife below) -->
+        <g class="fb-flypos" transform="translate(235.5 70)"><g class="fb-flyface"><g class="fb-fly">
           <ellipse cx="-2.2" cy="-3.4" rx="3.2" ry="2" transform="rotate(-35 -2.2 -3.4)" fill="#e8f4ff" stroke="#1f1b16" stroke-width="1.1" opacity="0.95"/>
           <ellipse cx="2.2" cy="-3.6" rx="3.2" ry="2" transform="rotate(30 2.2 -3.6)" fill="#e8f4ff" stroke="#1f1b16" stroke-width="1.1" opacity="0.95"/>
           <ellipse cx="0" cy="0" rx="3" ry="2.4" fill="#2b2622"/>
           <circle cx="2.4" cy="-0.6" r="1" fill="#c8322b"/>
-        </g></g>
-        <!-- the tongue: hidden in the mouth until Fibby strikes at the fly, then snaps back -->
-        <g class="fb-strike" stroke-linecap="round">
-          <path class="fb-shot" d="M214 88.2 L 235.5 70" pathLength="1" fill="none" stroke="#1f1b16" stroke-width="5.4"/>
-          <path class="fb-shot" d="M214 88.2 L 235.5 70" pathLength="1" fill="none" stroke="#ef6f86" stroke-width="2.6"/>
-          <g transform="translate(214 88.2)"><g class="fb-shottip">
+        </g></g></g>
+        <!-- the tongue: hidden in the mouth until Fibby strikes at the fly -->
+        <g class="fb-strike" stroke-linecap="round" style="display:none">
+          <path class="fb-shot" d="M214 88.2 L 214 88.2" fill="none" stroke="#1f1b16" stroke-width="5.4"/>
+          <path class="fb-shot" d="M214 88.2 L 214 88.2" fill="none" stroke="#ef6f86" stroke-width="2.6"/>
+          <g class="fb-shottip" transform="translate(214 88.2)">
             <circle r="4.4" fill="#ef6f86" stroke="#1f1b16" stroke-width="2.2"/>
             <ellipse cx="-1.4" cy="-1.5" rx="1.3" ry="1" fill="#ffe0e7"/>
-          </g></g>
+          </g>
         </g>
 
         <!-- eye (on top) -->
@@ -453,6 +451,120 @@
       </g>
     </svg>`;
   }
+
+  // ---------- Fibby's fly: buzzes around, then after 5-10 seconds Fibby snaps it up ----------
+  const fibbyLife = (() => {
+    const MOUTH = [214, 88.2];
+    const EYE = [189, 70];
+    const REACH = [236, 66]; // where the fly ends up when Fibby strikes
+    const lives = new WeakMap();
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    const ease = (x) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
+    const lerp = (a, b, k) => a + (b - a) * k;
+    function newFly(now) {
+      return {
+        state: "fly", t0: now, eatAt: now + rnd(5000, 10000),
+        from: [rnd(250, 268), rnd(8, 50)],
+        cx: rnd(196, 212), cy: rnd(28, 40),
+        ph: [rnd(0, 6.3), rnd(0, 6.3), rnd(0, 6.3), rnd(0, 6.3)],
+        sp: [rnd(0.9, 1.3), rnd(1.7, 2.3), rnd(1.1, 1.6), rnd(2.4, 3.1)],
+        pos: [0, 0], face: 1,
+      };
+    }
+    // a loopy, wandering path around Fibby's head
+    function wander(f, now) {
+      const t = (now - f.t0) / 1000;
+      const x = f.cx + Math.sin(t * f.sp[0] + f.ph[0]) * 34 + Math.sin(t * f.sp[1] + f.ph[1]) * 10;
+      const y = f.cy + Math.sin(t * f.sp[2] + f.ph[2]) * 18 + Math.cos(t * f.sp[3] + f.ph[3]) * 6;
+      const k = ease((now - f.t0) / 1400); // fly in from off to the side
+      return [lerp(f.from[0], x, k), lerp(f.from[1], y, k)];
+    }
+    function step(svg, L, now) {
+      let f = L.f;
+      const flyPos = L.el.flypos, strike = L.el.strike, tip = L.el.tip, shots = L.el.shots;
+      let p = f.pos, tongue = null, flyShown = true, flyScale = 1;
+      if (f.state === "fly") {
+        p = wander(f, now);
+        if (now >= f.eatAt) { f.state = "approach"; f.a0 = now; f.aFrom = p; }
+      } else if (f.state === "approach") {
+        const k = ease((now - f.a0) / 650);
+        const w = wander(f, now);
+        p = [lerp(f.aFrom[0], REACH[0], k) + (w[0] - f.aFrom[0]) * 0.08 * (1 - k), lerp(f.aFrom[1], REACH[1], k)];
+        if (k >= 1) { f.state = "strike"; f.s0 = now; f.target = p; }
+      } else if (f.state === "strike") {
+        const e = now - f.s0;
+        const out = 110, hold = 70, back = 240;
+        let r;
+        if (e < out) { r = ease(e / out); p = f.target; }
+        else if (e < out + hold) { r = 1; p = f.target; }
+        else if (e < out + hold + back) { r = 1 - ease((e - out - hold) / back); p = null; }
+        else { r = 0; f.state = "gone"; f.g0 = now; }
+        const tx = lerp(MOUTH[0], f.target[0], r), ty = lerp(MOUTH[1], f.target[1], r);
+        tongue = [tx, ty];
+        if (!p) { p = [tx, ty]; flyScale = 0.4 + 0.6 * r; } // caught: rides the tongue back in
+      } else if (f.state === "gone") {
+        flyShown = false;
+        if (now - f.g0 > rnd(900, 1600)) f = L.f = newFly(now);
+      }
+      if (p) {
+        const dx = p[0] - f.pos[0];
+        if (Math.abs(dx) > 0.15) f.face = dx > 0 ? 1 : -1;
+        f.pos = p;
+      }
+      flyPos.style.display = flyShown ? "" : "none";
+      flyPos.setAttribute("transform", `translate(${f.pos[0].toFixed(2)} ${f.pos[1].toFixed(2)})`);
+      L.el.face.setAttribute("transform", `scale(${(f.face * flyScale).toFixed(2)} ${flyScale.toFixed(2)})`);
+      if (tongue) {
+        strike.style.display = "";
+        const d = `M${MOUTH[0]} ${MOUTH[1]} L ${tongue[0].toFixed(2)} ${tongue[1].toFixed(2)}`;
+        shots.forEach((s2) => s2.setAttribute("d", d));
+        tip.setAttribute("transform", `translate(${tongue[0].toFixed(2)} ${tongue[1].toFixed(2)})`);
+      } else strike.style.display = "none";
+      // Fibby keeps an eye on the fly
+      if (L.el.pupil) {
+        if (flyShown) {
+          const ax = f.pos[0] - EYE[0], ay = f.pos[1] - EYE[1], m = Math.hypot(ax, ay) || 1;
+          L.el.pupil.style.animation = "none";
+          L.el.pupil.setAttribute("transform", `translate(${((ax / m) * 2.6 - 1).toFixed(2)} ${((ay / m) * 2.2).toFixed(2)})`);
+        } else {
+          L.el.pupil.style.animation = "";
+          L.el.pupil.removeAttribute("transform");
+        }
+      }
+    }
+    function frame(now) {
+      const still = document.body.classList.contains("lowpower");
+      document.querySelectorAll("svg.mascot").forEach((svg) => {
+        let L = lives.get(svg);
+        if (!L) {
+          L = {
+            f: newFly(now),
+            el: {
+              flypos: svg.querySelector(".fb-flypos"), face: svg.querySelector(".fb-flyface"),
+              strike: svg.querySelector(".fb-strike"), tip: svg.querySelector(".fb-shottip"),
+              shots: svg.querySelectorAll(".fb-shot"), pupil: svg.querySelector(".fb-pupil"),
+            },
+          };
+          if (!L.el.flypos || !L.el.strike) return;
+          lives.set(svg, L);
+        }
+        if (still) {
+          // low power: the fly just hangs there and Fibby leaves it alone
+          L.el.flypos.style.display = "";
+          L.el.flypos.setAttribute("transform", "translate(235.5 70)");
+          L.el.face.removeAttribute("transform");
+          L.el.strike.style.display = "none";
+          if (L.el.pupil) { L.el.pupil.style.animation = ""; L.el.pupil.removeAttribute("transform"); }
+          L.f = newFly(now);
+          return;
+        }
+        step(svg, L, now);
+      });
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+    return {};
+  })();
 
   // ---------- polygraph strip (gets jumpier as the pressure rises) ----------
   const poly = (() => {
