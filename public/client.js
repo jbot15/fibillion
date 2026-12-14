@@ -199,23 +199,8 @@
       // soft button click
       // tiny tongue flick for ordinary buttons
       press: play((c, t) => tongue(c, t, { len: 0.075, vol: 0.5, reach: 3200, catchClick: false })),
-      // Fibby's tongue: shoots out, catches something, snaps back in
-      enter: play((c, t) => {
-        tongue(c, t, { len: 0.17, vol: 1, reach: 5200, catchClick: true });
-        // a quick little "mlem" after
-        const t3 = t + 0.2;
-        const o3 = c.createOscillator();
-        const g3 = c.createGain();
-        o3.type = "sine";
-        o3.frequency.setValueAtTime(330, t3);
-        o3.frequency.exponentialRampToValueAtTime(150, t3 + 0.07);
-        g3.gain.setValueAtTime(0.0001, t3);
-        g3.gain.exponentialRampToValueAtTime(0.22, t3 + 0.01);
-        g3.gain.exponentialRampToValueAtTime(0.0001, t3 + 0.08);
-        o3.connect(g3).connect(c.destination);
-        o3.start(t3);
-        o3.stop(t3 + 0.1);
-      }),
+      // entering a game or starting a case: the same quiet tongue flick as the buttons
+      enter: play((c, t) => tongue(c, t, { len: 0.075, vol: 0.5, reach: 3200, catchClick: false })),
       pop: play((c, t) => tone(c, "sine", 520, 980, t, 0.09, 0.2)),
       fanfare: play((c, t) => {
         [523, 659, 784, 1046].forEach((f, i) => tone(c, "triangle", f, f, t + i * 0.13, 0.32, 0.22));
