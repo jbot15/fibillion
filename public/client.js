@@ -573,33 +573,32 @@
   localStorage.removeItem("fib_daily"); // old single-case format (from before the prompt list grew)
   function loadProgress(n, sig) {
     const p = allCases()[n];
-    if (p && p.sig && (!sig || p.sig === sig)) return { n, sig: p.sig, picks: p.picks || [], score: p.score, sent: !!p.sent };
+    if (p && p.sig && (!sig || p.sig === sig)) return { n, sig: p.sig, picks: p.picks || [], score: p.score, sent: !!p.sent, live: !!p.live };
     return { n, sig, picks: [] };
   }
   function saveProgress(p) {
     const m = allCases();
-    m[p.n] = { sig: p.sig, picks: p.picks, score: p.score, sent: !!p.sent };
+    m[p.n] = { sig: p.sig, picks: p.picks, score: p.score, sent: !!p.sent, live: !!p.live };
     localStorage.setItem("fib_cases", JSON.stringify(m));
+    syncSoon(p.n);
   }
+  // your record is worked out from your case history (see computeStats);
+  // only cases finished on their own day count toward it, past cases are just for fun
   function loadStats() {
+    return computeStats(allCases());
+  }
+  // older versions kept a separate record: mark the cases it counted as played on the day
+  (function migrateStats() {
     try {
-      const s = JSON.parse(localStorage.getItem("fib_stats"));
-      if (s && Array.isArray(s.dist)) return s;
+      const old = JSON.parse(localStorage.getItem("fib_stats"));
+      if (!old || !old.last) return localStorage.removeItem("fib_stats");
+      const m = allCases();
+      for (let n = old.last - Math.max(0, old.streak - 1); n <= old.last; n++)
+        if (m[n] && (m[n].picks || []).length >= PER_DAY) m[n].live = true;
+      localStorage.setItem("fib_cases", JSON.stringify(m));
+      localStorage.removeItem("fib_stats");
     } catch {}
-    return { played: 0, streak: 0, best: 0, last: 0, dist: [0, 0, 0, 0, 0, 0, 0, 0] };
-  }
-  // only today's case counts toward your record and streak; past cases are just for fun
-  function recordResult(n, score) {
-    const st = loadStats();
-    if (n !== caseNumber() || st.last >= n) return st;
-    st.played++;
-    st.streak = st.last === n - 1 ? st.streak + 1 : 1;
-    st.best = Math.max(st.best, st.streak);
-    st.last = n;
-    st.dist[score] = (st.dist[score] || 0) + 1;
-    localStorage.setItem("fib_stats", JSON.stringify(st));
-    return st;
-  }
+  })();
   const currentStreak = (st, n) => (st.last >= n - 1 ? st.streak : 0);
   const caseScore = (qs, picks) => picks.reduce((s, pick, i) => s + (qs[i] && qs[i].options[pick] && qs[i].options[pick].fake ? 1 : 0), 0);
 
@@ -654,6 +653,7 @@
   }
 
   async function openDaily(n = caseNumber()) {
+    A.view = null;
     const busy = !bank && setTimeout(() => wake.show("Opening the case files…"), 700);
     try {
       await loadBank();
@@ -782,7 +782,10 @@
         (b.onclick = () => {
           const k = +b.dataset.k;
           D.prog.picks.push(k);
-          if (D.prog.picks.length >= PER_DAY) D.prog.score = caseScore(D.qs, D.prog.picks);
+          if (D.prog.picks.length >= PER_DAY) {
+            D.prog.score = caseScore(D.qs, D.prog.picks);
+            if (D.n === caseNumber()) D.prog.live = true; // finished on its own day: counts toward your record
+          }
           saveProgress(D.prog);
           D.showing = D.prog.picks.length - 1;
           D.answeredAt = Date.now();
@@ -798,7 +801,6 @@
       $("#dnext").onclick = () => {
         D.showing = null;
         if (D.prog.picks.length >= PER_DAY) {
-          recordResult(D.n, caseScore(D.qs, D.prog.picks));
           submitResult();
           D.view = "results";
           sfx.fanfare();
@@ -1036,12 +1038,27 @@
             .join("")}
         </div>
       </div>
+      ${
+        A.user
+          ? ""
+          : `<div class="card center savecard">
+              <h2>DON'T LOSE YOUR STREAK</h2>
+              <p class="muted">Make a free account to keep your streak and stats on any phone or computer. No email needed.</p>
+              <button id="mkacct">Create an account</button>
+              <button class="ghost" id="hasacct">I have an account</button>
+            </div>`
+      }
+      ${A.user ? `<button class="alt" id="myfile">Your detective file</button>` : ""}
       <button class="alt" id="past">${D.archive ? "More past cases" : "Play past cases"}</button>
       <button class="alt" id="friends">Play with friends</button>`;
     $("#share").onclick = share;
     $("#shareimg").onclick = shareCard;
     $("#friends").onclick = goHome;
     $("#past").onclick = openArchive;
+    const backToResults = () => { D.view = "results"; render(); window.scrollTo(0, 0); };
+    if ($("#mkacct")) $("#mkacct").onclick = () => openAccount("signup", backToResults);
+    if ($("#hasacct")) $("#hasacct").onclick = () => openAccount("signin", backToResults);
+    if ($("#myfile")) $("#myfile").onclick = () => openAccount("profile", backToResults);
     tick();
     drawString();
   }
@@ -1145,7 +1162,481 @@
         <button id="daily">${done ? `See results · ${prog.score ?? "✓"}/${PER_DAY}` : started ? `Continue (${prog.picks.length}/${PER_DAY})` : "Start today's case"}</button>
         ${streak ? `<p class="muted" style="margin:8px 0 0">🔥 ${streak}-day streak</p>` : ""}
         <div class="dlinks"><button class="ghost" id="dhow">How it works</button><button class="ghost" id="dpast">Past cases</button></div>
+        ${A.user ? "" : `<p class="muted small savehint"><button class="linkish" id="dsave">Sign in</button> to keep your streak on every device.</p>`}
       </div>`;
+  }
+
+  // ======================= ACCOUNTS =======================
+  // Username + password. The session token lives in localStorage; Daily Case history syncs to the
+  // account so it follows you to any device, and party games you finish are saved to your profile.
+  const A = { view: null, token: localStorage.getItem("fib_token") || "", user: null, profile: null, recovery: null, busy: false, err: "", after: null };
+  try { A.user = JSON.parse(localStorage.getItem("fib_user")) || null; } catch {}
+
+  async function acctApi(path, body, method) {
+    const headers = { "Content-Type": "application/json" };
+    if (A.token) headers.Authorization = "Bearer " + A.token;
+    let r;
+    try {
+      r = await fetch(path, { method: method || (body ? "POST" : "GET"), headers, body: body ? JSON.stringify(body) : undefined, cache: "no-store" });
+    } catch {
+      return { ok: false, error: "Can't reach the lab. Check your connection and try again." };
+    }
+    let j = {};
+    try { j = await r.json(); } catch {}
+    if (r.status === 401 && A.token && !/\/api\/(login|signup|reset)$/.test(path) && !/password|delete/.test(path)) signOutLocal(true);
+    return { status: r.status, ...j, ok: !!j.ok };
+  }
+  function setSession(token, user) {
+    A.token = token;
+    A.user = user;
+    localStorage.setItem("fib_token", token);
+    localStorage.setItem("fib_user", JSON.stringify(user));
+    if (!pendingName && user) { pendingName = user.username.slice(0, 14); localStorage.setItem("fib_name", pendingName); }
+    if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: "auth", token }));
+  }
+  function signOutLocal(expired) {
+    A.token = "";
+    A.user = null;
+    A.profile = null;
+    localStorage.removeItem("fib_token");
+    localStorage.removeItem("fib_user");
+    if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: "auth", token: null }));
+    if (expired) toast("You were signed out. Sign in again to keep syncing.");
+  }
+
+  // bring the account's Daily history onto this device (and this device's onto the account)
+  function mergeIntoLocal(daily) {
+    const m = allCases();
+    let changed = false;
+    for (const [n, srv] of Object.entries(daily || {})) {
+      const loc = m[n];
+      if (loc && loc.sig === srv.sig && (loc.picks || []).length >= srv.picks.length) {
+        if (srv.live && !loc.live) { loc.live = true; changed = true; }
+        continue;
+      }
+      if (loc && loc.sig !== srv.sig && (loc.picks || []).length > srv.picks.length) continue;
+      // finished on another device: it already counted in everyone's stats there
+      m[n] = { sig: srv.sig, picks: srv.picks, score: srv.score ?? undefined, live: !!srv.live, sent: srv.picks.length >= PER_DAY };
+      changed = true;
+    }
+    if (changed) localStorage.setItem("fib_cases", JSON.stringify(m));
+    return changed;
+  }
+  let syncTimer = null;
+  async function syncCases(only) {
+    if (!A.token) return;
+    const all = allCases();
+    const cases = only ? { [only]: all[only] } : all;
+    const r = await acctApi("/api/me/sync", { cases });
+    if (!r.ok) return;
+    A.user = r.user;
+    localStorage.setItem("fib_user", JSON.stringify(r.user));
+    if (mergeIntoLocal(r.daily)) {
+      // another device was further along: refresh what's on screen
+      if (D.view && D.n && (D.view === "play" || D.view === "results") && !D.showing) {
+        const p = loadProgress(D.n, caseSig(D.qs));
+        if (p.picks.length > D.prog.picks.length) {
+          D.prog = p;
+          if (p.picks.length >= PER_DAY) D.view = "results";
+          render();
+        }
+      } else if (!S && !D.view && !A.view) {
+        const card = app.querySelector(".card.daily");
+        if (card && bank) { card.outerHTML = dailyCard(); wireDailyCard(); }
+      }
+    }
+  }
+  function syncSoon(n) {
+    if (!A.token) return;
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(() => syncCases(n), 600);
+  }
+
+  function openAccount(view, after) {
+    A.view = view;
+    A.err = "";
+    A.after = after || A.after || null;
+    render();
+    window.scrollTo(0, 0);
+    if (view === "profile") loadProfile();
+  }
+  function closeAccount() {
+    const after = A.after;
+    A.view = null;
+    A.after = null;
+    if (after) return after();
+    render();
+    window.scrollTo(0, 0);
+  }
+  async function loadProfile() {
+    if (!A.token) return openAccount("signin");
+    const r = await acctApi("/api/me/profile");
+    if (!r.ok) {
+      if (!A.token) return openAccount("signin");
+      A.err = r.error || "Couldn't load your profile.";
+      return A.view === "profile" && render();
+    }
+    A.user = r.user;
+    mergeIntoLocal(r.daily);
+    A.profile = r;
+    if (A.view === "profile") render();
+  }
+
+  function acctChip() {
+    return A.user
+      ? `<button class="acct on" id="acct">${fibFace({ mood: "calm", size: 22 })}<span>${esc(A.user.username)}</span></button>`
+      : `<button class="acct" id="acct"><span>Sign in</span></button>`;
+  }
+  function wireAcctChip() {
+    if ($("#acct")) $("#acct").onclick = () => openAccount(A.user ? "profile" : "signin");
+  }
+
+  // ---- forms ----
+  function formShell(title, inner) {
+    app.innerHTML = `
+      <div class="topbar">
+        <button class="ghost back" id="aback">← Back</button>
+        <div class="pill">${title}</div>
+        ${muteBtn()}
+      </div>
+      ${inner}`;
+    $("#aback").onclick = closeAccount;
+  }
+  function errLine() {
+    return `<p class="aerr" role="alert">${A.err ? esc(A.err) : ""}</p>`;
+  }
+  function busy(btn, on, label) {
+    A.busy = on;
+    if (btn) { btn.disabled = on; if (label) btn.textContent = label; }
+  }
+  const val = (id) => ($(id) ? $(id).value : "");
+  function showErr(msg) {
+    A.err = msg;
+    const el = app.querySelector(".aerr");
+    if (el) el.textContent = msg;
+    sfx.buzz();
+  }
+  function pwToggle() {
+    app.querySelectorAll(".pwshow").forEach((b) => (b.onclick = () => {
+      const inp = document.getElementById(b.dataset.for);
+      inp.type = inp.type === "password" ? "text" : "password";
+      b.textContent = inp.type === "password" ? "Show" : "Hide";
+    }));
+  }
+  const pwField = (id, label, auto) => `
+    <label for="${id}">${label}</label>
+    <div class="pwrow"><input id="${id}" type="password" maxlength="200" autocomplete="${auto}" /><button type="button" class="ghost pwshow" data-for="${id}">Show</button></div>`;
+
+  function renderSignin() {
+    formShell("SIGN IN", `
+      <div class="card stack tilt-l">
+        <div class="tape"></div>
+        <h2>WELCOME BACK, DETECTIVE</h2>
+        <form id="aform" class="stack" novalidate>
+          <label for="auser">Username</label>
+          <input id="auser" type="text" maxlength="16" autocomplete="username" autocapitalize="off" spellcheck="false" value="${esc(A.lastUser || "")}" />
+          ${pwField("apass", "Password", "current-password")}
+          ${errLine()}
+          <button id="ago" type="submit">Sign in</button>
+        </form>
+        <div class="alinks"><button class="ghost" id="tosignup">Create an account</button><button class="ghost" id="toreset">Forgot password?</button></div>
+      </div>`);
+    pwToggle();
+    $("#tosignup").onclick = () => openAccount("signup");
+    $("#toreset").onclick = () => openAccount("reset");
+    $("#aform").onsubmit = async (e) => {
+      e.preventDefault();
+      if (A.busy) return;
+      const username = val("#auser").trim(), password = val("#apass");
+      A.lastUser = username;
+      if (!username || !password) return showErr("Enter your username and password.");
+      busy($("#ago"), true, "Signing in…");
+      const r = await acctApi("/api/login", { username, password });
+      busy($("#ago"), false, "Sign in");
+      if (!r.ok) return showErr(r.error || "Couldn't sign in.");
+      setSession(r.token, r.user);
+      sfx.enter();
+      await syncCases();
+      toast(`Signed in as ${r.user.username}.`);
+      closeAccount();
+    };
+    if (!("ontouchstart" in window)) $(A.lastUser ? "#apass" : "#auser").focus();
+  }
+
+  function renderSignup() {
+    formShell("NEW DETECTIVE", `
+      <div class="card stack tilt-l">
+        <div class="tape"></div>
+        <h2>CREATE AN ACCOUNT</h2>
+        <p class="muted" style="margin-top:-4px">Keep your streak and stats on every device, and track your party games. No email needed.</p>
+        <form id="aform" class="stack" novalidate>
+          <label for="auser">Username</label>
+          <input id="auser" type="text" maxlength="16" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="3 to 16 letters or numbers" />
+          ${pwField("apass", "Password", "new-password")}
+          <p class="muted small left">At least 6 characters.</p>
+          ${errLine()}
+          <button id="ago" type="submit">Create account</button>
+        </form>
+        <div class="alinks"><button class="ghost" id="tosignin">I already have an account</button></div>
+      </div>`);
+    pwToggle();
+    $("#tosignin").onclick = () => openAccount("signin");
+    $("#aform").onsubmit = async (e) => {
+      e.preventDefault();
+      if (A.busy) return;
+      const username = val("#auser").trim(), password = val("#apass");
+      if (!/^[A-Za-z0-9_]{3,16}$/.test(username)) return showErr("Usernames are 3 to 16 letters, numbers, or underscores.");
+      if (password.length < 6) return showErr("Use at least 6 characters for your password.");
+      busy($("#ago"), true, "Creating…");
+      const r = await acctApi("/api/signup", { username, password });
+      busy($("#ago"), false, "Create account");
+      if (!r.ok) return showErr(r.error || "Couldn't create your account.");
+      setSession(r.token, r.user);
+      await syncCases(); // this device's Daily history becomes the account's
+      A.recovery = r.recovery;
+      sfx.fanfare();
+      openAccount("recovery");
+    };
+    if (!("ontouchstart" in window)) $("#auser").focus();
+  }
+
+  function renderRecovery() {
+    formShell("RECOVERY CODE", `
+      <div class="card center tilt-l">
+        <div class="tape"></div>
+        <h2>SAVE THIS CODE</h2>
+        <p class="muted">If you ever forget your password, this code is the only way back into your account. We'll only show it once.</p>
+        <div class="reccode" id="reccode">${esc(A.recovery || "")}</div>
+        <button class="alt" id="copyrec">Copy code</button>
+        <p class="muted small">Screenshot it or put it in your notes app.</p>
+        <button id="saved">I saved it</button>
+      </div>`);
+    $("#aback").style.visibility = "hidden";
+    $("#copyrec").onclick = async () => {
+      const t = A.recovery || "";
+      try {
+        if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(t); return toast("Copied!"); }
+      } catch {}
+      toast(copyText(t) ? "Copied!" : "Couldn't copy. Write it down instead.");
+    };
+    $("#saved").onclick = () => {
+      A.recovery = null;
+      toast(`You're signed in as ${A.user ? A.user.username : ""}.`);
+      openAccount("profile");
+    };
+  }
+
+  function renderReset() {
+    formShell("FORGOT PASSWORD", `
+      <div class="card stack tilt-l">
+        <div class="tape"></div>
+        <h2>USE YOUR RECOVERY CODE</h2>
+        <p class="muted" style="margin-top:-4px">Enter the code you saved when you made your account, then pick a new password.</p>
+        <form id="aform" class="stack" novalidate>
+          <label for="auser">Username</label>
+          <input id="auser" type="text" maxlength="16" autocomplete="username" autocapitalize="off" spellcheck="false" value="${esc(A.lastUser || "")}" />
+          <label for="acode">Recovery code</label>
+          <input id="acode" type="text" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX" />
+          ${pwField("apass", "New password", "new-password")}
+          ${errLine()}
+          <button id="ago" type="submit">Reset password</button>
+        </form>
+        <p class="muted small">Lost your code too? Then the account can't be recovered. You can make a new one.</p>
+      </div>`);
+    pwToggle();
+    $("#aform").onsubmit = async (e) => {
+      e.preventDefault();
+      if (A.busy) return;
+      const username = val("#auser").trim(), recovery = val("#acode"), password = val("#apass");
+      A.lastUser = username;
+      if (!username || !recovery) return showErr("Enter your username and recovery code.");
+      if (password.length < 6) return showErr("Use at least 6 characters for your new password.");
+      busy($("#ago"), true, "Checking…");
+      const r = await acctApi("/api/reset", { username, recovery, password });
+      busy($("#ago"), false, "Reset password");
+      if (!r.ok) return showErr(r.error || "Couldn't reset your password.");
+      setSession(r.token, r.user);
+      await syncCases();
+      A.recovery = r.recovery; // the old code is used up, here's a new one
+      toast("Password changed. Here's your new recovery code.");
+      openAccount("recovery");
+    };
+  }
+
+  // ---- profile ----
+  // stats are worked out from the case history (only cases finished on their own day count)
+  function computeStats(cases) {
+    const live = Object.entries(cases)
+      .map(([n, e]) => ({ n: +n, e }))
+      .filter(({ e }) => e && e.live && (e.picks || []).length >= PER_DAY && Number.isInteger(e.score))
+      .sort((a, b) => a.n - b.n);
+    const st = { played: live.length, streak: 0, best: 0, last: 0, dist: [0, 0, 0, 0, 0, 0, 0, 0], total: 0, top: 0 };
+    let run = 0, prev = -1;
+    for (const { n, e } of live) {
+      run = n === prev + 1 ? run + 1 : 1;
+      prev = n;
+      st.best = Math.max(st.best, run);
+      st.dist[e.score]++;
+      st.total += e.score;
+      st.top = Math.max(st.top, e.score);
+    }
+    st.streak = run;
+    st.last = prev > 0 ? prev : 0;
+    return st;
+  }
+  const OUTFITS = [
+    { outfit: "cap", name: "Rookie Cop", need: 4 },
+    { outfit: "glass", name: "Magnifier", need: 5 },
+    { outfit: "fedora", name: "Fedora", need: 6 },
+    { outfit: "full", name: "Lie Detector", need: 7 },
+  ];
+  function renderProfile() {
+    const u = A.user;
+    if (!u) return renderSignin();
+    const cases = allCases();
+    const st = computeStats(cases);
+    const today = caseNumber();
+    const streak = currentStreak(st, today);
+    const P = A.profile && A.profile.party;
+    const avg = st.played ? (st.total / st.played).toFixed(1) : "–";
+    const maxDist = Math.max(1, ...st.dist);
+    const since = new Date(u.created).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+    // last 14 cases
+    const days = [];
+    for (let n = today - 13; n <= today; n++) {
+      if (n < 1) { days.push(`<div class="cbar none"><div class="cfill" style="height:0"></div><span class="cs"></span><span class="cn"></span></div>`); continue; }
+      const e = cases[n];
+      const done = e && (e.picks || []).length >= PER_DAY && Number.isInteger(e.score);
+      days.push(`<div class="cbar ${done ? (e.live ? "live" : "late") : "none"}" title="Case #${n}${done ? `: ${e.score}/7` : ""}">
+        <div class="cfill" style="height:${done ? Math.max(8, (e.score / PER_DAY) * 100) : 0}%"></div>
+        <span class="cs">${done ? e.score : ""}</span><span class="cn">${n}</span></div>`);
+    }
+    const winPct = P && P.games ? Math.round((P.wins / P.games) * 100) : 0;
+    app.innerHTML = `
+      <div class="topbar">
+        <button class="ghost back" id="aback">← Home</button>
+        <div class="pill">DETECTIVE FILE</div>
+        ${muteBtn()}
+      </div>
+      <div class="card center tilt-l profilehead">
+        <div class="tape"></div>
+        ${fibFace({ mood: st.played ? "happy" : "calm", outfit: outfitFor(st.top), size: 120, cls: "pop" })}
+        <div class="pname">${esc(u.username)}</div>
+        <p class="muted small">Detective since ${since}</p>
+      </div>
+      <div class="card">
+        <h2>DAILY CASES</h2>
+        <div class="stats five">
+          <div><b>${st.played}</b><span>Played</span></div>
+          <div><b>${streak}${streak ? "🔥" : ""}</b><span>Streak</span></div>
+          <div><b>${st.best}</b><span>Best streak</span></div>
+          <div><b>${st.dist[7]}</b><span>Perfect</span></div>
+          <div><b>${avg}</b><span>Avg score</span></div>
+        </div>
+        <label style="margin-top:14px">Last 14 cases</label>
+        <div class="chart">${days.join("")}</div>
+        <p class="muted small left legend"><i class="lg live"></i>Played on the day <i class="lg late"></i>Played later</p>
+        <label style="margin-top:12px">Scores</label>
+        <div class="dist">
+          ${st.dist.map((v, s) => `<div class="drow"><span>${s}</span><div class="bar" style="width:${Math.max(6, (v / maxDist) * 100)}%">${v}</div></div>`).join("")}
+        </div>
+      </div>
+      <div class="card">
+        <h2>OUTFITS</h2>
+        <div class="outfits">
+          ${OUTFITS.map((o) => {
+            const got = st.top >= o.need;
+            return `<div class="ofit ${got ? "got" : "locked"}">${fibFace({ mood: got ? "happy" : "calm", outfit: o.outfit, size: 62 })}<b>${o.name}</b><span>${got ? "Earned" : `Score ${o.need}/7`}</span></div>`;
+          }).join("")}
+        </div>
+      </div>
+      <div class="card">
+        <h2>PARTY GAMES</h2>
+        ${
+          !P
+            ? `<p class="muted">${A.err ? esc(A.err) : "Loading…"}</p>`
+            : !P.games
+            ? `<p class="muted">No party games yet. Finish a game with friends while signed in and it'll show up here.</p>`
+            : `<div class="stats five">
+                <div><b>${P.games}</b><span>Games</span></div>
+                <div><b>${P.wins}</b><span>Wins</span></div>
+                <div><b>${winPct}%</b><span>Win rate</span></div>
+                <div><b>${P.fooled}</b><span>People fooled</span></div>
+                <div><b>${P.truths}</b><span>Truths found</span></div>
+              </div>
+              ${P.bestLie ? `<div class="bestlie"><label>Best lie</label><div class="bl">“${esc(P.bestLie.text)}”</div><span class="muted small">fooled ${P.bestLie.votes} ${P.bestLie.votes === 1 ? "person" : "people"}</span></div>` : ""}
+              <label style="margin-top:12px">Recent games</label>
+              <div class="recent">${P.recent
+                .map((g) => `<div class="rg"><span class="rp ${g.place === 1 ? "win" : ""}">${g.place === 1 ? "🏆 1st" : ordinal(g.place)}</span><span>of ${g.players}</span><span class="rs">${g.score} pts</span><span class="rd">${new Date(g.played).toLocaleDateString(undefined, { month: "short", day: "numeric" })}</span></div>`)
+                .join("")}</div>`
+        }
+      </div>
+      <div class="card stack">
+        <h2>ACCOUNT</h2>
+        <button class="alt" id="signout">Sign out</button>
+        <details class="adet"><summary>Change password</summary>
+          <form id="pwform" class="stack" novalidate>
+            ${pwField("pcur", "Current password", "current-password")}
+            ${pwField("pnew", "New password", "new-password")}
+            <p class="aerr" id="pwerr"></p>
+            <button type="submit" id="pwgo">Change password</button>
+          </form>
+        </details>
+        <details class="adet"><summary>Delete account</summary>
+          <form id="delform" class="stack" novalidate>
+            <p class="muted small left">This permanently deletes your account, Daily history, and party stats. Your progress on this device stays.</p>
+            ${pwField("dpw", "Password", "current-password")}
+            <p class="aerr" id="delerr"></p>
+            <button type="submit" id="delgo" class="danger">Delete my account</button>
+          </form>
+        </details>
+      </div>`;
+    $("#aback").onclick = closeAccount;
+    pwToggle();
+    $("#signout").onclick = async () => {
+      await acctApi("/api/logout", {});
+      signOutLocal();
+      toast("Signed out. Your progress stays on this device.");
+      closeAccount();
+    };
+    $("#pwform").onsubmit = async (e) => {
+      e.preventDefault();
+      const current = val("#pcur"), password = val("#pnew");
+      if (password.length < 6) return ($("#pwerr").textContent = "Use at least 6 characters for your new password.");
+      $("#pwgo").disabled = true;
+      const r = await acctApi("/api/me/password", { current, password });
+      $("#pwgo").disabled = false;
+      if (!r.ok) return ($("#pwerr").textContent = r.error || "Couldn't change your password.");
+      setSession(r.token, A.user);
+      $("#pcur").value = $("#pnew").value = "";
+      $("#pwerr").textContent = "";
+      toast("Password changed. Other devices were signed out.");
+    };
+    $("#delform").onsubmit = async (e) => {
+      e.preventDefault();
+      const btn = $("#delgo");
+      if (!btn.dataset.armed) {
+        btn.dataset.armed = "1";
+        btn.textContent = "Tap again to delete forever";
+        return;
+      }
+      btn.disabled = true;
+      const r = await acctApi("/api/me/delete", { password: val("#dpw") });
+      btn.disabled = false;
+      if (!r.ok) {
+        delete btn.dataset.armed;
+        btn.textContent = "Delete my account";
+        return ($("#delerr").textContent = r.error || "Couldn't delete your account.");
+      }
+      signOutLocal();
+      toast("Your account was deleted.");
+      closeAccount();
+    };
+  }
+  const ordinal = (n) => n + (["th", "st", "nd", "rd"][((n % 100) - 20) % 10] || ["th", "st", "nd", "rd"][n % 100] || "th");
+
+  function renderAccount() {
+    ({ signin: renderSignin, signup: renderSignup, recovery: renderRecovery, reset: renderReset, profile: renderProfile }[A.view] || renderSignin)();
   }
 
   // ---------- "waking up" overlay (free servers nap when nobody's playing) ----------
@@ -1180,6 +1671,7 @@
     wakeTimer = setTimeout(() => { if (!opened && ws === sock) wake.show(); }, 2500);
     sock.onopen = () => {
       opened = true;
+      if (A.token) sock.send(JSON.stringify({ type: "auth", token: A.token }));
       retries = 0;
       clearTimeout(wakeTimer);
       wake.hide();
@@ -1352,6 +1844,11 @@
   // ---------- screens ----------
   function render() {
     clearTimeout(revealTimer);
+    if (!S && !TV && A.view) {
+      renderAccount();
+      wireMute();
+      return;
+    }
     if (!S && !TV && D.view) {
       ({ play: renderDailyPlay, results: renderDailyResults, tut: renderDailyTut, archive: renderArchive }[D.view] || renderDailyPlay)();
       wireMute();
@@ -1371,6 +1868,7 @@
 
   function renderHome() {
     app.innerHTML = `
+      <div class="acctbar">${acctChip()}</div>
       <div class="logo">FIB<span>ILLION</span></div>
       <p class="tagline">One answer is true. The rest are lies.</p>
       ${fibby(true)}
@@ -1403,6 +1901,7 @@
     };
     $("#create").onclick = () => { if (!needName()) go({ type: "create", name: nameEl.value }); };
     wireDailyCard();
+    wireAcctChip();
     $("#join").onclick = () => {
       if (needName()) return;
       if (joinCode.length !== 4) return toast("Case codes are 4 letters.");
@@ -1413,6 +1912,7 @@
   }
 
   function wireDailyCard() {
+    if ($("#dsave")) $("#dsave").onclick = () => openAccount("signin");
     $("#daily").onclick = () => openDaily();
     $("#dhow").onclick = () => { D.tutHome = true; D.view = "tut"; render(); window.scrollTo(0, 0); };
     $("#dpast").onclick = openArchive;
@@ -1830,6 +2330,7 @@
         ${scoreboard(false, true)}
       </div>
       ${TV ? `<p class="muted center">The host can reopen the case from their phone.</p>` : S.host ? `<button id="again">Reopen the case</button>` : `<p class="muted center">Waiting for the host…</p>`}
+      ${TV ? "" : `<p class="muted small center">${A.user ? `✓ This game was saved to ${esc(A.user.username)}'s detective file.` : "Sign in from the home screen to save your party games to a profile."}</p>`}
       ${TV ? "" : `<div class="footer-link"><button class="ghost" id="leave">Leave case</button></div>`}`;
     if ($("#again")) $("#again").onclick = () => send({ type: "lobby" });
     if ($("#leave")) $("#leave").onclick = leave;
@@ -1960,6 +2461,7 @@
     if (saved && saved.code && saved.pid) connect(() => send({ type: "rejoin", code: saved.code, pid: saved.pid }));
   }
   render();
+  if (!TV && A.token) syncCases();
   // start fetching the case files right away; this also wakes a sleeping server before anyone taps
   if (!TV)
     loadBank()

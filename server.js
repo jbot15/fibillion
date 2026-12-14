@@ -8,6 +8,7 @@ const os = require("os");
 const { WebSocketServer } = require("ws");
 const PACKS = require("./prompts");
 const dailyStats = require("./stats");
+const accounts = require("./accounts");
 const { isBad } = require("./wordfilter");
 
 const PORT = Number(process.env.PORT) || 3000;
@@ -154,6 +155,8 @@ function addPlayer(room, name, ws) {
     score: 0,
     connected: true,
     color: COLORS.find((c) => !everUsed.has(c)) || COLORS.find((c) => !used.has(c)) || pick(COLORS),
+    userId: null, // set when the player is signed in to an account
+    g: newGameStats(),
   };
   room.players.set(id, p);
   room.order.push(id);
@@ -212,6 +215,9 @@ function cleanCustom(list) {
   return { prompts: out };
 }
 
+// per-game numbers saved to signed-in players' profiles
+const newGameStats = () => ({ fooled: 0, truths: 0, bestLie: null, bestVotes: 0 });
+
 // ---------- game flow ----------
 function startGame(room, rounds) {
   const pool = shuffle(poolFor(room));
@@ -220,7 +226,10 @@ function startGame(room, rounds) {
   room.lightningRound = room.lightning && room.totalRounds >= 3 ? Math.floor(room.totalRounds / 2) + 1 : 0;
   room.deck = pool.slice(0, room.totalRounds);
   room.round = 0;
-  for (const p of room.players.values()) p.score = 0;
+  for (const p of room.players.values()) {
+    p.score = 0;
+    p.g = newGameStats();
+  }
   nextRound(room);
 }
 
@@ -271,11 +280,30 @@ function scoreRound(room) {
   const truth = c.options.find((o) => o.author === null);
   const truthVotes = truth ? votesFor(truth) : 0;
 
+  const gs = (pid) => {
+    const p = room.players.get(pid);
+    if (p && !p.g) p.g = newGameStats();
+    return p ? p.g : null;
+  };
   for (const [voter, optId] of c.votes) {
     const opt = c.options.find((o) => o.id === optId);
     if (!opt) continue;
-    if (opt.author === null) add(voter, POINTS.foundTruth);
-    else if (opt.author !== voter) add(opt.author, POINTS.perFooled);
+    if (opt.author === null) {
+      add(voter, POINTS.foundTruth);
+      if (gs(voter)) gs(voter).truths++;
+    } else if (opt.author !== voter) {
+      add(opt.author, POINTS.perFooled);
+      if (gs(opt.author)) gs(opt.author).fooled++;
+    }
+  }
+  for (const o of c.options) {
+    if (o.author === null) continue;
+    const v = votesFor(o);
+    const g = gs(o.author);
+    if (g && v > 0 && v >= g.bestVotes) {
+      g.bestVotes = v;
+      g.bestLie = o.text;
+    }
   }
 
   const lies = c.options.filter((o) => o.author !== null).map((o) => ({ o, v: votesFor(o) }));
@@ -324,6 +352,20 @@ function toReveal(room) {
 function endGame(room) {
   setPhase(room, "final", 0);
   broadcast(room);
+  saveGameRecords(room);
+}
+// one record per signed-in player, for their profile
+function saveGameRecords(room) {
+  const list = [...room.players.values()];
+  if (list.length < MIN_PLAYERS) return;
+  for (const p of list) {
+    if (!p.userId) continue;
+    const place = 1 + list.filter((x) => x.score > p.score).length;
+    const g = p.g || newGameStats();
+    accounts
+      .addParty(p.userId, { players: list.length, place, score: p.score, rounds: room.totalRounds, fooled: g.fooled, truths: g.truths, bestLie: g.bestLie, bestVotes: g.bestVotes })
+      .catch((e) => console.error("Could not save party record:", e.message));
+  }
 }
 
 function backToLobby(room) {
@@ -475,6 +517,149 @@ function serveIndex(req, res) {
   });
 }
 
+// ---------- accounts ----------
+const todayCase = () => Math.floor((Date.now() - Date.UTC(2026, 11, 13)) / 86400000) + 1;
+const clientIp = (req) => String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",")[0].trim();
+const bearer = (req) => {
+  const m = String(req.headers.authorization || "").match(/^Bearer ([A-Za-z0-9_-]{20,100})$/);
+  return m ? m[1] : null;
+};
+// slow down password guessing: per IP and per username, 10 tries per 15 minutes
+const tries = new Map();
+function tooManyTries(...keys) {
+  const now = Date.now();
+  let blocked = false;
+  for (const k of keys) {
+    const list = (tries.get(k) || []).filter((t) => now - t < 15 * 60 * 1000);
+    if (list.length >= 10) blocked = true;
+    tries.set(k, list);
+  }
+  return blocked;
+}
+function countTry(...keys) {
+  for (const k of keys) tries.get(k).push(Date.now());
+}
+setInterval(() => {
+  const now = Date.now();
+  for (const [k, list] of tries) if (!list.some((t) => now - t < 15 * 60 * 1000)) tries.delete(k);
+}, 10 * 60 * 1000);
+const signups = new Map(); // ip -> times (stop one person making hundreds of accounts)
+
+async function handleAccountApi(req, res, url) {
+  const ip = clientIp(req);
+  const body = async () => {
+    try {
+      const b = JSON.parse(await readBody(req, 64 * 1024));
+      return b && typeof b === "object" ? b : {};
+    } catch {
+      return {};
+    }
+  };
+  const fail = (code, msg) => sendJson(res, code, { ok: false, error: msg });
+
+  if (url === "/api/signup" && req.method === "POST") {
+    const b = await body();
+    const username = String(b.username || "").trim();
+    const password = String(b.password || "");
+    if (!accounts.USERNAME_RE.test(username)) return fail(400, "Usernames are 3 to 16 letters, numbers, or underscores.");
+    if (isBad(username)) return fail(400, "Pick a different username.");
+    if (password.length < 6) return fail(400, "Use at least 6 characters for your password.");
+    if (password.length > 200) return fail(400, "That password is too long.");
+    const now = Date.now();
+    const recent = (signups.get(ip) || []).filter((t) => now - t < 60 * 60 * 1000);
+    if (recent.length >= 5) return fail(429, "Too many new accounts from here. Try again later.");
+    const r = await accounts.createUser(username, password);
+    if (r.taken) return fail(409, "That username is taken.");
+    recent.push(now);
+    signups.set(ip, recent);
+    const token = await accounts.startSession(r.user.id);
+    return sendJson(res, 200, { ok: true, token, user: accounts.publicUser(r.user), recovery: r.recovery });
+  }
+
+  if (url === "/api/login" && req.method === "POST") {
+    const b = await body();
+    const username = String(b.username || "").trim();
+    const password = String(b.password || "");
+    const key = "u:" + username.toLowerCase();
+    if (tooManyTries("ip:" + ip, key)) return fail(429, "Too many tries. Wait 15 minutes and try again.");
+    const user = username && (await accounts.findUser(username));
+    const ok = await accounts.checkSecret(password, user ? user.pass_hash : accounts.DUMMY_HASH);
+    if (!user || !ok) {
+      countTry("ip:" + ip, key);
+      return fail(401, "Wrong username or password.");
+    }
+    const token = await accounts.startSession(user.id);
+    return sendJson(res, 200, { ok: true, token, user: accounts.publicUser(user) });
+  }
+
+  if (url === "/api/reset" && req.method === "POST") {
+    const b = await body();
+    const username = String(b.username || "").trim();
+    const password = String(b.password || "");
+    const key = "u:" + username.toLowerCase();
+    if (tooManyTries("ip:" + ip, key)) return fail(429, "Too many tries. Wait 15 minutes and try again.");
+    if (password.length < 6) return fail(400, "Use at least 6 characters for your new password.");
+    if (password.length > 200) return fail(400, "That password is too long.");
+    const user = username && (await accounts.findUser(username));
+    const ok = await accounts.checkSecret(accounts.normCode(b.recovery), user ? user.rec_hash : accounts.DUMMY_HASH);
+    if (!user || !ok) {
+      countTry("ip:" + ip, key);
+      return fail(401, "That username and recovery code don't match.");
+    }
+    // a used recovery code is replaced, and every other device is signed out
+    const recovery = accounts.newRecoveryCode();
+    await accounts.setSecrets(user.id, { password, recovery });
+    await accounts.endAllSessions(user.id);
+    const token = await accounts.startSession(user.id);
+    return sendJson(res, 200, { ok: true, token, user: accounts.publicUser(user), recovery });
+  }
+
+  // everything below needs a signed-in player
+  const token = bearer(req);
+  const user = token && (await accounts.userForToken(token));
+  if (!user) return fail(401, "Please sign in again.");
+
+  if (url === "/api/logout" && req.method === "POST") {
+    await accounts.endSession(token);
+    return sendJson(res, 200, { ok: true });
+  }
+  if (url === "/api/me" && req.method === "GET") {
+    return sendJson(res, 200, { ok: true, user: accounts.publicUser(user), daily: await accounts.getDaily(user.id) });
+  }
+  if (url === "/api/me/sync" && req.method === "POST") {
+    const b = await body();
+    const daily = await accounts.syncDaily(user.id, b.cases, todayCase() + 1);
+    return sendJson(res, 200, { ok: true, user: accounts.publicUser(user), daily });
+  }
+  if (url === "/api/me/profile" && req.method === "GET") {
+    return sendJson(res, 200, { ok: true, user: accounts.publicUser(user), daily: await accounts.getDaily(user.id), party: await accounts.partySummary(user.id) });
+  }
+  if (url === "/api/me/password" && req.method === "POST") {
+    const b = await body();
+    if (tooManyTries("ip:" + ip, "u:" + user.uname)) return fail(429, "Too many tries. Wait 15 minutes and try again.");
+    if (!(await accounts.checkSecret(String(b.current || ""), user.pass_hash))) {
+      countTry("ip:" + ip, "u:" + user.uname);
+      return fail(401, "Your current password isn't right.");
+    }
+    const password = String(b.password || "");
+    if (password.length < 6 || password.length > 200) return fail(400, "Use at least 6 characters for your new password.");
+    await accounts.setSecrets(user.id, { password });
+    await accounts.endAllSessions(user.id);
+    return sendJson(res, 200, { ok: true, token: await accounts.startSession(user.id) });
+  }
+  if (url === "/api/me/delete" && req.method === "POST") {
+    const b = await body();
+    if (tooManyTries("ip:" + ip, "u:" + user.uname)) return fail(429, "Too many tries. Wait 15 minutes and try again.");
+    if (!(await accounts.checkSecret(String(b.password || ""), user.pass_hash))) {
+      countTry("ip:" + ip, "u:" + user.uname);
+      return fail(401, "That password isn't right.");
+    }
+    await accounts.deleteUser(user.id);
+    return sendJson(res, 200, { ok: true });
+  }
+  return fail(404, "Not found.");
+}
+
 const server = http.createServer(async (req, res) => {
   let url;
   try {
@@ -482,7 +667,15 @@ const server = http.createServer(async (req, res) => {
   } catch {
     return res.writeHead(400).end();
   }
-  if (url === "/healthz") return sendJson(res, 200, { ok: true, rooms: rooms.size, stats: dailyStats.backend });
+  if (url === "/healthz") return sendJson(res, 200, { ok: true, rooms: rooms.size, stats: dailyStats.backend, accounts: accounts.backend });
+  if (/^\/api\/(signup|login|logout|reset|me)(\/|$)/.test(url)) {
+    try {
+      return await handleAccountApi(req, res, url);
+    } catch (e) {
+      console.error("Account error:", e && e.message);
+      return sendJson(res, 500, { ok: false, error: "Something went wrong. Try again in a moment." });
+    }
+  }
 
   // Daily Case results: POST /api/daily  {n, client, picks, score}   GET /api/daily/123
   if (url === "/api/daily" && req.method === "POST") {
@@ -550,6 +743,7 @@ wss.on("connection", (ws) => {
   let room = null;
   let me = null; // player (phones)
   let isScreen = false;
+  let wsUser = null; // account id for this connection, if signed in
   const err = (msg) => send(ws, { type: "error", msg });
 
   ws.on("error", () => {}); // a broken connection must never take the server down
@@ -569,6 +763,22 @@ wss.on("connection", (ws) => {
   });
 
   function handleMessage(m) {
+    // link this connection to an account (sent right after connecting, and after signing in/out)
+    if (m.type === "auth") {
+      if (!m.token) {
+        wsUser = null;
+        if (me) me.userId = null;
+        return;
+      }
+      accounts
+        .userForToken(String(m.token))
+        .then((u) => {
+          wsUser = u ? u.id : null;
+          if (me && me.ws === ws) me.userId = wsUser;
+        })
+        .catch(() => {});
+      return;
+    }
 
     // ----- TV screens -----
     if (m.type === "createScreen" || m.type === "watch") {
@@ -587,6 +797,7 @@ wss.on("connection", (ws) => {
     if (m.type === "create") {
       room = newRoom();
       me = addPlayer(room, m.name, ws);
+      me.userId = wsUser;
       send(ws, { type: "joined", code: room.code, pid: me.id });
       return broadcast(room);
     }
@@ -602,6 +813,7 @@ wss.on("connection", (ws) => {
         if (m.name && m.type === "join") existing.name = cleanName(m.name);
         room = r;
         me = existing;
+        if (wsUser) me.userId = wsUser;
         fixHost(room);
         send(ws, { type: "joined", code: room.code, pid: me.id });
         return broadcast(room);
@@ -614,6 +826,7 @@ wss.on("connection", (ws) => {
         ghost.connected = true;
         room = r;
         me = ghost;
+        if (wsUser) me.userId = wsUser;
         fixHost(room);
         send(ws, { type: "joined", code: room.code, pid: me.id });
         return broadcast(room);
@@ -623,6 +836,7 @@ wss.on("connection", (ws) => {
       if (taken) return err("Someone in that case already has that name.");
       room = r;
       me = addPlayer(room, m.name, ws);
+      me.userId = wsUser;
       send(ws, { type: "joined", code: room.code, pid: me.id });
       return broadcast(room);
     }
