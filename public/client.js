@@ -566,23 +566,8 @@
     const day = new Date(d.getFullYear(), d.getMonth(), d.getDate());
     return Math.round((day - DAILY_EPOCH) / 86400000) + 1;
   }
-  function rngFrom(seed) {
-    let t = seed >>> 0;
-    return () => {
-      t += 0x6d2b79f5;
-      let r = Math.imul(t ^ (t >>> 15), 1 | t);
-      r ^= r + Math.imul(r ^ (r >>> 7), 61 | r);
-      return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
-    };
-  }
-  function seededShuffle(arr, rnd) {
-    const a = arr.slice();
-    for (let i = a.length - 1; i > 0; i--) {
-      const j = Math.floor(rnd() * (i + 1));
-      [a[i], a[j]] = [a[j], a[i]];
-    }
-    return a;
-  }
+  // seeded randomness + the case builder live in cases.js (shared with the server)
+  const { rngFrom, seededShuffle, normKey, buildQuestion } = window.FibCases;
 
   let bank = null;
   let bankLoading = null;
@@ -606,44 +591,8 @@
     return bankLoading;
   }
 
-  // Difficulty curve: how many WELL-KNOWN real answers each question shows (the rest are deep cuts).
-  // Early questions are warm-ups you can narrow down; the last ones are mostly deep cuts.
-  const KNOWN_PER_Q = [3, 3, 2, 2, 2, 1, 1];
-  const normKey = (s) => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]/g, "");
-
-  function buildCase(n) {
-    const perCycle = Math.floor(bank.length / PER_DAY);
-    const k = (((n - 1) % perCycle) + perCycle) % perCycle;
-    const cycle = Math.floor((n - 1) / perCycle);
-    const order = seededShuffle(bank.map((_, i) => i), rngFrom(7919 + cycle * 104729));
-    return order.slice(k * PER_DAY, k * PER_DAY + PER_DAY).map((bi, j) => buildQuestion(bank[bi], j, rngFrom(n * 1000 + j * 37 + 11)));
-  }
-  // question j of a case: well-known answers early, deep cuts later, one fake
-  function buildQuestion(q, j, rnd) {
-    {
-      const facts = q.facts || {};
-      const fake = q.fakes[Math.floor(rnd() * q.fakes.length)];
-      const picked = [];
-      const keys = [normKey(fake)];
-      // skip near-duplicates like "Lab" / "Labrador"
-      const clashes = (t) => { const a = normKey(t); return keys.some((b) => a === b || a.includes(b) || b.includes(a)); };
-      const take = (list, count) => {
-        for (const t of seededShuffle(list, rnd)) {
-          if (picked.length >= count) break;
-          if (clashes(t)) continue;
-          picked.push(t);
-          keys.push(normKey(t));
-        }
-      };
-      const wantKnown = Math.min(KNOWN_PER_Q[j] ?? 2, (q.easy || []).length);
-      take(q.easy || [], wantKnown);
-      take(q.real.filter((t) => facts[t]), picked.length + 1); // one deep cut that comes with a "wait, that's real?!" fact
-      take(q.real, 4);
-      if (picked.length < 4) take(q.easy || [], 4); // safety: always 4 real answers
-      const options = seededShuffle([...picked.map((t) => ({ t, fake: false, f: facts[t] || null })), { t: fake, fake: true }], rnd);
-      return { p: q.p, cat: q.cat, pack: q.pack, options };
-    }
-  }
+  // today's case (and every past one) comes from the locked schedule in cases.js
+  const buildCase = (n) => window.FibCases.buildCase(bank, n);
 
   // ---- Unlimited + Theme cases: 7 random prompts, favoring ones you haven't seen lately ----
   let extraBank = null;
@@ -789,7 +738,13 @@
       localStorage.removeItem("fib_stats");
     } catch {}
   })();
-  const currentStreak = (st, n) => (st.last >= n - 1 ? st.streak : 0);
+  const currentStreak = (st) => st.streak; // already counts streak savers, as of today
+  // streak savers you can hold: 2, or 3 with Unlimited
+  const maxSavers = () => (typeof A !== "undefined" && A.user && A.user.unlimited ? 3 : 2);
+  const saverLine = (st) =>
+    st.streak
+      ? `${ART.icon("ice", "saver")}${st.savers ? `${st.savers} streak saver${st.savers === 1 ? "" : "s"}` : `Streak saver in ${FibProgress.SAVER_EVERY - (st.streak % FibProgress.SAVER_EVERY)} day${FibProgress.SAVER_EVERY - (st.streak % FibProgress.SAVER_EVERY) === 1 ? "" : "s"}`}`
+      : "";
   const caseScore = (qs, picks) => picks.reduce((s, pick, i) => s + (qs[i] && qs[i].options[pick] && qs[i].options[pick].fake ? 1 : 0), 0);
 
   // ---- everyone's results (anonymous) ----
@@ -1295,6 +1250,11 @@
     toast("Image saved. Post it to your story!");
   }
 
+  function detailsOpen() {
+    const saved = localStorage.getItem("fib_details");
+    if (saved === "1" || saved === "0") return saved === "1";
+    return window.matchMedia("(min-width: 960px)").matches;
+  }
   function renderDailyResults() {
     const daily = D.mode === "daily";
     const score = caseScore(D.qs, D.prog.picks);
@@ -1343,10 +1303,9 @@
           ${daily ? `<button id="shareimg" class="alt">Share image</button>` : ""}
         </div>
         ${daily ? `<button class="ghost chbtn" id="challenge">Challenge a friend to this case</button>` : ""}
-        ${sharePreview()}
         ${daily && !D.archive ? `<p class="muted">Next case in <b id="countdown">--:--:--</b></p>` : ""}
       </div>
-      <div class="resbtns mlast">
+      <div class="resbtns">
       ${
         daily
           ? `<div class="morebtns">
@@ -1367,6 +1326,18 @@
       <div class="dsk-r">
       ${daily && A.user ? `<div class="card" id="friendsToday"><h2>FRIENDS ON THIS CASE</h2><p class="muted">Loading…</p></div>` : ""}
       ${
+        A.user
+          ? ""
+          : `<div class="card center savecard">
+              <h2>${daily ? "DON'T LOSE YOUR STREAK" : "KEEP YOUR XP"}</h2>
+              <p class="muted">Make a free account to keep your streak, rank and badges on any phone or computer. No email needed.</p>
+              <button id="mkacct">Create an account</button>
+              <button class="ghost" id="hasacct">I have an account</button>
+            </div>`
+      }
+      <details class="casedetails" id="casedetails" ${detailsOpen() ? "open" : ""}>
+        <summary><span>Case details</span><small>${daily && !D.archive ? "Your record, " : ""}the evidence board and your share card</small></summary>
+      ${
         !daily || D.archive
           ? ""
           : `<div class="card">
@@ -1377,6 +1348,7 @@
           <div><b>${st.best}</b><span>Best streak</span></div>
           <div><b>${perfect}</b><span>Perfect</span></div>
         </div>
+        ${streak ? `<p class="muted saverrow">${saverLine(st)}<span> · earn one every 7 days in a row; a missed day uses one instead of ending your streak</span></p>` : ""}
         <div class="dist">
           ${st.dist
             .map((v, s) => `<div class="drow ${s === score ? "me" : ""}"><span>${s}</span><div class="bar" style="width:${Math.max(6, (v / maxDist) * 100)}%">${v}</div></div>`)
@@ -1405,16 +1377,11 @@
             .join("")}
         </div>
       </div>
-      ${
-        A.user
-          ? ""
-          : `<div class="card center savecard">
-              <h2>${daily ? "DON'T LOSE YOUR STREAK" : "KEEP YOUR XP"}</h2>
-              <p class="muted">Make a free account to keep your streak, rank and badges on any phone or computer. No email needed.</p>
-              <button id="mkacct">Create an account</button>
-              <button class="ghost" id="hasacct">I have an account</button>
-            </div>`
-      }
+      <div class="card center sharecardbox">
+        <h2>YOUR SHARE CARD</h2>
+        ${sharePreview()}
+      </div>
+      </details>
       </div>
       </div>`;
     $("#share").onclick = share;
@@ -1431,6 +1398,11 @@
     if ($("#hasacct")) $("#hasacct").onclick = () => openAccount("signin", backToResults);
     if ($("#myfile")) $("#myfile").onclick = () => openAccount("profile", backToResults);
     if ($("#friendsToday")) loadFriendsToday(D.n, score, backToResults);
+    const det = $("#casedetails");
+    if (det) det.addEventListener("toggle", () => {
+      try { localStorage.setItem("fib_details", det.open ? "1" : "0"); } catch {}
+      if (det.open) requestAnimationFrame(drawString); // the evidence string needs the board on screen to measure it
+    });
     tick();
     drawString();
   }
@@ -1654,7 +1626,7 @@
         <div class="casenum">CASE #${n}</div>
         <p class="muted">7 prompts. Each has 4 real answers and <b>one fake</b>. Can you spot every lie?</p>
         <button id="daily">${done ? `See results · ${prog.score ?? "✓"}/${PER_DAY}` : started ? `Continue (${prog.picks.length}/${PER_DAY})` : "Start today's case"}</button>
-        ${streak ? `<p class="muted" style="margin:8px 0 0">${ART.icon("flame")}${streak}-day streak</p>` : ""}
+        ${streak ? `<p class="muted streakline">${ART.icon("flame")}${streak}-day streak</p><p class="muted saverline" title="Play 7 days in a row to earn a streak saver. If you miss a day, it keeps your streak alive.">${saverLine(st)}</p>` : ""}
         ${timerToggle()}
         <div class="dlinks"><button class="ghost" id="dhow">How it works</button><button class="ghost" id="dpast">Past cases</button><button class="ghost" id="dmore">Unlimited &amp; themes</button></div>
         ${A.user ? "" : `<p class="muted small savehint"><button class="linkish" id="dsave">Sign in</button> to keep your streak on every device.</p>`}
@@ -1674,7 +1646,7 @@
   // ---- rank + badges (same rules as the server, in progress.js) ----
   function myProgress() {
     const runs = A.user && A.serverRuns ? [...A.serverRuns, ...localRuns().filter((r) => !r.synced)] : localRuns();
-    return FibProgress.compute({ daily: allCases(), runs, party: A.user ? A.partyRows || [] : [], friends: A.user ? A.friendCount || 0 : 0 });
+    return FibProgress.compute({ daily: allCases(), runs, party: A.user ? A.partyRows || [] : [], friends: A.user ? A.friendCount || 0 : 0, maxSavers: maxSavers() });
   }
   const badgeInfo = (id) => FibProgress.BADGES.find((b) => b.id === id);
   // promotion + new badges, one toast at a time
@@ -2026,18 +1998,19 @@
       .map(([n, e]) => ({ n: +n, e }))
       .filter(({ e }) => e && e.live && (e.picks || []).length >= PER_DAY && Number.isInteger(e.score))
       .sort((a, b) => a.n - b.n);
-    const st = { played: live.length, streak: 0, best: 0, last: 0, dist: [0, 0, 0, 0, 0, 0, 0, 0], total: 0, top: 0 };
-    let run = 0, prev = -1;
-    for (const { n, e } of live) {
-      run = n === prev + 1 ? run + 1 : 1;
-      prev = n;
-      st.best = Math.max(st.best, run);
+    const st = { played: live.length, streak: 0, best: 0, last: 0, dist: [0, 0, 0, 0, 0, 0, 0, 0], total: 0, top: 0, savers: 0, saved: [] };
+    for (const { e } of live) {
       st.dist[e.score]++;
       st.total += e.score;
       st.top = Math.max(st.top, e.score);
     }
-    st.streak = run;
-    st.last = prev > 0 ? prev : 0;
+    // streak + streak savers (shared rules in progress.js): a missed day uses a saver instead of ending the streak
+    const info = FibProgress.streakInfo(live.map(({ n }) => n), caseNumber(), maxSavers());
+    st.streak = info.streak;
+    st.best = info.best;
+    st.savers = info.savers;
+    st.saved = info.saved;
+    st.last = live.length ? live[live.length - 1].n : 0;
     return st;
   }
   const FIB_COLORS = ["#e4572e", "#f2c14e", "#4caf50", "#3a86ff", "#9b5de5", "#ff8c42", "#17bebb", "#f15bb5", "#8ac926", "#b08968", "#5c6bc0", "#90a4ae"];
@@ -2108,6 +2081,7 @@
           <div><b>${st.dist[7]}</b><span>Perfect</span></div>
           <div><b>${avg}</b><span>Avg score</span></div>
         </div>
+        <p class="muted saverrow">${ART.icon("ice", "saver")}Streak savers: <b>${st.savers}</b> of ${maxSavers()} · earn one every 7 days in a row. A missed day uses one instead of ending your streak.${maxSavers() > 2 ? " (Unlimited lets you hold 3.)" : ""}</p>
         <label style="margin-top:14px">Last 14 cases</label>
         <div class="chart">${days.join("")}</div>
         <p class="muted small left legend"><i class="lg live"></i>Played on the day <i class="lg late"></i>Played later</p>
@@ -2385,6 +2359,7 @@
         <ul class="pwlist">
           <li><b>Unlimited cases</b> whenever you want, as many as you want</li>
           <li><b>Every theme, over and over</b>, including Holiday &amp; Winter</li>
+          <li>Hold <b>3 streak savers</b> instead of 2</li>
           <li>Rank up faster and chase the Night Shift and Marathon badges</li>
           <li>Supports a small indie game</li>
         </ul>
@@ -2486,7 +2461,7 @@
         ${
           hasUnlimited()
             ? `<div class="owned">✓ <b>Fibillion Unlimited</b> is unlocked. Thanks for supporting the game!</div>`
-            : `<div class="srow"><span><b>Fibillion Unlimited</b><br><span class="muted small">Endless cases and every theme as often as you like. $5, one time.</span></span></div>
+            : `<div class="srow"><span><b>Fibillion Unlimited</b><br><span class="muted small">Endless cases, every theme as often as you like, and an extra streak saver. $5, one time.</span></span></div>
                <button id="s_buy">Unlock Unlimited · $5</button>
                <p class="muted small left">Free theme cases left: ${freeLeft.length ? freeLeft.map((id) => ART.theme(id, 26, "mini")).join("") : "none"}</p>`
         }
@@ -2746,7 +2721,18 @@
     tick();
   }
 
+  // tell the player once when a streak saver covered a day they missed
+  function noteSavedStreak() {
+    const st = loadStats();
+    const last = st.saved[st.saved.length - 1];
+    if (!st.streak || !last || last < caseNumber() - 3) return;
+    if (Number(localStorage.getItem("fib_saver_seen") || 0) >= last) return;
+    localStorage.setItem("fib_saver_seen", String(last));
+    setTimeout(() => toast(`Streak saved! A streak saver covered Case #${last}. Your ${st.streak}-day streak is still going.`, ART.icon("ice")), 600);
+  }
+
   function renderHome() {
+    noteSavedStreak();
     app.innerHTML = `
       <div class="acctbar">${acctChip()}</div>
       <div class="dsk home-dsk">
@@ -3350,6 +3336,27 @@
   }
   render();
   if (!TV && A.token) syncCases();
+  // ---- new version? ----
+  // After a push, a tab that has been open a while quietly reloads the next time it's on a calm screen
+  // (home, settings...), never in the middle of a case or a party game.
+  (function watchForUpdates() {
+    const meta = document.querySelector('meta[name="fib-version"]');
+    const mine = meta && meta.content;
+    if (!mine || TV) return;
+    let newer = false;
+    const calm = () => !S && !A.view && (!D.view || D.view === "themes" || D.view === "archive");
+    const check = async () => {
+      if (newer) return calm() && location.reload();
+      try {
+        const r = await fetch("/api/version", { cache: "no-store" });
+        const j = await r.json();
+        if (j.v && j.v !== mine) { newer = true; if (calm()) location.reload(); }
+      } catch {}
+    };
+    setInterval(check, 5 * 60 * 1000);
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") check(); });
+  })();
+
   // the little ⓘ next to the crowd stats
   document.addEventListener("click", (e) => {
     const b = e.target.closest && e.target.closest(".infobtn");

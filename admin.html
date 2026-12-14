@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Fibillion · Case Room</title>
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root { --paper: #f4ecd6; --paper-2: #fbf6e8; --ink: #1f1b16; --soft: #6b6257; --red: #c8322b; --green: #2f7d4a; --type: "Special Elite", monospace; --body: "Courier Prime", monospace; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--body);
+      background-image: linear-gradient(rgba(70,100,130,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(70,100,130,.08) 1px, transparent 1px); background-size: 24px 24px; }
+    main { max-width: 1100px; margin: 0 auto; padding: 24px 18px 60px; }
+    h1 { font-family: var(--type); font-size: 34px; margin: 0; letter-spacing: 2px; }
+    h1 span { color: var(--red); }
+    h2 { font-family: var(--type); font-size: 15px; letter-spacing: 2px; margin: 0 0 12px; padding-bottom: 6px; border-bottom: 2px dashed var(--ink); }
+    .sub { color: var(--soft); margin: 4px 0 22px; }
+    .card { background: var(--paper-2); border: 2px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); padding: 16px 18px; margin-bottom: 20px; }
+    .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .tile { background: #fff; border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); padding: 12px 14px; }
+    .tile b { display: block; font-family: var(--type); font-size: 30px; line-height: 1.1; }
+    .tile span { font-size: 12px; color: var(--soft); text-transform: uppercase; letter-spacing: 1px; }
+    .tile.red b { color: var(--red); }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } }
+    .bars { display: flex; align-items: flex-end; gap: 3px; height: 130px; padding-top: 8px; }
+    .bars i { flex: 1; background: var(--ink); min-height: 2px; position: relative; }
+    .bars i.today { background: var(--red); }
+    .bars i:hover::after { content: attr(data-tip); position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; font-style: normal; font-size: 11px; padding: 3px 6px; white-space: nowrap; margin-bottom: 4px; z-index: 2; }
+    .axis { display: flex; justify-content: space-between; font-size: 11px; color: var(--soft); margin-top: 4px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th { text-align: left; font-family: var(--type); font-weight: normal; font-size: 12px; letter-spacing: 1px; color: var(--soft); border-bottom: 2px solid var(--ink); padding: 6px 6px; }
+    td { padding: 7px 6px; border-bottom: 1px dashed #c9bfa8; vertical-align: top; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .fake { color: var(--red); font-weight: bold; }
+    .muted { color: var(--soft); }
+    form { max-width: 360px; margin: 60px auto; }
+    input { width: 100%; font: inherit; font-size: 18px; padding: 12px; border: 2px solid var(--ink); background: #fff; margin: 10px 0; }
+    button { font-family: var(--type); font-size: 17px; letter-spacing: 1px; background: var(--red); color: #fff; border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); padding: 12px 18px; cursor: pointer; width: 100%; }
+    button.small { width: auto; font-size: 13px; padding: 6px 12px; background: #fff; color: var(--ink); box-shadow: 2px 2px 0 var(--ink); }
+    .err { color: var(--red); min-height: 1.2em; }
+    .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+    .warn { background: #fff3d1; border-color: #b07a12; box-shadow: 5px 5px 0 #b07a12; }
+  </style>
+</head>
+<body>
+<main id="root"></main>
+<script>
+(function () {
+  const root = document.getElementById("root");
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const money = (c) => "$" + (c / 100).toFixed(2);
+  const EPOCH = new Date(2026, 11, 13);
+  const caseDate = (n) => { const d = new Date(EPOCH); d.setDate(d.getDate() + n - 1); return d; };
+  const short = (d) => d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+
+  function login(msg) {
+    root.innerHTML = `
+      <form id="f">
+        <h1>FIB<span>ILLION</span></h1>
+        <p class="sub">Case Room: owner stats</p>
+        <input id="pw" type="password" placeholder="Admin password" autocomplete="current-password" autofocus />
+        <div class="err">${esc(msg || "")}</div>
+        <button>Open the files</button>
+      </form>`;
+    document.getElementById("f").onsubmit = (e) => { e.preventDefault(); load(document.getElementById("pw").value); };
+  }
+
+  async function load(pw) {
+    let r;
+    try {
+      r = await fetch("/api/admin/stats", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ password: pw }) });
+      r = await r.json();
+    } catch { return login("Couldn't reach the server."); }
+    if (!r.ok) { sessionStorage.removeItem("fib_admin"); return login(r.error || "Something went wrong."); }
+    sessionStorage.setItem("fib_admin", pw);
+    show(r, pw);
+  }
+
+  function bars(series, todayKey) {
+    const max = Math.max(1, ...series.map((s) => s.v));
+    return `<div class="bars">${series.map((s) => `<i class="${s.k === todayKey ? "today" : ""}" style="height:${Math.max(2, (s.v / max) * 100)}%" data-tip="${esc(s.label)}: ${s.v}"></i>`).join("")}</div>
+      <div class="axis"><span>${esc(series[0] ? series[0].label : "")}</span><span>max ${max}</span><span>${esc(series.length ? series[series.length - 1].label : "")}</span></div>`;
+  }
+  const daySeries = (obj) => Object.entries(obj).map(([k, v]) => ({ k, v, label: short(new Date(k + "T12:00:00")) }));
+
+  function show(d, pw) {
+    const a = d.accounts;
+    const todayCase = d.cases.find((c) => c.n === d.today) || { players: 0 };
+    const last7 = d.cases.slice(0, 7).reduce((s, c) => s + c.players, 0);
+    const caseSeries = d.cases.slice().reverse().map((c) => ({ k: c.n, v: c.players, label: `#${c.n} ${short(caseDate(c.n))}` }));
+    const freshDate = caseDate(d.prompts.freshUntilCase);
+    const runway = d.prompts.freshCasesLeft;
+    root.innerHTML = `
+      <div class="top">
+        <div><h1>FIB<span>ILLION</span> · Case Room</h1><p class="sub">Today is Case #${d.today} · real players only (practice bots are never counted here)</p></div>
+        <div><button class="small" id="refresh">Refresh</button> <button class="small" id="out">Lock</button></div>
+      </div>
+      ${runway <= 14 ? `<div class="card warn"><b>Heads up:</b> fresh Daily prompts run out in ${runway} day${runway === 1 ? "" : "s"} (after Case #${d.prompts.freshUntilCase}). Time to add a new batch.</div>` : ""}
+      <div class="tiles">
+        <div class="tile red"><b>${todayCase.players}</b><span>Played today's Daily</span></div>
+        <div class="tile"><b>${last7}</b><span>Daily plays, last 7 days</span></div>
+        <div class="tile"><b>${a.users}</b><span>Accounts</span></div>
+        <div class="tile"><b>${a.active7}</b><span>Accounts active this week</span></div>
+        <div class="tile"><b>${a.unlimited}</b><span>Unlimited owners</span></div>
+        <div class="tile red"><b>${money(a.revenueCents)}</b><span>${a.purchases} purchase${a.purchases === 1 ? "" : "s"}, all time</span></div>
+        <div class="tile"><b>${d.live.rooms}</b><span>Party rooms open now</span></div>
+        <div class="tile"><b>${runway}</b><span>Fresh Daily cases left (to ${short(freshDate)})</span></div>
+      </div>
+      <div class="card"><h2>DAILY PLAYERS PER CASE (LAST 30)</h2>${bars(caseSeries, d.today)}</div>
+      <div class="grid2">
+        <div class="card"><h2>NEW ACCOUNTS PER DAY</h2>${bars(daySeries(a.signups), new Date().toISOString().slice(0, 10))}</div>
+        <div class="card"><h2>UNLIMITED + THEME CASES PER DAY</h2>${bars(daySeries(a.runs), new Date().toISOString().slice(0, 10))}
+          <p class="muted" style="margin:8px 0 0;font-size:13px">Signed-in players only · all time: ${Object.entries(a.runKinds).map(([k, v]) => `${esc(k)} ${v}`).join(" · ") || "none yet"}</p></div>
+        <div class="card"><h2>PARTY GAMES PER DAY</h2>${bars(daySeries(a.party), new Date().toISOString().slice(0, 10))}<p class="muted" style="margin:8px 0 0;font-size:13px">Counts signed-in players' finished party games.</p></div>
+        <div class="card"><h2>PURCHASES PER DAY</h2>${bars(daySeries(a.purchasesByDay), new Date().toISOString().slice(0, 10))}</div>
+      </div>
+      <div class="grid2">
+        <div class="card"><h2>TRICKIEST FAKES (FEWEST CAUGHT)</h2>
+          ${d.trickiest.length ? `<table><tr><th>Case</th><th>Prompt / fake</th><th class="num">Caught</th></tr>${d.trickiest.map((q) => `<tr><td>#${q.n}.${q.i}</td><td>${esc(q.p)}<br><span class="fake">${esc(q.fake)}</span></td><td class="num">${q.caught}%<br><span class="muted">${q.players} pl.</span></td></tr>`).join("")}</table>` : `<p class="muted">Shows up once a case has 5+ real players.</p>`}
+        </div>
+        <div class="card"><h2>EASIEST FAKES (MOST CAUGHT)</h2>
+          ${d.easiest.length ? `<table><tr><th>Case</th><th>Prompt / fake</th><th class="num">Caught</th></tr>${d.easiest.map((q) => `<tr><td>#${q.n}.${q.i}</td><td>${esc(q.p)}<br><span class="fake">${esc(q.fake)}</span></td><td class="num">${q.caught}%</td></tr>`).join("")}</table>` : `<p class="muted">Shows up once a case has 5+ real players.</p>`}
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="card"><h2>RECENT PURCHASES</h2>
+          ${a.recentPurchases.length ? `<table><tr><th>When</th><th>Account</th><th class="num">Amount</th></tr>${a.recentPurchases.map((p) => `<tr><td>${esc(new Date(p.at).toLocaleString())}</td><td>${esc(p.username)}</td><td class="num">${money(p.amount)}</td></tr>`).join("")}</table>` : `<p class="muted">No purchases yet.</p>`}
+        </div>
+        <div class="card"><h2>DAILY CASES</h2>
+          <table><tr><th>Case</th><th>Date</th><th class="num">Players</th><th class="num">Avg</th><th class="num">7/7</th></tr>
+          ${d.cases.slice(0, 14).map((c) => `<tr><td>#${c.n}</td><td>${short(caseDate(c.n))}</td><td class="num">${c.players}</td><td class="num">${c.avg == null ? "–" : c.avg.toFixed(1)}</td><td class="num">${c.perfect}</td></tr>`).join("")}</table>
+        </div>
+      </div>
+      <p class="muted" style="font-size:13px">Daily prompt bank: ${d.prompts.daily} prompts · fresh cases through #${d.prompts.freshUntilCase} (${freshDate.toDateString()}).</p>`;
+    document.getElementById("refresh").onclick = () => load(pw);
+    document.getElementById("out").onclick = () => { sessionStorage.removeItem("fib_admin"); login(); };
+  }
+
+  const saved = sessionStorage.getItem("fib_admin");
+  saved ? load(saved) : login();
+})();
+</script>
+</body>
+</html>

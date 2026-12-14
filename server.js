@@ -67,9 +67,12 @@ for (const pack of PACKS) {
 // Case banks: every prompt with 4+ real answers and at least one fake, in a stable order.
 // The Daily schedule only uses packs marked for it (adding prompts there reshuffles everyone's cases);
 // other packs (like Holiday & Winter) are served separately for Themes and Unlimited.
+// The bank lists every original prompt first (batch 0, in its original order) and newer batches after,
+// so the Daily schedule in cases.js never changes for cases that already happened.
 const bankOf = (packs) =>
   JSON.stringify(
-    packs.flatMap((pack) =>
+    packs
+      .flatMap((pack) =>
       pack.prompts
         .filter((q) => q.fakes && q.fakes.length && q.deep.length >= 4)
         // real = deep cuts; easy = well-known real answers (short aliases dropped so they read well)
@@ -82,10 +85,16 @@ const bankOf = (packs) =>
           facts: q.facts || {},
           cat: pack.name,
           pack: pack.id,
+          ...(q.batch ? { b: q.batch } : {}),
         }))
     )
+      .map((q, i) => [q, i])
+      .sort((x, y) => (x[0].b || 0) - (y[0].b || 0) || x[1] - y[1])
+      .map(([q]) => q)
   );
 const DAILY_BANK = bankOf(PACKS.filter((p) => p.daily !== false));
+const FibCases = require("./public/cases.js");
+const DAILY_BANK_LIST = JSON.parse(DAILY_BANK);
 const EXTRA_BANK = bankOf(PACKS.filter((p) => p.daily === false));
 const PACK_INFO = PACKS.map((p) => ({ id: p.id, name: p.name, desc: p.desc, count: p.prompts.length }));
 
@@ -511,6 +520,19 @@ function readBody(req, limit = 4096) {
 
 // index.html gets the real site address filled in, so link previews (iMessage, Discord...) work
 let INDEX_HTML = null;
+// Every deploy gets a version stamp made from the front-end files. Pages ask for /client.js?v=<stamp>, so a
+// browser can never keep running an old copy after a push, and open tabs can check /api/version to reload.
+const VERSIONED = ["style.css", "avatars.js", "progress.js", "art.js", "cases.js", "client.js"];
+let ASSET_VERSION = "";
+function computeVersion() {
+  const h = require("crypto").createHash("sha1");
+  for (const f of VERSIONED) {
+    try { h.update(fs.readFileSync(path.join(PUBLIC, f))); } catch {}
+  }
+  ASSET_VERSION = h.digest("hex").slice(0, 10);
+  return ASSET_VERSION;
+}
+computeVersion();
 const escAttr = (t) => String(t).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 // challenge links (/?c=12&from=Jack) get their own preview: who sent it and what they scored
 async function challengePreview(req) {
@@ -549,7 +571,12 @@ function previewHtml(html, origin, p) {
 function serveIndex(req, res) {
   const send = async (html) => {
     const origin = originOf(req);
-    let out = html.toString().replace(/__ORIGIN__/g, origin);
+    const v = FAST ? computeVersion() : ASSET_VERSION;
+    let out = html
+      .toString()
+      .replace(/__ORIGIN__/g, origin)
+      .replace(/(src|href)="\/(style\.css|avatars\.js|progress\.js|art\.js|cases\.js|client\.js)"/g, `$1="/$2?v=${v}"`)
+      .replace("</head>", `  <meta name="fib-version" content="${v}" />\n</head>`);
     if (/[?&]c=/.test(req.url)) out = previewHtml(out, origin, await challengePreview(req));
     res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" });
     res.end(out);
@@ -849,6 +876,56 @@ async function handleAccountApi(req, res, url) {
   return fail(404, "Not found.");
 }
 
+// The owner's stats: needs ADMIN_PASSWORD (set in Render). Counts and totals only.
+async function adminStats(req, res) {
+  const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",")[0].trim();
+  const want = process.env.ADMIN_PASSWORD || "";
+  if (!want) return sendJson(res, 503, { ok: false, error: "Add ADMIN_PASSWORD in Render's Environment to turn this page on." });
+  if (tooManyTries("adm:" + ip)) return sendJson(res, 429, { ok: false, error: "Too many tries. Wait 15 minutes." });
+  let b = {};
+  try { b = JSON.parse(await readBody(req, 2000)); } catch {}
+  const h = (x) => crypto.createHash("sha256").update(String(x)).digest();
+  if (!crypto.timingSafeEqual(h(b.password || ""), h(want))) {
+    countTry("adm:" + ip);
+    return sendJson(res, 401, { ok: false, error: "Wrong password." });
+  }
+  try {
+    const today = todayCase();
+    const cases = [];
+    const questions = [];
+    for (let n = today; n >= Math.max(1, today - 29); n--) {
+      const st = await dailyStats.stats(n);
+      const avg = st.players ? st.dist.reduce((a, c, s2) => a + c * s2, 0) / st.players : null;
+      cases.push({ n, players: st.players, avg, perfect: st.dist[7] || 0 });
+      if (st.players >= 5) {
+        const qs = FibCases.buildCase(DAILY_BANK_LIST, n);
+        qs.forEach((q, i) => {
+          const row = st.perQ[i] || [];
+          const total = row.reduce((a, c) => a + c, 0);
+          const fk = q.options.findIndex((o) => o.fake);
+          if (total) questions.push({ n, i: i + 1, p: q.p, fake: q.options[fk].t, caught: Math.round((row[fk] / total) * 100), players: total });
+        });
+      }
+    }
+    questions.sort((a, b2) => a.caught - b2.caught);
+    const fresh = FibCases.freshCases(DAILY_BANK_LIST);
+    const summary = await accounts.adminSummary(30);
+    return sendJson(res, 200, {
+      ok: true,
+      today,
+      cases,
+      trickiest: questions.slice(0, 10),
+      easiest: questions.slice(-5).reverse(),
+      accounts: summary,
+      live: { rooms: rooms.size, connections: wss.clients.size },
+      prompts: { daily: DAILY_BANK_LIST.length, freshUntilCase: fresh, freshCasesLeft: Math.max(0, fresh - today) },
+    });
+  } catch (e) {
+    console.error("Admin stats error:", e && e.message);
+    return sendJson(res, 500, { ok: false, error: "Couldn't load stats: " + (e && e.message) });
+  }
+}
+
 const server = http.createServer(async (req, res) => {
   let url;
   try {
@@ -856,6 +933,7 @@ const server = http.createServer(async (req, res) => {
   } catch {
     return res.writeHead(400).end();
   }
+  if (url === "/api/version") return sendJson(res, 200, { v: FAST ? computeVersion() : ASSET_VERSION });
   if (url === "/healthz") return sendJson(res, 200, { ok: true, rooms: rooms.size, stats: dailyStats.backend, accounts: accounts.backend });
   if (url === "/api/stripe/webhook" && req.method === "POST") {
     let raw = "";
@@ -917,6 +995,12 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-cache" });
     return res.end(url === "/daily-bank.json" ? DAILY_BANK : EXTRA_BANK);
   }
+  // ---- owner's private stats page ----
+  if (url === "/admin") {
+    res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" });
+    return fs.createReadStream(path.join(__dirname, "admin.html")).pipe(res);
+  }
+  if (url === "/api/admin/stats" && req.method === "POST") return adminStats(req, res);
   if (url === "/" || url === "/index.html") return serveIndex(req, res);
   const file = path.normalize(path.join(PUBLIC, url));
   if (!file.startsWith(PUBLIC + path.sep)) return res.writeHead(403).end();
@@ -926,7 +1010,8 @@ const server = http.createServer(async (req, res) => {
     const ext = path.extname(file);
     res.writeHead(200, {
       "Content-Type": MIME[ext] || "application/octet-stream",
-      "Cache-Control": ext === ".png" ? "public, max-age=86400" : "no-cache",
+      // versioned files (?v=stamp) never change, so browsers may keep them; everything else is checked every time
+      "Cache-Control": /[?&]v=[0-9a-f]{6,}/.test(req.url) && VERSIONED.includes(path.basename(file)) ? "public, max-age=31536000, immutable" : ext === ".png" ? "public, max-age=86400" : "no-cache",
     });
     res.end(data);
   });

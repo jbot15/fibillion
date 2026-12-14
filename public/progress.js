@@ -53,21 +53,61 @@
     return { level: i + 1, name: cur.name, next: next ? next.name : null, nextXp: next ? next.xp : null, curXp: cur.xp, pct };
   }
 
+  // ---- streaks + streak savers ----
+  // Play 7 Daily Cases in a row (on their own day) and you earn a streak saver; you can hold 2 (3 with Unlimited).
+  // Miss a day and a saver covers it automatically, so the streak keeps going. No saver left: the streak ends.
+  // Today never counts as missed: you still have time to play it.
+  //   played: case numbers finished on their own day; today: today's case number (omit to only look at the past)
+  //   returns { streak, best, savers, saved: [case numbers a saver covered], runAt: { caseNo: streak after it } }
+  const SAVER_EVERY = 7;
+  function streakInfo(played, today, maxSavers = 2) {
+    const days = [...new Set(played)].filter((n) => Number.isInteger(n) && n > 0).sort((a, b) => a - b);
+    const out = { streak: 0, best: 0, savers: 0, saved: [], runAt: {} };
+    if (!days.length) return out;
+    const have = new Set(days);
+    const end = Math.max(days[days.length - 1], today ? today - 1 : 0);
+    let run = 0, savers = 0, earned = 0;
+    for (let n = days[0]; n <= end; n++) {
+      if (have.has(n)) {
+        run++;
+        if (run % SAVER_EVERY === 0 && run / SAVER_EVERY > earned) { earned = run / SAVER_EVERY; savers = Math.min(maxSavers, savers + 1); }
+        out.runAt[n] = run;
+        out.best = Math.max(out.best, run);
+      } else if (run > 0 && savers > 0) {
+        savers--;
+        out.saved.push(n); // a missed day, covered
+      } else {
+        run = 0;
+        earned = 0;
+      }
+    }
+    if (today && have.has(today)) {
+      // played today too (it isn't part of the walk above when today > last day walked)
+      if (!(today in out.runAt)) {
+        run++;
+        if (run % SAVER_EVERY === 0 && run / SAVER_EVERY > earned) savers = Math.min(maxSavers, savers + 1);
+        out.runAt[today] = run;
+        out.best = Math.max(out.best, run);
+      }
+    }
+    out.streak = run;
+    out.savers = run > 0 ? savers : 0;
+    return out;
+  }
+
   // daily: { [caseNo]: { picks, score, live, timed } }, party: [{ place, fooled, truths, best_votes|bestVotes }],
   // runs: [{ kind, theme, score, timed }], friends: number
-  function compute({ daily = {}, party = [], runs = [], friends = 0 } = {}) {
+  function compute({ daily = {}, party = [], runs = [], friends = 0, maxSavers = 2 } = {}) {
     const done = Object.entries(daily)
       .map(([n, e]) => ({ n: +n, ...(e || {}) }))
       .filter((e) => Array.isArray(e.picks) && e.picks.length >= PER_DAY && Number.isInteger(e.score))
       .sort((a, b) => a.n - b.n);
-    let xp = 0, run = 0, prev = -1, best = 0;
+    let xp = 0;
+    const streaks = streakInfo(done.filter((e) => e.live).map((e) => e.n), 0, maxSavers);
+    const best = streaks.best;
     for (const e of done) {
-      if (e.live) {
-        run = e.n === prev + 1 ? run + 1 : 1;
-        prev = e.n;
-        best = Math.max(best, run);
-        xp += XP.live(e.score, e.timed) + XP.streak(run);
-      } else xp += XP.late(e.score, e.timed);
+      if (e.live) xp += XP.live(e.score, e.timed) + XP.streak(streaks.runAt[e.n] || 1);
+      else xp += XP.late(e.score, e.timed);
     }
     const finishedRuns = runs.filter((r) => r && Number.isInteger(r.score));
     for (const r of finishedRuns) xp += XP.run(r.score, r.timed);
@@ -105,7 +145,7 @@
     };
   }
 
-  const api = { RANKS, BADGES, THEMES, XP, rankFor, compute };
+  const api = { RANKS, BADGES, THEMES, XP, rankFor, compute, streakInfo, SAVER_EVERY };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.FibProgress = api;
 })(typeof window !== "undefined" ? window : globalThis);

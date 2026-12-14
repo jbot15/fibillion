@@ -1,6 +1,7 @@
 // Fibillion prompt packs. Each prompt: p (prompt), deep (real, lesser-known answers),
 // known (common real answers, used to block lies and for easy daily options),
 // fakes (house lies for the Daily Case), facts (answer -> "Wait, that's REAL?!" fact).
+// batch: prompts added later are tagged batch 1, 2... so the Daily schedule never changes for past cases (see public/cases.js).
 module.exports = [
  {
   "id": "food",
@@ -2896,6 +2897,1064 @@ module.exports = [
     "facts": {
      "Toum": "Toum is a fluffy Lebanese garlic sauce, basically garlic whipped into an airy cream."
     }
+   },
+   {
+    "p": "Name a type of olive",
+    "deep": [
+     "Castelvetrano",
+     "Niçoise",
+     "Picholine",
+     "Gaeta",
+     "Manzanilla",
+     "Arbequina",
+     "Cerignola",
+     "Lucques"
+    ],
+    "fakes": [
+     "Bellasco",
+     "Tormina"
+    ],
+    "known": [
+     "Kalamata",
+     "Black olive",
+     "Green olive",
+     "Spanish olive",
+     "Greek olive",
+     "Stuffed olive",
+     "Pimento olive"
+    ],
+    "facts": {
+     "Castelvetrano": "Castelvetrano olives are bright green Sicilian olives known for a buttery, mild taste.",
+     "Arbequina": "Arbequina is a tiny olive from Catalonia, one of the most planted olives for olive oil."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a type of mustard",
+    "deep": [
+     "Creole mustard",
+     "Düsseldorf mustard",
+     "Bavarian sweet mustard",
+     "Tewkesbury mustard",
+     "Karashi",
+     "Mostarda"
+    ],
+    "fakes": [
+     "Brevard mustard",
+     "Halloway mustard"
+    ],
+    "known": [
+     "Yellow mustard",
+     "Dijon",
+     "Honey mustard",
+     "Spicy brown",
+     "Whole grain mustard",
+     "English mustard",
+     "Brown mustard",
+     "French's",
+     "Grey Poupon",
+     "Stone-ground mustard"
+    ],
+    "facts": {
+     "Tewkesbury mustard": "Tewkesbury mustard is mixed with horseradish, and Shakespeare mentions it in Henry IV.",
+     "Mostarda": "Mostarda is an Italian condiment of candied fruit in a mustard-spiked syrup."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a deli meat",
+    "deep": [
+     "Mortadella",
+     "Soppressata",
+     "Capicola",
+     "Bresaola",
+     "Lebanon bologna",
+     "Head cheese",
+     "Braunschweiger"
+    ],
+    "fakes": [
+     "Valtorna",
+     "Marbury loaf"
+    ],
+    "known": [
+     "Ham",
+     "Turkey",
+     "Roast beef",
+     "Salami",
+     "Bologna",
+     "Pastrami",
+     "Corned beef",
+     "Pepperoni",
+     "Prosciutto",
+     "Chicken breast",
+     "Pimento loaf",
+     "Liverwurst"
+    ],
+    "facts": {
+     "Lebanon bologna": "Lebanon bologna is a tangy smoked beef sausage from Lebanon, Pennsylvania.",
+     "Bresaola": "Bresaola is salted, air-dried beef from the Alps of northern Italy."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a stone fruit",
+    "deep": [
+     "Damson",
+     "Greengage",
+     "Mirabelle",
+     "Pluot",
+     "Aprium",
+     "Sloe",
+     "Santa Rosa plum"
+    ],
+    "fakes": [
+     "Cranbury plum",
+     "Velluto"
+    ],
+    "known": [
+     "Peach",
+     "Plum",
+     "Cherry",
+     "Apricot",
+     "Nectarine",
+     "Prune",
+     "Mango",
+     "Lychee",
+     "Date"
+    ],
+    "facts": {
+     "Pluot": "A pluot is a plum-apricot hybrid that's mostly plum.",
+     "Greengage": "The greengage is a green plum named after the Gage family, who brought it to England in the 1700s."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a citrus fruit",
+    "deep": [
+     "Yuzu",
+     "Kumquat",
+     "Calamansi",
+     "Pomelo",
+     "Bergamot",
+     "Buddha's hand",
+     "Ugli fruit",
+     "Sudachi",
+     "Finger lime"
+    ],
+    "fakes": [
+     "Tamarelle",
+     "Pink sabine"
+    ],
+    "known": [
+     "Orange",
+     "Lemon",
+     "Lime",
+     "Grapefruit",
+     "Tangerine",
+     "Clementine",
+     "Mandarin",
+     "Blood orange",
+     "Key lime",
+     "Satsuma",
+     "Navel orange",
+     "Meyer lemon"
+    ],
+    "facts": {
+     "Buddha's hand": "Buddha's hand is a citrus split into finger-like segments, with almost no pulp or juice.",
+     "Bergamot": "Bergamot is the citrus that gives Earl Grey tea its flavor."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a type of berry",
+    "deep": [
+     "Lingonberry",
+     "Cloudberry",
+     "Huckleberry",
+     "Gooseberry",
+     "Elderberry",
+     "Boysenberry",
+     "Marionberry",
+     "Salmonberry",
+     "Aronia"
+    ],
+    "fakes": [
+     "Fennerberry",
+     "Dappleberry"
+    ],
+    "known": [
+     "Strawberry",
+     "Blueberry",
+     "Raspberry",
+     "Blackberry",
+     "Cranberry",
+     "Acai",
+     "Goji",
+     "Mulberry"
+    ],
+    "facts": {
+     "Marionberry": "The marionberry is a blackberry bred in Oregon and named after Marion County.",
+     "Cloudberry": "Cloudberries grow in Arctic bogs, and one shows up on Finland's 2-euro coin."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a cut of steak",
+    "deep": [
+     "Hanger steak",
+     "Flat iron",
+     "Picanha",
+     "Tri-tip",
+     "Denver steak",
+     "Bavette",
+     "Spider steak",
+     "Zabuton",
+     "Coulotte"
+    ],
+    "fakes": [
+     "Larkin cut",
+     "Mercer steak"
+    ],
+    "known": [
+     "Ribeye",
+     "Sirloin",
+     "T-bone",
+     "Filet mignon",
+     "New York strip",
+     "Porterhouse",
+     "Skirt steak",
+     "Flank steak",
+     "Tenderloin",
+     "Strip steak",
+     "Prime rib",
+     "Tomahawk",
+     "Cube steak",
+     "Chuck steak"
+    ],
+    "facts": {
+     "Hanger steak": "There's only one hanger steak per cow, and butchers used to keep it for themselves.",
+     "Picanha": "Picanha is the top sirloin cap, Brazil's favorite cut for grilling with its fat on."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a fish or seafood stew",
+    "deep": [
+     "Cioppino",
+     "Bouillabaisse",
+     "Cullen skink",
+     "Moqueca",
+     "Cacciucco",
+     "Caldeirada",
+     "Zarzuela"
+    ],
+    "fakes": [
+     "Morrovan",
+     "Brisket de mer"
+    ],
+    "known": [
+     "Clam chowder",
+     "Gumbo",
+     "Lobster bisque",
+     "Fish chowder",
+     "Seafood stew",
+     "Manhattan clam chowder",
+     "New England clam chowder",
+     "Crab bisque"
+    ],
+    "facts": {
+     "Cioppino": "Cioppino was created by Italian fishermen in San Francisco.",
+     "Cullen skink": "Cullen skink is a Scottish soup of smoked haddock, potatoes and onions."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a flatbread",
+    "deep": [
+     "Lavash",
+     "Injera",
+     "Piadina",
+     "Lefse",
+     "Msemen",
+     "Sangak",
+     "Bannock"
+    ],
+    "fakes": [
+     "Kolvash",
+     "Tamberin"
+    ],
+    "known": [
+     "Pita",
+     "Naan",
+     "Tortilla",
+     "Focaccia",
+     "Matzo",
+     "Chapati",
+     "Paratha",
+     "Roti"
+    ],
+    "facts": {
+     "Injera": "Injera is a spongy, sour Ethiopian flatbread made from teff that doubles as your plate and spoon.",
+     "Lefse": "Lefse is a soft Norwegian flatbread made with potatoes."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a sauce",
+    "deep": [
+     "Béarnaise",
+     "Chimichurri",
+     "Romesco",
+     "Velouté",
+     "Espagnole",
+     "Soubise",
+     "Bordelaise",
+     "Gremolata"
+    ],
+    "fakes": [
+     "Montcourt sauce",
+     "Bellouse"
+    ],
+    "known": [
+     "Ketchup",
+     "Barbecue sauce",
+     "Gravy",
+     "Hollandaise",
+     "Teriyaki",
+     "Soy sauce",
+     "Hot sauce",
+     "Ranch",
+     "Tartar sauce",
+     "Cocktail sauce",
+     "Pesto",
+     "Alfredo",
+     "Marinara",
+     "Salsa",
+     "Aioli",
+     "Worcestershire"
+    ],
+    "facts": {
+     "Soubise": "Soubise is a French onion sauce named after the Prince of Soubise.",
+     "Espagnole": "Espagnole is one of the five French 'mother sauces', a rich brown sauce."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a candy that isn't chocolate",
+    "deep": [
+     "Divinity",
+     "Horehound drops",
+     "Bit-O-Honey",
+     "Mary Janes",
+     "Necco Wafers",
+     "Sea foam candy",
+     "Turkish delight",
+     "Squirrel Nut Zippers"
+    ],
+    "fakes": [
+     "Tallow drops",
+     "Pemberton chews"
+    ],
+    "known": [
+     "Gummy bears",
+     "Jelly beans",
+     "Lollipop",
+     "Taffy",
+     "Licorice",
+     "Cotton candy",
+     "Candy cane",
+     "Skittles",
+     "Starburst",
+     "Sour Patch Kids",
+     "Twizzlers",
+     "Nerds",
+     "Gumdrops",
+     "Jolly Rancher",
+     "Swedish Fish",
+     "Lemonheads",
+     "Airheads",
+     "Laffy Taffy",
+     "Peeps",
+     "Candy corn"
+    ],
+    "facts": {
+     "Divinity": "Divinity is a fluffy Southern candy made from whipped egg whites and sugar, often with pecans.",
+     "Squirrel Nut Zippers": "Squirrel Nut Zippers are vanilla-nut taffy from the 1920s, and a band named itself after them."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a jam, jelly or fruit spread",
+    "deep": [
+     "Lemon curd",
+     "Apple butter",
+     "Membrillo",
+     "Guava paste",
+     "Pepper jelly",
+     "Mint jelly",
+     "Lingonberry jam",
+     "Fig jam"
+    ],
+    "fakes": [
+     "Brisbury preserve",
+     "Calloway jam"
+    ],
+    "known": [
+     "Strawberry jam",
+     "Grape jelly",
+     "Raspberry jam",
+     "Marmalade",
+     "Apricot jam",
+     "Blackberry jam",
+     "Peach preserves",
+     "Orange marmalade",
+     "Cherry jam"
+    ],
+    "facts": {
+     "Membrillo": "Membrillo is Spanish quince paste, usually served with Manchego cheese.",
+     "Pepper jelly": "Pepper jelly is a sweet-hot Southern jelly that's classic poured over cream cheese."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a type of coffee bean or coffee origin",
+    "deep": [
+     "Geisha",
+     "Blue Mountain",
+     "Kona",
+     "Yirgacheffe",
+     "Sumatra Mandheling",
+     "Typica",
+     "Kopi luwak",
+     "Liberica"
+    ],
+    "fakes": [
+     "Torrance Highland",
+     "Malvara"
+    ],
+    "known": [
+     "Arabica",
+     "Robusta",
+     "Colombian",
+     "Espresso roast",
+     "French roast",
+     "Dark roast",
+     "Light roast",
+     "Breakfast blend",
+     "Decaf",
+     "House blend",
+     "Ethiopian",
+     "Brazilian"
+    ],
+    "facts": {
+     "Kopi luwak": "Kopi luwak is made from coffee cherries that were eaten and passed by civets.",
+     "Geisha": "Geisha beans from Panama have sold for over $1,000 a pound at auction."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name an egg dish",
+    "deep": [
+     "Shakshuka",
+     "Huevos rancheros",
+     "Tamagoyaki",
+     "Scotch egg",
+     "Shirred eggs",
+     "Eggs Sardou",
+     "Menemen",
+     "Eggs in purgatory"
+    ],
+    "fakes": [
+     "Eggs Montclair",
+     "Ovenspun eggs"
+    ],
+    "known": [
+     "Scrambled eggs",
+     "Omelet",
+     "Fried egg",
+     "Poached egg",
+     "Deviled eggs",
+     "Hard-boiled egg",
+     "Eggs Benedict",
+     "Sunny side up",
+     "Over easy",
+     "Quiche",
+     "Egg salad",
+     "Soft-boiled egg"
+    ],
+    "facts": {
+     "Eggs Sardou": "Eggs Sardou is a New Orleans dish from Antoine's, with artichokes and creamed spinach.",
+     "Tamagoyaki": "Tamagoyaki is a Japanese rolled omelet made in a rectangular pan."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a pudding",
+    "deep": [
+     "Sticky toffee pudding",
+     "Spotted dick",
+     "Malva pudding",
+     "Haupia",
+     "Kheer",
+     "Figgy pudding",
+     "Panna cotta",
+     "Sussex pond pudding"
+    ],
+    "fakes": [
+     "Brambling pudding",
+     "Tollhurst pudding"
+    ],
+    "known": [
+     "Chocolate pudding",
+     "Vanilla pudding",
+     "Rice pudding",
+     "Bread pudding",
+     "Banana pudding",
+     "Tapioca",
+     "Butterscotch pudding",
+     "Pistachio pudding",
+     "Chia pudding"
+    ],
+    "facts": {
+     "Malva pudding": "Malva pudding is a spongy South African apricot pudding soaked in a cream sauce.",
+     "Sussex pond pudding": "Sussex pond pudding is a suet pudding baked with a whole lemon inside."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a type of curry",
+    "deep": [
+     "Massaman",
+     "Rendang",
+     "Phaal",
+     "Dhansak",
+     "Rogan josh",
+     "Jalfrezi",
+     "Laksa",
+     "Khao soi"
+    ],
+    "fakes": [
+     "Kenchari",
+     "Bhalwar"
+    ],
+    "known": [
+     "Chicken curry",
+     "Tikka masala",
+     "Red curry",
+     "Green curry",
+     "Yellow curry",
+     "Butter chicken",
+     "Vindaloo",
+     "Korma",
+     "Madras",
+     "Panang",
+     "Japanese curry"
+    ],
+    "facts": {
+     "Phaal": "Phaal is often called the hottest curry there is, and it was invented in British curry houses.",
+     "Massaman": "Massaman is a Thai curry with peanuts and potatoes, influenced by Persian traders."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a regional American sandwich",
+    "deep": [
+     "Muffuletta",
+     "Hot Brown",
+     "Beef on weck",
+     "Spiedie",
+     "Horseshoe sandwich",
+     "Loose meat sandwich",
+     "Chow mein sandwich",
+     "Primanti sandwich"
+    ],
+    "fakes": [
+     "Duluth dip",
+     "Saginaw stack"
+    ],
+    "known": [
+     "Philly cheesesteak",
+     "Reuben",
+     "Lobster roll",
+     "Sloppy joe",
+     "Club sandwich",
+     "Monte Cristo",
+     "French dip",
+     "Italian beef",
+     "Po' boy",
+     "Cuban sandwich"
+    ],
+    "facts": {
+     "Horseshoe sandwich": "The horseshoe is an open-faced sandwich from Springfield, Illinois, buried in fries and cheese sauce.",
+     "Chow mein sandwich": "The chow mein sandwich, from Fall River, Massachusetts, is chow mein on a hamburger bun."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a sweetener",
+    "deep": [
+     "Manuka honey",
+     "Jaggery",
+     "Muscovado",
+     "Golden syrup",
+     "Sorghum syrup",
+     "Date syrup",
+     "Monk fruit",
+     "Panela"
+    ],
+    "fakes": [
+     "Brindle sugar",
+     "Calvary syrup"
+    ],
+    "known": [
+     "Sugar",
+     "Honey",
+     "Maple syrup",
+     "Brown sugar",
+     "Stevia",
+     "Splenda",
+     "Corn syrup",
+     "Molasses",
+     "Agave",
+     "Powdered sugar",
+     "Aspartame",
+     "Sweet'N Low",
+     "Equal",
+     "Cane sugar"
+    ],
+    "facts": {
+     "Jaggery": "Jaggery is unrefined cane or palm sugar, common in South Asian cooking.",
+     "Golden syrup": "Lyle's Golden Syrup has used the same lion-and-bees tin design for well over a century."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a fried snack from around the world",
+    "deep": [
+     "Pakora",
+     "Arancini",
+     "Croquetas",
+     "Tostones",
+     "Bitterballen",
+     "Coxinha",
+     "Kroket",
+     "Pastel"
+    ],
+    "fakes": [
+     "Fennimores",
+     "Bracciotti"
+    ],
+    "known": [
+     "French fries",
+     "Onion rings",
+     "Mozzarella sticks",
+     "Chicken nuggets",
+     "Egg rolls",
+     "Samosa",
+     "Falafel",
+     "Hush puppies",
+     "Corn dog",
+     "Tempura",
+     "Spring rolls",
+     "Fried pickles"
+    ],
+    "facts": {
+     "Bitterballen": "Bitterballen are crispy Dutch balls of meat ragout, served in bars with mustard.",
+     "Coxinha": "Coxinha is a Brazilian chicken croquette shaped like a teardrop."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a kitchen herb",
+    "deep": [
+     "Lovage",
+     "Chervil",
+     "Sorrel",
+     "Epazote",
+     "Shiso",
+     "Borage",
+     "Culantro",
+     "Summer savory"
+    ],
+    "fakes": [
+     "Thessaly mint",
+     "Pellamint"
+    ],
+    "known": [
+     "Basil",
+     "Parsley",
+     "Cilantro",
+     "Mint",
+     "Rosemary",
+     "Thyme",
+     "Oregano",
+     "Dill",
+     "Sage",
+     "Chives",
+     "Bay leaf",
+     "Tarragon",
+     "Marjoram",
+     "Lemongrass"
+    ],
+    "facts": {
+     "Epazote": "Epazote is a Mexican herb traditionally cooked with beans, said to make them less gassy.",
+     "Lovage": "Lovage tastes like intense celery, and its hollow stems can be used as straws."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a brand of chips",
+    "deep": [
+     "Utz",
+     "Zapp's",
+     "Herr's",
+     "Wise",
+     "Route 11",
+     "Golden Flake",
+     "Walkers",
+     "Middleswarth"
+    ],
+    "fakes": [
+     "Crispwell",
+     "Hartman's Kettle"
+    ],
+    "known": [
+     "Lay's",
+     "Pringles",
+     "Doritos",
+     "Ruffles",
+     "Cheetos",
+     "Fritos",
+     "Tostitos",
+     "Sun Chips",
+     "Kettle Brand",
+     "Cape Cod",
+     "Funyuns",
+     "Takis",
+     "Popchips",
+     "Pirate's Booty",
+     "Smartfood"
+    ],
+    "facts": {
+     "Zapp's": "Zapp's is a Louisiana chip company famous for its Voodoo flavor.",
+     "Walkers": "Walkers is the UK's version of Lay's, with the same smiling logo."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a meatball from around the world",
+    "deep": [
+     "Kofta",
+     "Albóndigas",
+     "Polpette",
+     "Frikadeller",
+     "Lion's head",
+     "Keftedes",
+     "Ćevapi",
+     "Kibbeh"
+    ],
+    "fakes": [
+     "Brodettini",
+     "Hallgren balls"
+    ],
+    "known": [
+     "Swedish meatballs",
+     "Italian meatballs",
+     "Spaghetti and meatballs",
+     "Meatball sub",
+     "Turkey meatballs",
+     "BBQ meatballs",
+     "Cocktail meatballs"
+    ],
+    "facts": {
+     "Lion's head": "Lion's head meatballs are huge Chinese pork meatballs, with cabbage as the lion's mane.",
+     "Ćevapi": "Ćevapi are little grilled minced-meat fingers from the Balkans, served in flatbread."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a fermented food",
+    "deep": [
+     "Natto",
+     "Tempeh",
+     "Kvass",
+     "Surströmming",
+     "Doenjang",
+     "Hákarl",
+     "Amazake",
+     "Fish sauce"
+    ],
+    "fakes": [
+     "Velkraut",
+     "Sorvanni"
+    ],
+    "known": [
+     "Yogurt",
+     "Kimchi",
+     "Sauerkraut",
+     "Kombucha",
+     "Pickles",
+     "Miso",
+     "Sourdough",
+     "Cheese",
+     "Soy sauce",
+     "Kefir",
+     "Vinegar"
+    ],
+    "facts": {
+     "Surströmming": "Surströmming is Swedish fermented herring so smelly it's usually opened outdoors.",
+     "Hákarl": "Hákarl is Icelandic fermented shark, cured and hung to dry for months."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a Mexican dish",
+    "deep": [
+     "Pozole",
+     "Mole poblano",
+     "Chilaquiles",
+     "Cochinita pibil",
+     "Tlayuda",
+     "Sopes",
+     "Huaraches",
+     "Chiles en nogada"
+    ],
+    "fakes": [
+     "Tolvadas",
+     "Pambrilla"
+    ],
+    "known": [
+     "Tacos",
+     "Burritos",
+     "Enchiladas",
+     "Quesadillas",
+     "Nachos",
+     "Tamales",
+     "Fajitas",
+     "Guacamole",
+     "Chimichanga",
+     "Tostadas",
+     "Taquitos",
+     "Carne asada",
+     "Churros",
+     "Elote",
+     "Birria"
+    ],
+    "facts": {
+     "Chiles en nogada": "Chiles en nogada show the colors of the Mexican flag: green chile, white walnut sauce, red pomegranate.",
+     "Tlayuda": "A tlayuda is a giant crispy Oaxacan tortilla, often called Mexican pizza."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a Japanese food",
+    "deep": [
+     "Okonomiyaki",
+     "Onigiri",
+     "Karaage",
+     "Oden",
+     "Chawanmushi",
+     "Takoyaki",
+     "Omurice",
+     "Natto"
+    ],
+    "fakes": [
+     "Tsukemaki",
+     "Hanorobe"
+    ],
+    "known": [
+     "Sushi",
+     "Ramen",
+     "Tempura",
+     "Teriyaki",
+     "Miso soup",
+     "Udon",
+     "Edamame",
+     "Gyoza",
+     "Sashimi",
+     "Mochi",
+     "Bento",
+     "Soba",
+     "Yakitori",
+     "Katsu",
+     "Wagyu",
+     "Matcha"
+    ],
+    "facts": {
+     "Chawanmushi": "Chawanmushi is a savory steamed egg custard served in a little cup.",
+     "Omurice": "Omurice is an omelet over ketchup fried rice, often with a ketchup drawing on top."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name an Italian dessert",
+    "deep": [
+     "Zabaglione",
+     "Sfogliatella",
+     "Semifreddo",
+     "Zeppole",
+     "Cassata",
+     "Bombolone",
+     "Pignoli cookies",
+     "Struffoli"
+    ],
+    "fakes": [
+     "Brunelline",
+     "Torta Vanzetti"
+    ],
+    "known": [
+     "Tiramisu",
+     "Cannoli",
+     "Gelato",
+     "Panna cotta",
+     "Biscotti",
+     "Spumoni",
+     "Affogato",
+     "Italian ice"
+    ],
+    "facts": {
+     "Struffoli": "Struffoli is a Neapolitan Christmas pile of tiny fried dough balls coated in honey.",
+     "Sfogliatella": "Sfogliatella is a shell-shaped pastry from Naples with dozens of crisp layers."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a French food",
+    "deep": [
+     "Cassoulet",
+     "Tartiflette",
+     "Gougères",
+     "Pissaladière",
+     "Clafoutis",
+     "Blanquette de veau",
+     "Aligot",
+     "Pithivier"
+    ],
+    "fakes": [
+     "Tarte Morvelle",
+     "Gratin Sablonne"
+    ],
+    "known": [
+     "Croissant",
+     "Crêpes",
+     "Baguette",
+     "Quiche",
+     "Ratatouille",
+     "French onion soup",
+     "Crème brûlée",
+     "Macarons",
+     "Escargot",
+     "Coq au vin",
+     "Beef bourguignon",
+     "Soufflé",
+     "Éclair",
+     "Croque monsieur",
+     "Madeleines"
+    ],
+    "facts": {
+     "Aligot": "Aligot is cheesy mashed potatoes so stretchy they're pulled like taffy.",
+     "Clafoutis": "Clafoutis is a baked custard dessert, traditionally made with unpitted cherries."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a root vegetable",
+    "deep": [
+     "Rutabaga",
+     "Celeriac",
+     "Jicama",
+     "Salsify",
+     "Taro",
+     "Burdock",
+     "Daikon",
+     "Jerusalem artichoke"
+    ],
+    "fakes": [
+     "Fenwick root",
+     "Marrowroot"
+    ],
+    "known": [
+     "Carrot",
+     "Potato",
+     "Beet",
+     "Radish",
+     "Turnip",
+     "Sweet potato",
+     "Onion",
+     "Garlic",
+     "Ginger",
+     "Parsnip",
+     "Yam"
+    ],
+    "facts": {
+     "Jerusalem artichoke": "The Jerusalem artichoke isn't from Jerusalem and isn't an artichoke. It's the root of a sunflower.",
+     "Salsify": "Salsify is nicknamed the oyster plant because some say it tastes like oysters."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a noodle soup",
+    "deep": [
+     "Bun bo Hue",
+     "Jjamppong",
+     "Saimin",
+     "Mohinga",
+     "Lagman",
+     "Laksa",
+     "Hu tieu",
+     "Naengmyeon"
+    ],
+    "fakes": [
+     "Taeng-ki",
+     "Sombon noodles"
+    ],
+    "known": [
+     "Ramen",
+     "Pho",
+     "Chicken noodle soup",
+     "Udon",
+     "Miso ramen",
+     "Wonton noodle soup",
+     "Beef noodle soup",
+     "Soba",
+     "Tonkotsu"
+    ],
+    "facts": {
+     "Saimin": "Saimin is a Hawaiian noodle soup mixing Japanese, Chinese and Filipino influences. McDonald's in Hawaii has sold it.",
+     "Mohinga": "Mohinga is a fish noodle soup often called Myanmar's national dish."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a British teatime bake",
+    "deep": [
+     "Battenberg",
+     "Bakewell tart",
+     "Eccles cake",
+     "Welsh cakes",
+     "Parkin",
+     "Lardy cake",
+     "Victoria sponge",
+     "Chelsea bun"
+    ],
+    "fakes": [
+     "Dorrington slice",
+     "Halsey bun"
+    ],
+    "known": [
+     "Scones",
+     "Shortbread",
+     "Crumpets",
+     "Fruitcake",
+     "Lemon drizzle",
+     "Carrot cake",
+     "Teacake"
+    ],
+    "facts": {
+     "Battenberg": "Battenberg is a pink-and-yellow checkerboard sponge wrapped in marzipan.",
+     "Parkin": "Parkin is a sticky oat-and-treacle gingerbread eaten on Bonfire Night in northern England."
+    },
+    "batch": 1
    }
   ]
  },
@@ -5206,6 +6265,985 @@ module.exports = [
      "Valais Blacknose": "Valais Blacknose sheep, from Switzerland, have black faces and fluffy white curls, and get called the cutest sheep in the world.",
      "Kunekune": "Kunekune is actually a pig breed from New Zealand, and its name means 'fat and round' in Māori."
     }
+   },
+   {
+    "p": "Name a type of eagle",
+    "deep": [
+     "Harpy eagle",
+     "Philippine eagle",
+     "Steller's sea eagle",
+     "Martial eagle",
+     "Crowned eagle",
+     "Verreaux's eagle",
+     "Wedge-tailed eagle",
+     "Booted eagle"
+    ],
+    "fakes": [
+     "Ridgeback eagle",
+     "Ember eagle"
+    ],
+    "known": [
+     "Bald eagle",
+     "Golden eagle",
+     "White-tailed eagle",
+     "African fish eagle",
+     "Tawny eagle",
+     "Spotted eagle"
+    ],
+    "facts": {
+     "Philippine eagle": "The Philippine eagle is the national bird of the Philippines and one of the biggest eagles alive.",
+     "Steller's sea eagle": "Steller's sea eagle, from Russia's Far East, is often called the heaviest eagle in the world."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a type of parrot",
+    "deep": [
+     "Kakapo",
+     "Kea",
+     "Caique",
+     "Eclectus",
+     "Galah",
+     "Hyacinth macaw",
+     "Rosella",
+     "Kaka"
+    ],
+    "fakes": [
+     "Bandit parrot",
+     "Corvina parakeet"
+    ],
+    "known": [
+     "Macaw",
+     "Cockatoo",
+     "Parakeet",
+     "Budgie",
+     "African grey",
+     "Cockatiel",
+     "Lovebird",
+     "Amazon parrot",
+     "Conure",
+     "Lorikeet"
+    ],
+    "facts": {
+     "Kakapo": "The kakapo is a flightless, nocturnal parrot from New Zealand and the heaviest parrot in the world.",
+     "Kea": "Kea are alpine parrots from New Zealand known for pulling the rubber off parked cars."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a salamander or newt",
+    "deep": [
+     "Hellbender",
+     "Mudpuppy",
+     "Olm",
+     "Siren",
+     "Amphiuma",
+     "Japanese giant salamander",
+     "Chinese giant salamander",
+     "Ensatina"
+    ],
+    "fakes": [
+     "Brookback newt",
+     "Ozark slider"
+    ],
+    "known": [
+     "Axolotl",
+     "Newt",
+     "Fire salamander",
+     "Tiger salamander",
+     "Spotted salamander",
+     "Red eft"
+    ],
+    "facts": {
+     "Olm": "The olm is a blind European cave salamander that can live more than 100 years.",
+     "Hellbender": "The hellbender is North America's biggest salamander, nicknamed the snot otter."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a seabird",
+    "deep": [
+     "Gannet",
+     "Blue-footed booby",
+     "Frigatebird",
+     "Shearwater",
+     "Skua",
+     "Kittiwake",
+     "Petrel",
+     "Auklet"
+    ],
+    "fakes": [
+     "Driftwing",
+     "Saltmarsh gilly"
+    ],
+    "known": [
+     "Seagull",
+     "Pelican",
+     "Puffin",
+     "Albatross",
+     "Cormorant",
+     "Sandpiper",
+     "Tern",
+     "Penguin",
+     "Gull"
+    ],
+    "facts": {
+     "Frigatebird": "Male frigatebirds puff up a giant red throat pouch like a balloon.",
+     "Blue-footed booby": "Male blue-footed boobies show off their bright blue feet in a strutting dance."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a squid, octopus or relative",
+    "deep": [
+     "Vampire squid",
+     "Dumbo octopus",
+     "Mimic octopus",
+     "Blue-ringed octopus",
+     "Colossal squid",
+     "Humboldt squid",
+     "Bobtail squid",
+     "Glass squid"
+    ],
+    "fakes": [
+     "Thimble octopus",
+     "Ribbonfin squid"
+    ],
+    "known": [
+     "Octopus",
+     "Squid",
+     "Cuttlefish",
+     "Giant squid",
+     "Giant Pacific octopus",
+     "Nautilus",
+     "Calamari"
+    ],
+    "facts": {
+     "Mimic octopus": "The mimic octopus impersonates lionfish, sea snakes and flatfish.",
+     "Humboldt squid": "Humboldt squid are nicknamed red devils because they flash red and white."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a type of beetle",
+    "deep": [
+     "Hercules beetle",
+     "Bombardier beetle",
+     "Goliath beetle",
+     "Click beetle",
+     "Tiger beetle",
+     "Rhinoceros beetle",
+     "Jewel beetle",
+     "Diving beetle"
+    ],
+    "fakes": [
+     "Copperback beetle",
+     "Lantern weevil"
+    ],
+    "known": [
+     "Ladybug",
+     "Firefly",
+     "June bug",
+     "Dung beetle",
+     "Stag beetle",
+     "Japanese beetle",
+     "Scarab",
+     "Weevil"
+    ],
+    "facts": {
+     "Bombardier beetle": "The bombardier beetle sprays a boiling chemical blast from its rear when threatened.",
+     "Click beetle": "A click beetle on its back can flip itself into the air with a loud click."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a bee or wasp",
+    "deep": [
+     "Mason bee",
+     "Leafcutter bee",
+     "Cicada killer",
+     "Tarantula hawk",
+     "Mud dauber",
+     "Sweat bee",
+     "Orchid bee",
+     "Velvet ant"
+    ],
+    "fakes": [
+     "Ember wasp",
+     "Sorrel bee"
+    ],
+    "known": [
+     "Honeybee",
+     "Bumblebee",
+     "Wasp",
+     "Hornet",
+     "Yellowjacket",
+     "Killer bee",
+     "Paper wasp",
+     "Murder hornet",
+     "Carpenter bee"
+    ],
+    "facts": {
+     "Velvet ant": "The velvet ant is actually a wingless wasp, nicknamed cow killer for its painful sting.",
+     "Tarantula hawk": "The tarantula hawk is a wasp that hunts tarantulas. It's New Mexico's state insect."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a starfish or sea urchin relative",
+    "deep": [
+     "Brittle star",
+     "Crown-of-thorns starfish",
+     "Basket star",
+     "Feather star",
+     "Sea lily",
+     "Sunflower sea star",
+     "Pincushion star",
+     "Heart urchin"
+    ],
+    "fakes": [
+     "Velvet sea plum",
+     "Glass star"
+    ],
+    "known": [
+     "Starfish",
+     "Sea star",
+     "Sea urchin",
+     "Sand dollar",
+     "Sea cucumber"
+    ],
+    "facts": {
+     "Sunflower sea star": "The sunflower sea star can have up to 24 arms and is fast for a starfish.",
+     "Feather star": "Feather stars can swim by waving their feathery arms."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a grass or grain plant",
+    "deep": [
+     "Sorghum",
+     "Teff",
+     "Millet",
+     "Spelt",
+     "Fonio",
+     "Triticale",
+     "Timothy grass",
+     "Lemongrass"
+    ],
+    "fakes": [
+     "Velvetfoot grass",
+     "Merrow wheat"
+    ],
+    "known": [
+     "Wheat",
+     "Corn",
+     "Rice",
+     "Oats",
+     "Barley",
+     "Rye",
+     "Bamboo",
+     "Sugarcane",
+     "Bermuda grass",
+     "Kentucky bluegrass",
+     "Pampas grass"
+    ],
+    "facts": {
+     "Triticale": "Triticale is a cross between wheat and rye.",
+     "Teff": "Teff is a tiny Ethiopian grain used to make injera."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a fern or moss",
+    "deep": [
+     "Horsetail",
+     "Maidenhair fern",
+     "Staghorn fern",
+     "Sphagnum moss",
+     "Clubmoss",
+     "Bracken",
+     "Tree fern",
+     "Resurrection fern"
+    ],
+    "fakes": [
+     "Lantern moss",
+     "Copperleaf fern"
+    ],
+    "known": [
+     "Boston fern",
+     "Moss",
+     "Fern",
+     "Bird's nest fern",
+     "Spanish moss"
+    ],
+    "facts": {
+     "Resurrection fern": "The resurrection fern can dry up and look dead, then turn green again after it rains.",
+     "Horsetail": "Horsetails are survivors of a plant family that grew as big as trees hundreds of millions of years ago."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a type of bear",
+    "deep": [
+     "Sun bear",
+     "Sloth bear",
+     "Spectacled bear",
+     "Spirit bear",
+     "Moon bear",
+     "Cave bear",
+     "Short-faced bear",
+     "Gobi bear"
+    ],
+    "fakes": [
+     "Highland ash bear",
+     "Tundra dwarf bear"
+    ],
+    "known": [
+     "Grizzly bear",
+     "Polar bear",
+     "Black bear",
+     "Brown bear",
+     "Giant panda",
+     "Kodiak bear"
+    ],
+    "facts": {
+     "Spirit bear": "The spirit bear is a white-coated black bear from the rainforests of British Columbia.",
+     "Sloth bear": "Sloth bears vacuum up termites through a gap in their front teeth."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a seal, sea lion or walrus",
+    "deep": [
+     "Leopard seal",
+     "Weddell seal",
+     "Monk seal",
+     "Ribbon seal",
+     "Crabeater seal",
+     "Steller sea lion",
+     "Hooded seal",
+     "Bearded seal"
+    ],
+    "fakes": [
+     "Banded fur seal",
+     "Kelp seal"
+    ],
+    "known": [
+     "Walrus",
+     "Harbor seal",
+     "Sea lion",
+     "California sea lion",
+     "Elephant seal",
+     "Harp seal",
+     "Fur seal",
+     "Gray seal"
+    ],
+    "facts": {
+     "Hooded seal": "Male hooded seals inflate a red balloon-like membrane out of one nostril.",
+     "Crabeater seal": "Crabeater seals don't eat crabs. They strain krill through their lobed teeth."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a snail or slug",
+    "deep": [
+     "Banana slug",
+     "Giant African land snail",
+     "Cone snail",
+     "Nudibranch",
+     "Apple snail",
+     "Leopard slug",
+     "Sea hare",
+     "Mystery snail"
+    ],
+    "fakes": [
+     "Sapphire slug",
+     "Thimble snail"
+    ],
+    "known": [
+     "Garden snail",
+     "Slug",
+     "Sea snail",
+     "Escargot",
+     "Conch"
+    ],
+    "facts": {
+     "Banana slug": "The banana slug is a bright yellow slug and the mascot of UC Santa Cruz.",
+     "Cone snail": "Cone snails harpoon fish with a venomous tooth."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a duck or goose",
+    "deep": [
+     "Mandarin duck",
+     "Bufflehead",
+     "Canvasback",
+     "Merganser",
+     "Eider",
+     "Barnacle goose",
+     "Harlequin duck",
+     "Shoveler"
+    ],
+    "fakes": [
+     "Copperhead teal",
+     "Lantern duck"
+    ],
+    "known": [
+     "Mallard",
+     "Canada goose",
+     "Wood duck",
+     "Pekin duck",
+     "Snow goose",
+     "Muscovy duck",
+     "Teal"
+    ],
+    "facts": {
+     "Eider": "Eider down is collected from their nests to stuff eiderdown comforters.",
+     "Barnacle goose": "In the Middle Ages people believed barnacle geese hatched from barnacles."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a poisonous plant",
+    "deep": [
+     "Monkshood",
+     "Castor bean",
+     "Manchineel",
+     "Rosary pea",
+     "Water hemlock",
+     "Giant hogweed",
+     "Lily of the valley",
+     "White snakeroot"
+    ],
+    "fakes": [
+     "Black lantern vine",
+     "Widow's bell"
+    ],
+    "known": [
+     "Poison ivy",
+     "Poison oak",
+     "Poison sumac",
+     "Hemlock",
+     "Foxglove",
+     "Oleander",
+     "Nightshade"
+    ],
+    "facts": {
+     "Manchineel": "The manchineel tree is so toxic that standing under it in the rain can blister your skin.",
+     "White snakeroot": "Cows that ate white snakeroot passed the poison into their milk. 'Milk sickness' killed Abraham Lincoln's mother."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a tropical fruit",
+    "deep": [
+     "Durian",
+     "Rambutan",
+     "Mangosteen",
+     "Cherimoya",
+     "Soursop",
+     "Salak",
+     "Jabuticaba",
+     "Longan"
+    ],
+    "fakes": [
+     "Kalamango",
+     "Tamburu"
+    ],
+    "known": [
+     "Mango",
+     "Pineapple",
+     "Papaya",
+     "Banana",
+     "Coconut",
+     "Guava",
+     "Passion fruit",
+     "Kiwi",
+     "Lychee",
+     "Dragon fruit",
+     "Star fruit",
+     "Jackfruit"
+    ],
+    "facts": {
+     "Jabuticaba": "Jabuticaba is a Brazilian fruit that grows straight out of the tree trunk.",
+     "Salak": "Salak is called snake fruit because of its scaly reddish-brown skin."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a crocodile or alligator relative",
+    "deep": [
+     "Gharial",
+     "Mugger crocodile",
+     "False gharial",
+     "Dwarf crocodile",
+     "Black caiman",
+     "Chinese alligator",
+     "Orinoco crocodile",
+     "Cuban crocodile"
+    ],
+    "fakes": [
+     "Ridge-snout caiman",
+     "Gulf mugger"
+    ],
+    "known": [
+     "Alligator",
+     "Crocodile",
+     "American alligator",
+     "Caiman",
+     "Nile crocodile",
+     "Saltwater crocodile"
+    ],
+    "facts": {
+     "Gharial": "Male gharials grow a bulbous knob on their snout called a ghara, after an Indian pot.",
+     "Chinese alligator": "The Chinese alligator is one of only two alligator species in the world."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a desert animal",
+    "deep": [
+     "Thorny devil",
+     "Jerboa",
+     "Addax",
+     "Gila monster",
+     "Kangaroo rat",
+     "Sandgrouse",
+     "Desert tortoise",
+     "Chuckwalla"
+    ],
+    "fakes": [
+     "Dune possum",
+     "Sahara mole-hare"
+    ],
+    "known": [
+     "Camel",
+     "Scorpion",
+     "Rattlesnake",
+     "Roadrunner",
+     "Coyote",
+     "Lizard",
+     "Tarantula",
+     "Meerkat",
+     "Fennec fox",
+     "Vulture"
+    ],
+    "facts": {
+     "Kangaroo rat": "Kangaroo rats can live their whole lives without drinking water, getting it from seeds.",
+     "Sandgrouse": "Male sandgrouse soak their belly feathers in water and fly it back to their chicks."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a rainforest animal",
+    "deep": [
+     "Okapi",
+     "Tapir",
+     "Kinkajou",
+     "Binturong",
+     "Cassowary",
+     "Tarsier",
+     "Coati",
+     "Hoatzin"
+    ],
+    "fakes": [
+     "Velvet tapirling",
+     "Spotted kinkaroo"
+    ],
+    "known": [
+     "Sloth",
+     "Jaguar",
+     "Toucan",
+     "Monkey",
+     "Tree frog",
+     "Gorilla",
+     "Orangutan",
+     "Parrot",
+     "Anaconda",
+     "Macaw",
+     "Chimpanzee",
+     "Poison dart frog"
+    ],
+    "facts": {
+     "Binturong": "The binturong smells like buttered popcorn.",
+     "Hoatzin": "Hoatzin chicks have claws on their wings for climbing."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a US national park",
+    "deep": [
+     "Gates of the Arctic",
+     "Dry Tortugas",
+     "Great Basin",
+     "Congaree",
+     "Isle Royale",
+     "Kobuk Valley",
+     "Black Canyon of the Gunnison",
+     "Theodore Roosevelt"
+    ],
+    "fakes": [
+     "Cedar Hollow National Park",
+     "Painted Bluffs National Park"
+    ],
+    "known": [
+     "Yellowstone",
+     "Yosemite",
+     "Grand Canyon",
+     "Zion",
+     "Glacier",
+     "Everglades",
+     "Acadia",
+     "Rocky Mountain",
+     "Great Smoky Mountains",
+     "Arches",
+     "Grand Teton",
+     "Olympic",
+     "Joshua Tree",
+     "Bryce Canyon",
+     "Death Valley",
+     "Sequoia"
+    ],
+    "facts": {
+     "Gates of the Arctic": "Gates of the Arctic National Park has no roads or trails at all.",
+     "Dry Tortugas": "Dry Tortugas is almost all ocean, with a huge brick fort on a tiny island."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a sea",
+    "deep": [
+     "Sargasso Sea",
+     "Bering Sea",
+     "Coral Sea",
+     "Sea of Okhotsk",
+     "Weddell Sea",
+     "Tasman Sea",
+     "Barents Sea",
+     "Sea of Azov"
+    ],
+    "fakes": [
+     "Sea of Tarvos",
+     "Meridian Sea"
+    ],
+    "known": [
+     "Mediterranean Sea",
+     "Caribbean Sea",
+     "Red Sea",
+     "Dead Sea",
+     "Black Sea",
+     "Caspian Sea",
+     "Baltic Sea",
+     "North Sea",
+     "South China Sea",
+     "Arabian Sea",
+     "Atlantic Ocean",
+     "Pacific Ocean"
+    ],
+    "facts": {
+     "Sargasso Sea": "The Sargasso Sea is the only sea with no coastline. Ocean currents form its edges.",
+     "Sea of Azov": "The Sea of Azov is the shallowest sea in the world, about 14 meters at its deepest."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a famous lake",
+    "deep": [
+     "Lake Baikal",
+     "Lake Titicaca",
+     "Lake Natron",
+     "Lake Hillier",
+     "Crater Lake",
+     "Lake Tanganyika",
+     "Lake Bled",
+     "Lake Retba"
+    ],
+    "fakes": [
+     "Lake Varlow",
+     "Lake Mirrin"
+    ],
+    "known": [
+     "Lake Superior",
+     "Lake Michigan",
+     "Lake Huron",
+     "Lake Erie",
+     "Lake Ontario",
+     "Lake Tahoe",
+     "Loch Ness",
+     "Great Salt Lake",
+     "Lake Victoria",
+     "Lake Geneva",
+     "Lake Como",
+     "Lake Placid"
+    ],
+    "facts": {
+     "Lake Hillier": "Lake Hillier in Western Australia is bright bubblegum pink.",
+     "Lake Baikal": "Lake Baikal in Siberia holds about a fifth of all the unfrozen fresh water on Earth."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a famous canyon or cave",
+    "deep": [
+     "Son Doong",
+     "Waitomo Glowworm Caves",
+     "Fish River Canyon",
+     "Copper Canyon",
+     "Cave of the Crystals",
+     "Fingal's Cave",
+     "Eisriesenwelt",
+     "Colca Canyon"
+    ],
+    "fakes": [
+     "Kessling Caverns",
+     "Duskwater Canyon"
+    ],
+    "known": [
+     "Grand Canyon",
+     "Bryce Canyon",
+     "Antelope Canyon",
+     "Mammoth Cave",
+     "Carlsbad Caverns",
+     "Luray Caverns",
+     "Blue Grotto"
+    ],
+    "facts": {
+     "Son Doong": "Son Doong in Vietnam is the world's largest cave, with its own jungle and clouds inside.",
+     "Fingal's Cave": "Fingal's Cave is a Scottish sea cave of six-sided basalt columns that inspired a Mendelssohn overture."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a songbird",
+    "deep": [
+     "Wood thrush",
+     "Lyrebird",
+     "Meadowlark",
+     "Bobolink",
+     "Skylark",
+     "Hermit thrush",
+     "Veery",
+     "Pied butcherbird"
+    ],
+    "fakes": [
+     "Silver warbler",
+     "Amber lark"
+    ],
+    "known": [
+     "Robin",
+     "Cardinal",
+     "Blue jay",
+     "Mockingbird",
+     "Canary",
+     "Sparrow",
+     "Finch",
+     "Warbler",
+     "Nightingale",
+     "Bluebird",
+     "Wren",
+     "Oriole",
+     "Goldfinch",
+     "Chickadee"
+    ],
+    "facts": {
+     "Lyrebird": "Lyrebirds can mimic chainsaws and camera shutters.",
+     "Wood thrush": "The wood thrush can sing two notes at once and harmonize with itself."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a pig or wild pig",
+    "deep": [
+     "Babirusa",
+     "Bearded pig",
+     "Red river hog",
+     "Pygmy hog",
+     "Kunekune",
+     "Mangalica",
+     "Visayan warty pig",
+     "Giant forest hog"
+    ],
+    "fakes": [
+     "Highland tusker",
+     "Moss hog"
+    ],
+    "known": [
+     "Pig",
+     "Wild boar",
+     "Warthog",
+     "Potbellied pig",
+     "Hog",
+     "Javelina",
+     "Guinea hog"
+    ],
+    "facts": {
+     "Babirusa": "A male babirusa's upper tusks grow up through its snout and curl back toward its face.",
+     "Mangalica": "The Mangalica is a Hungarian pig with a curly woolly coat, like a sheep."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a spiky or armored animal",
+    "deep": [
+     "Tenrec",
+     "Pink fairy armadillo",
+     "Three-banded armadillo",
+     "Crested porcupine",
+     "Tree porcupine",
+     "Long-eared hedgehog",
+     "Giant armadillo",
+     "Long-beaked echidna"
+    ],
+    "fakes": [
+     "Thistle shrew",
+     "Brushback armadillo"
+    ],
+    "known": [
+     "Hedgehog",
+     "Porcupine",
+     "Armadillo",
+     "Pangolin",
+     "Echidna",
+     "Nine-banded armadillo"
+    ],
+    "facts": {
+     "Three-banded armadillo": "The three-banded armadillo is the only armadillo that can roll into a complete ball.",
+     "Pink fairy armadillo": "The pink fairy armadillo is the smallest armadillo and fits in the palm of your hand."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a type of hummingbird",
+    "deep": [
+     "Bee hummingbird",
+     "Sword-billed hummingbird",
+     "Rufous hummingbird",
+     "Calliope hummingbird",
+     "Costa's hummingbird",
+     "Giant hummingbird",
+     "Broad-tailed hummingbird",
+     "Black-chinned hummingbird"
+    ],
+    "fakes": [
+     "Ashfeather hummingbird",
+     "Glacier hummingbird"
+    ],
+    "known": [
+     "Ruby-throated hummingbird",
+     "Anna's hummingbird"
+    ],
+    "facts": {
+     "Bee hummingbird": "The bee hummingbird from Cuba is the smallest bird in the world.",
+     "Sword-billed hummingbird": "The sword-billed hummingbird's bill is longer than the rest of its body."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a pine or other evergreen",
+    "deep": [
+     "Bristlecone pine",
+     "Monkey puzzle tree",
+     "Norfolk Island pine",
+     "Larch",
+     "Wollemi pine",
+     "Dawn redwood",
+     "Lodgepole pine",
+     "Ponderosa pine"
+    ],
+    "fakes": [
+     "Silverhorn pine",
+     "Cascade ash-fir"
+    ],
+    "known": [
+     "Pine",
+     "Spruce",
+     "Fir",
+     "Cedar",
+     "Redwood",
+     "Sequoia",
+     "Douglas fir",
+     "Hemlock",
+     "Juniper",
+     "Cypress",
+     "Blue spruce",
+     "Yew"
+    ],
+    "facts": {
+     "Bristlecone pine": "Some bristlecone pines are nearly 5,000 years old.",
+     "Wollemi pine": "The Wollemi pine was known only from fossils until it was found alive in Australia in 1994."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a fox or wild dog",
+    "deep": [
+     "Dhole",
+     "Bat-eared fox",
+     "African wild dog",
+     "Maned wolf",
+     "Bush dog",
+     "Raccoon dog",
+     "Ethiopian wolf",
+     "Kit fox"
+    ],
+    "fakes": [
+     "Ridge jackal",
+     "Salt fox"
+    ],
+    "known": [
+     "Red fox",
+     "Arctic fox",
+     "Gray fox",
+     "Fennec fox",
+     "Coyote",
+     "Wolf",
+     "Gray wolf",
+     "Dingo",
+     "Jackal"
+    ],
+    "facts": {
+     "Maned wolf": "The maned wolf is a long-legged South American canid that isn't actually a wolf.",
+     "Raccoon dog": "The raccoon dog is the only member of the dog family that hibernates."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a freshwater fish",
+    "deep": [
+     "Muskellunge",
+     "Gar",
+     "Paddlefish",
+     "Bowfin",
+     "Sturgeon",
+     "Burbot",
+     "Sauger",
+     "Arapaima"
+    ],
+    "fakes": [
+     "Ridge bass",
+     "Silverfin pike"
+    ],
+    "known": [
+     "Trout",
+     "Bass",
+     "Catfish",
+     "Salmon",
+     "Carp",
+     "Perch",
+     "Bluegill",
+     "Crappie",
+     "Pike",
+     "Walleye",
+     "Largemouth bass",
+     "Rainbow trout",
+     "Sunfish"
+    ],
+    "facts": {
+     "Paddlefish": "The paddlefish has a long paddle-shaped snout covered in sensors for finding plankton.",
+     "Arapaima": "The arapaima, an Amazon giant, has to come up and gulp air."
+    },
+    "batch": 1
    }
   ]
  },
@@ -7344,6 +9382,1262 @@ module.exports = [
     "facts": {
      "Glover": "Glover was a 1998 game where you play as a magic glove trying to save a kingdom by rolling a ball."
     }
+   },
+   {
+    "p": "Name a Pokémon",
+    "deep": [
+     "Mimikyu",
+     "Wooper",
+     "Klefki",
+     "Sudowoodo",
+     "Spheal",
+     "Bidoof",
+     "Trubbish",
+     "Wobbuffet"
+    ],
+    "fakes": [
+     "Grumbulb",
+     "Fizzlet"
+    ],
+    "known": [
+     "Pikachu",
+     "Charizard",
+     "Bulbasaur",
+     "Squirtle",
+     "Charmander",
+     "Eevee",
+     "Jigglypuff",
+     "Mewtwo",
+     "Snorlax",
+     "Meowth",
+     "Gengar",
+     "Psyduck",
+     "Lucario",
+     "Mew",
+     "Magikarp",
+     "Ditto",
+     "Greninja"
+    ],
+    "facts": {
+     "Klefki": "Klefki is a Pokémon that's a living key ring and collects keys.",
+     "Trubbish": "Trubbish is a Pokémon based on a bag of garbage."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a Star Wars character",
+    "deep": [
+     "Wedge Antilles",
+     "Admiral Ackbar",
+     "Bossk",
+     "Greedo",
+     "Mon Mothma",
+     "Nien Nunb",
+     "Salacious Crumb",
+     "Max Rebo"
+    ],
+    "fakes": [
+     "Tolan Brask",
+     "Admiral Kessin"
+    ],
+    "known": [
+     "Luke Skywalker",
+     "Darth Vader",
+     "Han Solo",
+     "Princess Leia",
+     "Yoda",
+     "Chewbacca",
+     "R2-D2",
+     "C-3PO",
+     "Obi-Wan Kenobi",
+     "Boba Fett",
+     "Lando Calrissian",
+     "Jabba the Hutt",
+     "Emperor Palpatine",
+     "Kylo Ren",
+     "Rey",
+     "Anakin Skywalker",
+     "Padmé",
+     "Grogu",
+     "Ahsoka"
+    ],
+    "facts": {
+     "Salacious Crumb": "Salacious Crumb is Jabba the Hutt's cackling pet, kept around to make Jabba laugh.",
+     "Nien Nunb": "Nien Nunb, Lando's co-pilot, speaks lines recorded in the Kenyan language Haya."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a Harry Potter character",
+    "deep": [
+     "Mundungus Fletcher",
+     "Kingsley Shacklebolt",
+     "Gilderoy Lockhart",
+     "Nymphadora Tonks",
+     "Peeves",
+     "Arabella Figg",
+     "Dedalus Diggle",
+     "Xenophilius Lovegood"
+    ],
+    "fakes": [
+     "Thaddeus Wormwell",
+     "Ophelia Grimsby"
+    ],
+    "known": [
+     "Harry Potter",
+     "Hermione Granger",
+     "Ron Weasley",
+     "Dumbledore",
+     "Snape",
+     "Voldemort",
+     "Hagrid",
+     "Draco Malfoy",
+     "Sirius Black",
+     "Dobby",
+     "Neville Longbottom",
+     "Luna Lovegood",
+     "Ginny Weasley",
+     "McGonagall",
+     "Bellatrix Lestrange",
+     "Fred Weasley",
+     "George Weasley",
+     "Lupin",
+     "Hedwig",
+     "Dudley"
+    ],
+    "facts": {
+     "Arabella Figg": "Arabella Figg is Harry's cat-loving neighbor who's secretly a Squib.",
+     "Dedalus Diggle": "Dedalus Diggle is the excitable wizard who bows to Harry in a shop in the first book."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a Simpsons character",
+    "deep": [
+     "Hans Moleman",
+     "Disco Stu",
+     "Gil",
+     "Sideshow Mel",
+     "Cletus",
+     "Dr. Nick",
+     "Professor Frink",
+     "Kirk Van Houten"
+    ],
+    "fakes": [
+     "Officer Dunwoody",
+     "Gus Pemberton"
+    ],
+    "known": [
+     "Homer",
+     "Marge",
+     "Bart",
+     "Lisa",
+     "Maggie",
+     "Mr. Burns",
+     "Smithers",
+     "Ned Flanders",
+     "Moe",
+     "Krusty",
+     "Apu",
+     "Milhouse",
+     "Sideshow Bob",
+     "Ralph Wiggum",
+     "Chief Wiggum",
+     "Barney",
+     "Nelson",
+     "Lenny",
+     "Carl",
+     "Principal Skinner",
+     "Grampa",
+     "Comic Book Guy",
+     "Otto",
+     "Patty",
+     "Selma"
+    ],
+    "facts": {
+     "Disco Stu": "Disco Stu's jacket was supposed to say 'Disco Stud' but he ran out of room.",
+     "Hans Moleman": "Hans Moleman suffers so much bad luck he has 'died' many times on the show."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a Marvel movie",
+    "deep": [
+     "Eternals",
+     "Shang-Chi",
+     "Ant-Man and the Wasp",
+     "The Incredible Hulk",
+     "Thor: The Dark World",
+     "Black Widow",
+     "The Marvels",
+     "Iron Man 2"
+    ],
+    "fakes": [
+     "Thor: Twilight of Asgard",
+     "Doctor Strange in the Mirror Realm"
+    ],
+    "known": [
+     "Iron Man",
+     "The Avengers",
+     "Black Panther",
+     "Thor",
+     "Captain America",
+     "Spider-Man",
+     "Guardians of the Galaxy",
+     "Doctor Strange",
+     "Avengers: Endgame",
+     "Avengers: Infinity War",
+     "Ant-Man",
+     "Captain Marvel",
+     "Deadpool",
+     "Thor: Ragnarok",
+     "Captain America: Civil War"
+    ],
+    "facts": {
+     "The Incredible Hulk": "The Incredible Hulk (2008) is the only MCU movie where Edward Norton played Bruce Banner.",
+     "Eternals": "Eternals was directed by Chloé Zhao, who had just won the Oscar for Best Director."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a Nintendo character",
+    "deep": [
+     "Rosalina",
+     "Captain Falcon",
+     "Ness",
+     "Isabelle",
+     "King Dedede",
+     "Shy Guy",
+     "Toadsworth",
+     "Dixie Kong"
+    ],
+    "fakes": [
+     "Captain Brinkley",
+     "Pipwick"
+    ],
+    "known": [
+     "Mario",
+     "Luigi",
+     "Princess Peach",
+     "Bowser",
+     "Yoshi",
+     "Donkey Kong",
+     "Link",
+     "Zelda",
+     "Kirby",
+     "Pikachu",
+     "Samus",
+     "Toad",
+     "Wario",
+     "Waluigi",
+     "Diddy Kong",
+     "Fox McCloud",
+     "Ganondorf"
+    ],
+    "facts": {
+     "Isabelle": "Isabelle is the cheerful shih tzu assistant from Animal Crossing.",
+     "Ness": "Ness is the baseball-bat-swinging kid hero of EarthBound."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a Taylor Swift song",
+    "deep": [
+     "Getaway Car",
+     "The Last Great American Dynasty",
+     "Betty",
+     "Mr. Perfectly Fine",
+     "Clean",
+     "Dear John",
+     "Seven",
+     "Long Live"
+    ],
+    "fakes": [
+     "Paper Lanterns",
+     "Northern Lights"
+    ],
+    "known": [
+     "Shake It Off",
+     "Love Story",
+     "Blank Space",
+     "Anti-Hero",
+     "Cruel Summer",
+     "Bad Blood",
+     "You Belong with Me",
+     "Style",
+     "Wildest Dreams",
+     "All Too Well",
+     "We Are Never Ever Getting Back Together",
+     "Cardigan",
+     "Delicate",
+     "Lover",
+     "Look What You Made Me Do",
+     "22",
+     "Our Song",
+     "Fearless",
+     "Mine",
+     "Enchanted",
+     "Karma",
+     "Willow",
+     "Teardrops on My Guitar",
+     "Paper Rings"
+    ],
+    "facts": {
+     "The Last Great American Dynasty": "The Last Great American Dynasty is about Rebekah Harkness, who once owned Taylor's Rhode Island mansion.",
+     "Betty": "Betty was co-written under the secret pen name William Bowery."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a Beatles song",
+    "deep": [
+     "Rocky Raccoon",
+     "Octopus's Garden",
+     "Savoy Truffle",
+     "The Continuing Story of Bungalow Bill",
+     "Doctor Robert",
+     "Mean Mr. Mustard",
+     "Polythene Pam",
+     "Martha My Dear"
+    ],
+    "fakes": [
+     "Mrs. Pemberton's Garden",
+     "Marmalade Morning"
+    ],
+    "known": [
+     "Hey Jude",
+     "Let It Be",
+     "Yesterday",
+     "Here Comes the Sun",
+     "Come Together",
+     "Yellow Submarine",
+     "Help!",
+     "I Want to Hold Your Hand",
+     "All You Need Is Love",
+     "Twist and Shout",
+     "A Hard Day's Night",
+     "Eleanor Rigby",
+     "Strawberry Fields Forever",
+     "Penny Lane",
+     "Something",
+     "Blackbird",
+     "In My Life",
+     "Love Me Do",
+     "She Loves You",
+     "Get Back",
+     "Hello, Goodbye",
+     "Ob-La-Di, Ob-La-Da"
+    ],
+    "facts": {
+     "Savoy Truffle": "George Harrison wrote Savoy Truffle about Eric Clapton's love of chocolates.",
+     "Martha My Dear": "Martha My Dear is named after Paul McCartney's Old English Sheepdog."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a Mario Kart track",
+    "deep": [
+     "Maple Treeway",
+     "Toad's Turnpike",
+     "Sherbet Land",
+     "Wario Stadium",
+     "Dry Dry Desert",
+     "Mushroom Gorge",
+     "Shy Guy Falls",
+     "Cheese Land"
+    ],
+    "fakes": [
+     "Penguin Pier",
+     "Lava Lagoon Loop"
+    ],
+    "known": [
+     "Rainbow Road",
+     "Bowser's Castle",
+     "Luigi Circuit",
+     "Mario Circuit",
+     "Koopa Troopa Beach",
+     "Moo Moo Meadows",
+     "Coconut Mall",
+     "Toad's Factory",
+     "Baby Park",
+     "Yoshi Circuit",
+     "DK Mountain",
+     "Choco Mountain"
+    ],
+    "facts": {
+     "Cheese Land": "Cheese Land, from Mario Kart: Super Circuit, is a track on a giant slab of cheese.",
+     "Mushroom Gorge": "Mushroom Gorge has you bouncing across giant mushrooms over a canyon."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a cartoon from the 1990s",
+    "deep": [
+     "The Angry Beavers",
+     "Freakazoid!",
+     "Cow and Chicken",
+     "Aaahh!!! Real Monsters",
+     "Darkwing Duck",
+     "TaleSpin",
+     "Gargoyles",
+     "KaBlam!"
+    ],
+    "fakes": [
+     "Gopher Gang",
+     "The Moose Patrol"
+    ],
+    "known": [
+     "Rugrats",
+     "Hey Arnold!",
+     "Doug",
+     "Animaniacs",
+     "Dexter's Laboratory",
+     "The Powerpuff Girls",
+     "Rocko's Modern Life",
+     "CatDog",
+     "Recess",
+     "Pinky and the Brain",
+     "Johnny Bravo",
+     "Arthur",
+     "Courage the Cowardly Dog",
+     "Ed, Edd n Eddy",
+     "The Magic School Bus",
+     "Batman: The Animated Series",
+     "X-Men"
+    ],
+    "facts": {
+     "TaleSpin": "TaleSpin turned Baloo from The Jungle Book into a cargo pilot.",
+     "KaBlam!": "KaBlam! was a Nickelodeon cartoon show presented as a comic book, home of Action League Now!"
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a Disney animated movie",
+    "deep": [
+     "The Black Cauldron",
+     "Oliver & Company",
+     "Treasure Planet",
+     "Atlantis: The Lost Empire",
+     "Home on the Range",
+     "Chicken Little",
+     "Brother Bear",
+     "The Great Mouse Detective"
+    ],
+    "fakes": [
+     "The Lighthouse Mouse",
+     "Pirates of Coral Bay"
+    ],
+    "known": [
+     "The Lion King",
+     "Frozen",
+     "Aladdin",
+     "Moana",
+     "Beauty and the Beast",
+     "The Little Mermaid",
+     "Mulan",
+     "Tangled",
+     "Cinderella",
+     "Snow White",
+     "Pinocchio",
+     "Bambi",
+     "Dumbo",
+     "Peter Pan",
+     "Lilo & Stitch",
+     "Encanto",
+     "Zootopia",
+     "Hercules",
+     "Pocahontas",
+     "Tarzan",
+     "The Emperor's New Groove",
+     "Robin Hood"
+    ],
+    "facts": {
+     "The Black Cauldron": "The Black Cauldron (1985) was the first Disney animated movie rated PG.",
+     "Home on the Range": "Home on the Range is about three cows trying to save their farm."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a Netflix original series",
+    "deep": [
+     "Russian Doll",
+     "Mindhunter",
+     "The OA",
+     "BoJack Horseman",
+     "Sense8",
+     "Dark",
+     "Lupin",
+     "Love, Death & Robots"
+    ],
+    "fakes": [
+     "The Harrow House",
+     "Lighthouse Keepers"
+    ],
+    "known": [
+     "Stranger Things",
+     "Squid Game",
+     "Wednesday",
+     "The Crown",
+     "Bridgerton",
+     "Ozark",
+     "Orange Is the New Black",
+     "House of Cards",
+     "Money Heist",
+     "The Witcher",
+     "Cobra Kai",
+     "Black Mirror",
+     "You",
+     "Narcos",
+     "Outer Banks",
+     "Emily in Paris",
+     "13 Reasons Why"
+    ],
+    "facts": {
+     "Dark": "Dark, a time-travel mystery, was Netflix's first German original series.",
+     "Lupin": "Lupin is a French series inspired by the gentleman thief Arsène Lupin."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a famous rapper",
+    "deep": [
+     "MF DOOM",
+     "Rakim",
+     "Big Daddy Kane",
+     "Slick Rick",
+     "KRS-One",
+     "Ghostface Killah",
+     "Biz Markie",
+     "Mos Def"
+    ],
+    "fakes": [
+     "Kid Mercury",
+     "Young Halcyon"
+    ],
+    "known": [
+     "Eminem",
+     "Drake",
+     "Jay-Z",
+     "Kanye West",
+     "Kendrick Lamar",
+     "Tupac",
+     "Biggie",
+     "Snoop Dogg",
+     "Nicki Minaj",
+     "Lil Wayne",
+     "50 Cent",
+     "Travis Scott",
+     "Cardi B",
+     "Dr. Dre",
+     "Ice Cube",
+     "Nas",
+     "Missy Elliott",
+     "Post Malone",
+     "J. Cole",
+     "Megan Thee Stallion",
+     "Busta Rhymes",
+     "Pitbull",
+     "Ludacris",
+     "Lil Nas X"
+    ],
+    "facts": {
+     "MF DOOM": "MF DOOM performed in a metal mask modeled on Marvel's Doctor Doom.",
+     "Biz Markie": "Biz Markie, known for 'Just a Friend', was nicknamed the Clown Prince of Hip Hop."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a rock band from the 1970s",
+    "deep": [
+     "Thin Lizzy",
+     "Steely Dan",
+     "Big Star",
+     "Bad Company",
+     "Supertramp",
+     "Blue Öyster Cult",
+     "Foghat",
+     "Wishbone Ash"
+    ],
+    "fakes": [
+     "Silver Harbor",
+     "The Velvet Pilots"
+    ],
+    "known": [
+     "Led Zeppelin",
+     "Queen",
+     "Pink Floyd",
+     "Fleetwood Mac",
+     "The Eagles",
+     "Aerosmith",
+     "KISS",
+     "AC/DC",
+     "Black Sabbath",
+     "Lynyrd Skynyrd",
+     "Boston",
+     "Journey",
+     "Van Halen",
+     "Ramones",
+     "Heart",
+     "Kansas",
+     "Styx",
+     "Rush",
+     "Deep Purple",
+     "Cheap Trick",
+     "ZZ Top",
+     "The Clash"
+    ],
+    "facts": {
+     "Blue Öyster Cult": "Blue Öyster Cult added the umlaut just to look heavy, one of the first 'metal umlauts'.",
+     "Thin Lizzy": "Thin Lizzy, from Ireland, is the band behind 'The Boys Are Back in Town'."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a fictional TV doctor",
+    "deep": [
+     "Dr. Leo Spaceman",
+     "Dr. Hibbert",
+     "Dr. Shaun Murphy",
+     "Dr. Doug Ross",
+     "Dr. Mark Greene",
+     "Dr. Bob Hartley",
+     "Dr. Bob Kelso",
+     "Dr. Cristina Yang"
+    ],
+    "fakes": [
+     "Dr. Marcus Halloway",
+     "Dr. Jenna Corbett"
+    ],
+    "known": [
+     "Dr. House",
+     "Meredith Grey",
+     "Derek Shepherd",
+     "J.D.",
+     "Dr. Cox",
+     "Doogie Howser",
+     "Hawkeye Pierce",
+     "Dr. Quinn",
+     "Frasier Crane",
+     "The Doctor"
+    ],
+    "facts": {
+     "Dr. Leo Spaceman": "30 Rock's sketchy Dr. Leo Spaceman pronounces his name 'Spa-chem-in'.",
+     "Dr. Bob Hartley": "Dr. Bob Hartley was Bob Newhart's psychologist on The Bob Newhart Show."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a horror movie",
+    "deep": [
+     "The Babadook",
+     "Hereditary",
+     "It Follows",
+     "The Descent",
+     "Session 9",
+     "Audition",
+     "Suspiria",
+     "The Wicker Man"
+    ],
+    "fakes": [
+     "The Marrow Room",
+     "Saint Agnes Hollow"
+    ],
+    "known": [
+     "Halloween",
+     "Scream",
+     "The Exorcist",
+     "The Shining",
+     "A Nightmare on Elm Street",
+     "Friday the 13th",
+     "It",
+     "Saw",
+     "The Conjuring",
+     "Psycho",
+     "Get Out",
+     "Paranormal Activity",
+     "The Ring",
+     "Insidious",
+     "Jaws",
+     "Alien",
+     "Annabelle",
+     "The Texas Chain Saw Massacre"
+    ],
+    "facts": {
+     "Session 9": "Session 9 was filmed in the real abandoned Danvers State Hospital.",
+     "The Babadook": "The Babadook is an Australian film whose top-hatted monster became an internet meme."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a famous movie director",
+    "deep": [
+     "Agnès Varda",
+     "Akira Kurosawa",
+     "Werner Herzog",
+     "Bong Joon-ho",
+     "Sergio Leone",
+     "Jacques Tati",
+     "Satyajit Ray",
+     "Ida Lupino"
+    ],
+    "fakes": [
+     "Marcel Devereaux",
+     "Lars Vindahl"
+    ],
+    "known": [
+     "Steven Spielberg",
+     "Martin Scorsese",
+     "Quentin Tarantino",
+     "Christopher Nolan",
+     "Alfred Hitchcock",
+     "Stanley Kubrick",
+     "Tim Burton",
+     "James Cameron",
+     "George Lucas",
+     "Wes Anderson",
+     "Greta Gerwig",
+     "Ridley Scott",
+     "Francis Ford Coppola",
+     "Peter Jackson",
+     "Guillermo del Toro",
+     "Spike Lee",
+     "Jordan Peele",
+     "Denis Villeneuve",
+     "Hayao Miyazaki"
+    ],
+    "facts": {
+     "Werner Herzog": "Werner Herzog once cooked and ate his own shoe after losing a bet.",
+     "Ida Lupino": "Ida Lupino was one of the only women directing Hollywood movies in the 1950s."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a Looney Tunes character",
+    "deep": [
+     "Gossamer",
+     "Michigan J. Frog",
+     "Witch Hazel",
+     "Charlie Dog",
+     "Henery Hawk",
+     "Beaky Buzzard",
+     "Cecil Turtle",
+     "Claude Cat"
+    ],
+    "fakes": [
+     "Barnaby Badger",
+     "Professor Wallaby"
+    ],
+    "known": [
+     "Bugs Bunny",
+     "Daffy Duck",
+     "Porky Pig",
+     "Elmer Fudd",
+     "Tweety",
+     "Sylvester",
+     "Road Runner",
+     "Wile E. Coyote",
+     "Tasmanian Devil",
+     "Yosemite Sam",
+     "Foghorn Leghorn",
+     "Pepé Le Pew",
+     "Speedy Gonzales",
+     "Marvin the Martian",
+     "Lola Bunny",
+     "Granny"
+    ],
+    "facts": {
+     "Michigan J. Frog": "Michigan J. Frog sings and dances only for his owner, then just croaks for everyone else.",
+     "Cecil Turtle": "Cecil Turtle is one of the few characters to beat Bugs Bunny in a race."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a famous fictional wizard",
+    "deep": [
+     "Radagast",
+     "Elminster",
+     "Rincewind",
+     "Howl",
+     "Prospero",
+     "Ged",
+     "Allanon",
+     "Raistlin"
+    ],
+    "fakes": [
+     "Thessaly the Grey",
+     "Morvane"
+    ],
+    "known": [
+     "Gandalf",
+     "Merlin",
+     "Dumbledore",
+     "Harry Potter",
+     "Saruman",
+     "Doctor Strange",
+     "Voldemort",
+     "Jafar",
+     "Hermione Granger"
+    ],
+    "facts": {
+     "Rincewind": "Rincewind is the hopeless wizard of Terry Pratchett's Discworld books.",
+     "Prospero": "Prospero is the magician at the center of Shakespeare's The Tempest."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a James Bond movie",
+    "deep": [
+     "The Living Daylights",
+     "Licence to Kill",
+     "A View to a Kill",
+     "The Man with the Golden Gun",
+     "On Her Majesty's Secret Service",
+     "You Only Live Twice",
+     "For Your Eyes Only",
+     "Diamonds Are Forever"
+    ],
+    "fakes": [
+     "The Silver Horizon",
+     "Tomorrow's Ashes"
+    ],
+    "known": [
+     "Goldfinger",
+     "Dr. No",
+     "Skyfall",
+     "Casino Royale",
+     "GoldenEye",
+     "Spectre",
+     "No Time to Die",
+     "From Russia with Love",
+     "Thunderball",
+     "Moonraker",
+     "The Spy Who Loved Me",
+     "Live and Let Die",
+     "Die Another Day",
+     "Tomorrow Never Dies",
+     "The World Is Not Enough",
+     "Quantum of Solace",
+     "Octopussy"
+    ],
+    "facts": {
+     "On Her Majesty's Secret Service": "On Her Majesty's Secret Service was George Lazenby's only Bond movie.",
+     "Licence to Kill": "Licence to Kill was originally going to be called Licence Revoked."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a movie set in space",
+    "deep": [
+     "Moon",
+     "Sunshine",
+     "Silent Running",
+     "Event Horizon",
+     "Solaris",
+     "Dark Star",
+     "Outland",
+     "Galaxy Quest"
+    ],
+    "fakes": [
+     "Far Orbit",
+     "The Kessler Run"
+    ],
+    "known": [
+     "Star Wars",
+     "Interstellar",
+     "Gravity",
+     "The Martian",
+     "Alien",
+     "2001: A Space Odyssey",
+     "Apollo 13",
+     "Armageddon",
+     "Star Trek",
+     "Guardians of the Galaxy",
+     "Avatar",
+     "Passengers",
+     "WALL-E",
+     "Ad Astra"
+    ],
+    "facts": {
+     "Moon": "In Moon (2009), Sam Rockwell is almost the only actor on screen.",
+     "Galaxy Quest": "Galaxy Quest is a spoof of Star Trek that many Star Trek fans love."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a classic sitcom",
+    "deep": [
+     "Newhart",
+     "Taxi",
+     "Barney Miller",
+     "Night Court",
+     "Spaced",
+     "NewsRadio",
+     "Police Squad!",
+     "The Larry Sanders Show"
+    ],
+    "fakes": [
+     "Maple Street",
+     "Dinner for Six"
+    ],
+    "known": [
+     "Friends",
+     "Seinfeld",
+     "The Office",
+     "Parks and Recreation",
+     "How I Met Your Mother",
+     "The Big Bang Theory",
+     "Brooklyn Nine-Nine",
+     "Modern Family",
+     "Cheers",
+     "Frasier",
+     "I Love Lucy",
+     "Full House",
+     "Everybody Loves Raymond",
+     "Scrubs",
+     "30 Rock",
+     "Family Matters",
+     "Happy Days",
+     "Schitt's Creek",
+     "The Fresh Prince of Bel-Air",
+     "That '70s Show",
+     "Arrested Development",
+     "Community"
+    ],
+    "facts": {
+     "Newhart": "Newhart's final episode revealed the whole series had been a dream.",
+     "Police Squad!": "Police Squad! was canceled after six episodes, then became The Naked Gun movies."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name an anime series",
+    "deep": [
+     "Neon Genesis Evangelion",
+     "Mob Psycho 100",
+     "Haikyu!!",
+     "Trigun",
+     "Mushishi",
+     "FLCL",
+     "Samurai Champloo",
+     "Space Dandy"
+    ],
+    "fakes": [
+     "Phantom Rail Hikari",
+     "Steel Petal"
+    ],
+    "known": [
+     "Naruto",
+     "Dragon Ball Z",
+     "One Piece",
+     "Pokémon",
+     "Sailor Moon",
+     "Attack on Titan",
+     "Death Note",
+     "My Hero Academia",
+     "Demon Slayer",
+     "Jujutsu Kaisen",
+     "Fullmetal Alchemist",
+     "Bleach",
+     "Spy x Family",
+     "One-Punch Man",
+     "Cowboy Bebop"
+    ],
+    "facts": {
+     "FLCL": "FLCL is a six-episode anime pronounced 'Fooly Cooly'.",
+     "Samurai Champloo": "Samurai Champloo mixes samurai-era Japan with hip-hop music."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a Batman villain",
+    "deep": [
+     "Clayface",
+     "Mad Hatter",
+     "Calendar Man",
+     "The Ventriloquist",
+     "Firefly",
+     "Man-Bat",
+     "Killer Moth",
+     "Kite Man"
+    ],
+    "fakes": [
+     "The Chandelier",
+     "Captain Brine"
+    ],
+    "known": [
+     "Joker",
+     "Penguin",
+     "Riddler",
+     "Catwoman",
+     "Two-Face",
+     "Bane",
+     "Poison Ivy",
+     "Mr. Freeze",
+     "Scarecrow",
+     "Harley Quinn",
+     "Ra's al Ghul",
+     "Killer Croc"
+    ],
+    "facts": {
+     "Kite Man": "Kite Man commits crimes using kites and has become a cult favorite.",
+     "Calendar Man": "Calendar Man commits crimes themed around dates and holidays."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a famous fictional spy",
+    "deep": [
+     "George Smiley",
+     "Harry Palmer",
+     "Napoleon Solo",
+     "Emma Peel",
+     "Boris Badenov",
+     "Modesty Blaise",
+     "Harry Tasker",
+     "Jack Bauer"
+    ],
+    "fakes": [
+     "Victor Halloway",
+     "Agent Nina Volkova"
+    ],
+    "known": [
+     "James Bond",
+     "Jason Bourne",
+     "Ethan Hunt",
+     "Austin Powers",
+     "Sterling Archer",
+     "Maxwell Smart",
+     "Black Widow",
+     "Jack Ryan",
+     "Kim Possible",
+     "Perry the Platypus"
+    ],
+    "facts": {
+     "George Smiley": "George Smiley is John le Carré's quiet spy, played by Gary Oldman in Tinker Tailor Soldier Spy.",
+     "Harry Palmer": "Harry Palmer is Michael Caine's glasses-wearing spy who likes to cook."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a boy band",
+    "deep": [
+     "New Edition",
+     "Menudo",
+     "O-Town",
+     "LFO",
+     "Big Time Rush",
+     "Dream Street",
+     "2gether",
+     "Boyzone"
+    ],
+    "fakes": [
+     "Northbound",
+     "Boulevard Five"
+    ],
+    "known": [
+     "NSYNC",
+     "Backstreet Boys",
+     "One Direction",
+     "Jonas Brothers",
+     "New Kids on the Block",
+     "BTS",
+     "Boyz II Men",
+     "The Jackson 5",
+     "98 Degrees",
+     "Hanson",
+     "Westlife"
+    ],
+    "facts": {
+     "Menudo": "Menudo replaced members as they got too old. Ricky Martin was one of them.",
+     "2gether": "2gether was an MTV parody boy band that ended up with real hit songs."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a children's book character",
+    "deep": [
+     "Amelia Bedelia",
+     "Lyle the Crocodile",
+     "Strega Nona",
+     "Frog and Toad",
+     "Eloise",
+     "Corduroy",
+     "Harold and the Purple Crayon",
+     "Mrs. Piggle-Wiggle"
+    ],
+    "fakes": [
+     "Barnaby Button",
+     "Wendell the Walrus"
+    ],
+    "known": [
+     "Curious George",
+     "Clifford",
+     "Winnie the Pooh",
+     "Peter Rabbit",
+     "The Cat in the Hat",
+     "Paddington",
+     "Arthur",
+     "Junie B. Jones",
+     "Pete the Cat",
+     "Max",
+     "The Very Hungry Caterpillar",
+     "Fancy Nancy",
+     "Madeline",
+     "Pippi Longstocking",
+     "Ramona"
+    ],
+    "facts": {
+     "Eloise": "Eloise is a little girl who lives at the Plaza Hotel in New York.",
+     "Mrs. Piggle-Wiggle": "Mrs. Piggle-Wiggle lives in an upside-down house and cures kids of bad habits."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a famous video game weapon or item",
+    "deep": [
+     "Gravity Gun",
+     "BFG 9000",
+     "Energy Sword",
+     "Lancer",
+     "Hylian Shield",
+     "Chaos Emerald",
+     "Varia Suit",
+     "Ray Gun"
+    ],
+    "fakes": [
+     "Ember Lance",
+     "Phantom Pulse Rifle"
+    ],
+    "known": [
+     "Master Sword",
+     "Portal gun",
+     "Blue shell",
+     "Keyblade",
+     "Buster Sword",
+     "Super Mushroom",
+     "Fire Flower",
+     "Poké Ball",
+     "Diamond sword",
+     "Super Star"
+    ],
+    "facts": {
+     "Lancer": "The Lancer is the Gears of War rifle with a chainsaw bayonet.",
+     "Gravity Gun": "Half-Life 2's Gravity Gun picks up objects and launches them."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a Shakespeare play",
+    "deep": [
+     "Coriolanus",
+     "Cymbeline",
+     "Timon of Athens",
+     "Pericles",
+     "Titus Andronicus",
+     "Troilus and Cressida",
+     "The Two Gentlemen of Verona",
+     "The Winter's Tale"
+    ],
+    "fakes": [
+     "The Duke of Verona",
+     "Lucretia of Padua"
+    ],
+    "known": [
+     "Romeo and Juliet",
+     "Hamlet",
+     "Macbeth",
+     "Othello",
+     "King Lear",
+     "A Midsummer Night's Dream",
+     "Much Ado About Nothing",
+     "The Tempest",
+     "Julius Caesar",
+     "Twelfth Night",
+     "The Taming of the Shrew",
+     "The Merchant of Venice",
+     "As You Like It",
+     "Richard III",
+     "Henry V"
+    ],
+    "facts": {
+     "The Winter's Tale": "The Winter's Tale has the famous stage direction 'Exit, pursued by a bear.'",
+     "Titus Andronicus": "Titus Andronicus is Shakespeare's bloodiest play."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a famous painter",
+    "deep": [
+     "Artemisia Gentileschi",
+     "Hieronymus Bosch",
+     "Caravaggio",
+     "El Greco",
+     "Hilma af Klint",
+     "Paul Klee",
+     "Egon Schiele",
+     "Edward Hopper"
+    ],
+    "fakes": [
+     "Anton Vellacourt",
+     "Marguerite Delisle"
+    ],
+    "known": [
+     "Leonardo da Vinci",
+     "Pablo Picasso",
+     "Vincent van Gogh",
+     "Claude Monet",
+     "Michelangelo",
+     "Rembrandt",
+     "Frida Kahlo",
+     "Salvador Dalí",
+     "Andy Warhol",
+     "Georgia O'Keeffe",
+     "Bob Ross",
+     "Jackson Pollock",
+     "Raphael",
+     "Henri Matisse",
+     "Edvard Munch",
+     "Johannes Vermeer"
+    ],
+    "facts": {
+     "Hilma af Klint": "Hilma af Klint painted abstract art before Kandinsky and asked that it stay hidden for 20 years after her death.",
+     "Hieronymus Bosch": "Hieronymus Bosch filled The Garden of Earthly Delights with bizarre hybrid creatures."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a famous drummer",
+    "deep": [
+     "Neil Peart",
+     "Buddy Rich",
+     "Ginger Baker",
+     "Gene Krupa",
+     "Stewart Copeland",
+     "Sheila E.",
+     "Karen Carpenter",
+     "Danny Carey"
+    ],
+    "fakes": [
+     "Rick Halvorsen",
+     "Benny Malone"
+    ],
+    "known": [
+     "Ringo Starr",
+     "Dave Grohl",
+     "Travis Barker",
+     "Phil Collins",
+     "John Bonham",
+     "Keith Moon",
+     "Lars Ulrich",
+     "Animal",
+     "Tommy Lee",
+     "Questlove"
+    ],
+    "facts": {
+     "Karen Carpenter": "Karen Carpenter was the Carpenters' drummer as well as their lead singer.",
+     "Gene Krupa": "Gene Krupa was the big band drummer who made the drum solo famous."
+    },
+    "batch": 1
    }
   ]
  },
@@ -9076,6 +12370,1113 @@ module.exports = [
     "facts": {
      "Herkie": "The Herkie jump is named after Lawrence Herkimer, who basically invented modern cheerleading camps and the pom-pom."
     }
+   },
+   {
+    "p": "Name a minor league baseball team",
+    "deep": [
+     "Rocket City Trash Pandas",
+     "Montgomery Biscuits",
+     "Albuquerque Isotopes",
+     "Hartford Yard Goats",
+     "Lehigh Valley IronPigs",
+     "Akron RubberDucks",
+     "Jacksonville Jumbo Shrimp",
+     "Amarillo Sod Poodles"
+    ],
+    "fakes": [
+     "Tulsa Tornado Pigs",
+     "Boise Spud Kings"
+    ],
+    "known": [
+     "Durham Bulls",
+     "Toledo Mud Hens",
+     "Buffalo Bisons",
+     "Rochester Red Wings",
+     "Iowa Cubs",
+     "Savannah Bananas"
+    ],
+    "facts": {
+     "Albuquerque Isotopes": "The Albuquerque Isotopes are named after a Simpsons episode.",
+     "Amarillo Sod Poodles": "'Sod poodle' is old Texas slang for a prairie dog."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a sports team that moved or no longer exists",
+    "deep": [
+     "Frankford Yellow Jackets",
+     "Spirits of St. Louis",
+     "Kansas City Scouts",
+     "Providence Steam Roller",
+     "Duluth Eskimos",
+     "Cleveland Barons",
+     "Seattle Pilots",
+     "Tri-Cities Blackhawks"
+    ],
+    "fakes": [
+     "Toledo Tigersharks",
+     "Hartford Hornets"
+    ],
+    "known": [
+     "Seattle SuperSonics",
+     "Hartford Whalers",
+     "Montreal Expos",
+     "Brooklyn Dodgers",
+     "Vancouver Grizzlies",
+     "Quebec Nordiques",
+     "Houston Oilers",
+     "St. Louis Rams",
+     "San Diego Chargers",
+     "Oakland Raiders"
+    ],
+    "facts": {
+     "Seattle Pilots": "The Seattle Pilots lasted one season (1969) before moving and becoming the Milwaukee Brewers.",
+     "Spirits of St. Louis": "The Spirits of St. Louis' owners got a share of NBA TV money for decades after the team folded."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a famous basketball player",
+    "deep": [
+     "Pete Maravich",
+     "George Mikan",
+     "Bob Cousy",
+     "Dominique Wilkins",
+     "Manute Bol",
+     "Spud Webb",
+     "Muggsy Bogues",
+     "Earl Monroe"
+    ],
+    "fakes": [
+     "Marcus Delancey",
+     "Tyrell Hanford"
+    ],
+    "known": [
+     "Michael Jordan",
+     "LeBron James",
+     "Kobe Bryant",
+     "Stephen Curry",
+     "Shaquille O'Neal",
+     "Magic Johnson",
+     "Larry Bird",
+     "Kareem Abdul-Jabbar",
+     "Kevin Durant",
+     "Tim Duncan",
+     "Dennis Rodman",
+     "Allen Iverson",
+     "Giannis Antetokounmpo",
+     "Wilt Chamberlain",
+     "Bill Russell",
+     "Dirk Nowitzki"
+    ],
+    "facts": {
+     "Muggsy Bogues": "Muggsy Bogues is the shortest player in NBA history at 5'3\".",
+     "Spud Webb": "Spud Webb was 5'7\" and won the 1986 Slam Dunk Contest."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a famous soccer player",
+    "deep": [
+     "Garrincha",
+     "Eusébio",
+     "Ferenc Puskás",
+     "Lev Yashin",
+     "George Best",
+     "Alfredo Di Stéfano",
+     "Bobby Charlton",
+     "Marta"
+    ],
+    "fakes": [
+     "Luis Castellano",
+     "Henrik Dahlberg"
+    ],
+    "known": [
+     "Lionel Messi",
+     "Cristiano Ronaldo",
+     "Pelé",
+     "Diego Maradona",
+     "Neymar",
+     "Kylian Mbappé",
+     "David Beckham",
+     "Zinedine Zidane",
+     "Ronaldinho",
+     "Thierry Henry",
+     "Mia Hamm",
+     "Megan Rapinoe",
+     "Erling Haaland",
+     "Wayne Rooney",
+     "Johan Cruyff"
+    ],
+    "facts": {
+     "Lev Yashin": "Lev Yashin is the only goalkeeper ever to win the Ballon d'Or.",
+     "Ferenc Puskás": "FIFA's award for the best goal of the year is named after Ferenc Puskás."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a famous tennis player",
+    "deep": [
+     "Rod Laver",
+     "Björn Borg",
+     "Martina Navratilova",
+     "Ivan Lendl",
+     "Monica Seles",
+     "Althea Gibson",
+     "Ken Rosewall",
+     "Suzanne Lenglen"
+    ],
+    "fakes": [
+     "Viktor Halmström",
+     "Claire Beaumont"
+    ],
+    "known": [
+     "Serena Williams",
+     "Venus Williams",
+     "Roger Federer",
+     "Rafael Nadal",
+     "Novak Djokovic",
+     "Andre Agassi",
+     "Pete Sampras",
+     "John McEnroe",
+     "Steffi Graf",
+     "Billie Jean King",
+     "Arthur Ashe",
+     "Maria Sharapova",
+     "Naomi Osaka",
+     "Coco Gauff",
+     "Andy Murray",
+     "Carlos Alcaraz"
+    ],
+    "facts": {
+     "Althea Gibson": "Althea Gibson was the first Black player to win a Grand Slam title, in 1956.",
+     "Rod Laver": "Rod Laver is the only player to win all four Grand Slams in one year twice."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a pool or billiards term",
+    "deep": [
+     "Massé",
+     "English",
+     "Kitchen",
+     "Kiss shot",
+     "Draw shot",
+     "Safety",
+     "Lag",
+     "Frozen ball"
+    ],
+    "fakes": [
+     "Feather rack",
+     "Double tuck"
+    ],
+    "known": [
+     "Break",
+     "Scratch",
+     "Bank shot",
+     "Cue ball",
+     "8-ball",
+     "Rack",
+     "Corner pocket",
+     "Side pocket",
+     "Chalk",
+     "Cue",
+     "Stripes",
+     "Solids",
+     "Combo",
+     "Bridge"
+    ],
+    "facts": {
+     "Massé": "A massé is a shot with the cue held almost straight up, making the ball curve.",
+     "Kitchen": "The 'kitchen' is the area where you place the cue ball after a scratch in many pool games."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a bowling term",
+    "deep": [
+     "Brooklyn",
+     "Hambone",
+     "Sour apple",
+     "Big Four",
+     "Dutch 200",
+     "Baby split",
+     "Bed posts",
+     "Greek church"
+    ],
+    "fakes": [
+     "Pinwheel",
+     "Lantern split"
+    ],
+    "known": [
+     "Strike",
+     "Spare",
+     "Turkey",
+     "Gutter ball",
+     "Split",
+     "7-10 split",
+     "Perfect game",
+     "Frame",
+     "Lane",
+     "Pins",
+     "Hook"
+    ],
+    "facts": {
+     "Dutch 200": "A Dutch 200 is a game of exactly 200 made by alternating strikes and spares.",
+     "Greek church": "A Greek church is a split with three pins on one side and two on the other."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a famous NFL quarterback",
+    "deep": [
+     "Johnny Unitas",
+     "Bart Starr",
+     "Fran Tarkenton",
+     "Sammy Baugh",
+     "Doug Flutie",
+     "Kurt Warner",
+     "Randall Cunningham",
+     "Ken Stabler"
+    ],
+    "fakes": [
+     "Dale Pritchard",
+     "Rusty Callahan"
+    ],
+    "known": [
+     "Tom Brady",
+     "Peyton Manning",
+     "Patrick Mahomes",
+     "Joe Montana",
+     "Aaron Rodgers",
+     "Brett Favre",
+     "Dan Marino",
+     "John Elway",
+     "Drew Brees",
+     "Joe Burrow",
+     "Josh Allen",
+     "Eli Manning",
+     "Russell Wilson",
+     "Lamar Jackson",
+     "Terry Bradshaw",
+     "Troy Aikman",
+     "Steve Young"
+    ],
+    "facts": {
+     "Kurt Warner": "Kurt Warner stocked grocery store shelves before becoming a Super Bowl MVP.",
+     "Doug Flutie": "Doug Flutie threw a famous Hail Mary to beat Miami for Boston College in 1984."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a famous racecar driver",
+    "deep": [
+     "Juan Manuel Fangio",
+     "Jim Clark",
+     "Janet Guthrie",
+     "Niki Lauda",
+     "A.J. Foyt",
+     "Shirley Muldowney",
+     "Stirling Moss",
+     "Wendell Scott"
+    ],
+    "fakes": [
+     "Buddy Ralston",
+     "Marco Valtieri"
+    ],
+    "known": [
+     "Dale Earnhardt",
+     "Jeff Gordon",
+     "Lewis Hamilton",
+     "Michael Schumacher",
+     "Ayrton Senna",
+     "Mario Andretti",
+     "Richard Petty",
+     "Danica Patrick",
+     "Jimmie Johnson",
+     "Max Verstappen",
+     "Dale Earnhardt Jr.",
+     "Kyle Busch"
+    ],
+    "facts": {
+     "Janet Guthrie": "Janet Guthrie was the first woman to race in the Indianapolis 500, in 1977.",
+     "Wendell Scott": "Wendell Scott was the first Black driver to win a NASCAR Cup race, in 1963."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a famous golfer",
+    "deep": [
+     "Bobby Jones",
+     "Ben Hogan",
+     "Babe Didrikson Zaharias",
+     "Seve Ballesteros",
+     "Walter Hagen",
+     "Gene Sarazen",
+     "Lee Trevino",
+     "Payne Stewart"
+    ],
+    "fakes": [
+     "Clint Haverford",
+     "Monty Rhodes"
+    ],
+    "known": [
+     "Tiger Woods",
+     "Jack Nicklaus",
+     "Arnold Palmer",
+     "Phil Mickelson",
+     "Rory McIlroy",
+     "Gary Player",
+     "Annika Sörenstam",
+     "Scottie Scheffler",
+     "Jordan Spieth"
+    ],
+    "facts": {
+     "Babe Didrikson Zaharias": "Babe Didrikson Zaharias won Olympic gold in track before becoming a golf star.",
+     "Bobby Jones": "Bobby Jones co-founded Augusta National and the Masters."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a yo-yo trick",
+    "deep": [
+     "Brain twister",
+     "Eiffel Tower",
+     "Man on the flying trapeze",
+     "Skin the cat",
+     "Shoot the moon",
+     "Breakaway",
+     "Split the atom",
+     "Elevator"
+    ],
+    "fakes": [
+     "Dog's dinner",
+     "Comet catcher"
+    ],
+    "known": [
+     "Walk the dog",
+     "Around the world",
+     "Rock the baby",
+     "Sleeper",
+     "Loop the loop",
+     "Forward pass"
+    ],
+    "facts": {
+     "Man on the flying trapeze": "In 'man on the flying trapeze', the yo-yo lands on the string like an acrobat on a bar.",
+     "Eiffel Tower": "The 'Eiffel Tower' yo-yo trick shapes the string into a little tower."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a poker term",
+    "deep": [
+     "Dead man's hand",
+     "Wheel",
+     "Broadway",
+     "Gutshot",
+     "Bad beat",
+     "Kicker",
+     "The nuts",
+     "Donkey"
+    ],
+    "fakes": [
+     "Ladder draw",
+     "Crown hand"
+    ],
+    "known": [
+     "Royal flush",
+     "Straight flush",
+     "Four of a kind",
+     "Full house",
+     "Flush",
+     "Straight",
+     "Three of a kind",
+     "Two pair",
+     "Pair",
+     "High card",
+     "Bluff",
+     "All in",
+     "Flop",
+     "River",
+     "Blinds",
+     "Ante",
+     "Check",
+     "Fold",
+     "Raise"
+    ],
+    "facts": {
+     "Dead man's hand": "The dead man's hand, aces and eights, is what Wild Bill Hickok supposedly held when he was shot.",
+     "Wheel": "A 'wheel' is the lowest straight: ace, two, three, four, five."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a famous hockey player",
+    "deep": [
+     "Maurice Richard",
+     "Jacques Plante",
+     "Guy Lafleur",
+     "Dominik Hašek",
+     "Bobby Hull",
+     "Hayley Wickenheiser",
+     "Terry Sawchuk",
+     "Tiger Williams"
+    ],
+    "fakes": [
+     "Pierre Lavallée",
+     "Rusty Mackinnon"
+    ],
+    "known": [
+     "Wayne Gretzky",
+     "Sidney Crosby",
+     "Alex Ovechkin",
+     "Mario Lemieux",
+     "Bobby Orr",
+     "Gordie Howe",
+     "Connor McDavid",
+     "Patrick Roy",
+     "Mark Messier",
+     "Martin Brodeur",
+     "Jaromír Jágr",
+     "Steve Yzerman"
+    ],
+    "facts": {
+     "Jacques Plante": "Jacques Plante was the first NHL goalie to wear a mask regularly.",
+     "Maurice Richard": "Maurice 'The Rocket' Richard has the NHL's goal-scoring trophy named after him."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a famous Olympic athlete",
+    "deep": [
+     "Paavo Nurmi",
+     "Bob Beamon",
+     "Fanny Blankers-Koen",
+     "Larisa Latynina",
+     "Abebe Bikila",
+     "Jim Thorpe",
+     "Greg Louganis",
+     "Florence Griffith-Joyner"
+    ],
+    "fakes": [
+     "Ingrid Solveig",
+     "Tomas Harrald"
+    ],
+    "known": [
+     "Michael Phelps",
+     "Usain Bolt",
+     "Simone Biles",
+     "Jesse Owens",
+     "Carl Lewis",
+     "Nadia Comăneci",
+     "Mark Spitz",
+     "Shaun White",
+     "Katie Ledecky",
+     "Mary Lou Retton",
+     "Jackie Joyner-Kersee",
+     "Apolo Ohno"
+    ],
+    "facts": {
+     "Abebe Bikila": "Abebe Bikila won the 1960 Olympic marathon running barefoot.",
+     "Larisa Latynina": "Soviet gymnast Larisa Latynina won 18 Olympic medals."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a football trick play or famous play",
+    "deep": [
+     "Statue of Liberty",
+     "Fumblerooski",
+     "Philly Special",
+     "Hook and ladder",
+     "Annexation of Puerto Rico",
+     "Music City Miracle",
+     "Immaculate Reception"
+    ],
+    "fakes": [
+     "Thunder sneak",
+     "Lantern sweep"
+    ],
+    "known": [
+     "Hail Mary",
+     "Flea flicker",
+     "Quarterback sneak",
+     "Screen pass",
+     "Play action",
+     "Reverse",
+     "Onside kick",
+     "Fake punt",
+     "Bootleg",
+     "Option",
+     "Wildcat"
+    ],
+    "facts": {
+     "Annexation of Puerto Rico": "The Annexation of Puerto Rico is a trick play from the movie Little Giants.",
+     "Philly Special": "The Philly Special was the Eagles' trick touchdown pass to their quarterback in Super Bowl LII."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a chess term",
+    "deep": [
+     "En passant",
+     "Zugzwang",
+     "Fianchetto",
+     "Zwischenzug",
+     "Smothered mate",
+     "Skewer",
+     "Discovered attack",
+     "Windmill"
+    ],
+    "fakes": [
+     "Corridor lock",
+     "Dutch pin"
+    ],
+    "known": [
+     "Checkmate",
+     "Check",
+     "Stalemate",
+     "Castling",
+     "Pawn",
+     "Knight",
+     "Bishop",
+     "Rook",
+     "Queen",
+     "King",
+     "Gambit",
+     "Fork",
+     "Pin",
+     "Promotion"
+    ],
+    "facts": {
+     "Zugzwang": "Zugzwang is German for 'compulsion to move', when any move you make hurts you.",
+     "Fianchetto": "A fianchetto puts a bishop on the long diagonal after moving a pawn out of the way."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a famous sports announcer",
+    "deep": [
+     "Marv Albert",
+     "Chick Hearn",
+     "Keith Jackson",
+     "Pat Summerall",
+     "Jack Buck",
+     "Ernie Harwell",
+     "Mel Allen",
+     "Red Barber"
+    ],
+    "fakes": [
+     "Bud Callaway",
+     "Hal Brenner"
+    ],
+    "known": [
+     "John Madden",
+     "Al Michaels",
+     "Joe Buck",
+     "Jim Nantz",
+     "Tony Romo",
+     "Dick Vitale",
+     "Bob Costas",
+     "Stephen A. Smith",
+     "Bob Uecker",
+     "Vin Scully",
+     "Harry Caray",
+     "Howard Cosell"
+    ],
+    "facts": {
+     "Chick Hearn": "Lakers announcer Chick Hearn is credited with coining 'slam dunk' and 'air ball'.",
+     "Keith Jackson": "Keith Jackson was famous for saying 'Whoa, Nellie!' on college football broadcasts."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a famous boxer",
+    "deep": [
+     "Jack Johnson",
+     "Joe Louis",
+     "Rocky Marciano",
+     "Sugar Ray Robinson",
+     "Roberto Durán",
+     "Marvelous Marvin Hagler",
+     "Jack Dempsey",
+     "Willie Pep"
+    ],
+    "fakes": [
+     "Tommy Bannister",
+     "Kid Delgado"
+    ],
+    "known": [
+     "Muhammad Ali",
+     "Mike Tyson",
+     "Floyd Mayweather",
+     "Manny Pacquiao",
+     "George Foreman",
+     "Joe Frazier",
+     "Evander Holyfield",
+     "Sugar Ray Leonard",
+     "Canelo Álvarez",
+     "Laila Ali"
+    ],
+    "facts": {
+     "Rocky Marciano": "Rocky Marciano retired as heavyweight champion with a perfect 49-0 record.",
+     "Marvelous Marvin Hagler": "Marvin Hagler legally changed his name to include 'Marvelous'."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a video game company",
+    "deep": [
+     "Bungie",
+     "Naughty Dog",
+     "Rare",
+     "FromSoftware",
+     "Atlus",
+     "HAL Laboratory",
+     "Insomniac",
+     "Treasure"
+    ],
+    "fakes": [
+     "Brightforge Studios",
+     "Lumen Arcade"
+    ],
+    "known": [
+     "Nintendo",
+     "Sony",
+     "Microsoft",
+     "Sega",
+     "EA",
+     "Ubisoft",
+     "Activision",
+     "Rockstar",
+     "Blizzard",
+     "Epic Games",
+     "Valve",
+     "Bethesda",
+     "Capcom",
+     "Konami",
+     "Square Enix",
+     "Bandai Namco",
+     "Mojang"
+    ],
+    "facts": {
+     "HAL Laboratory": "HAL Laboratory makes the Kirby games, and its name is one letter off from IBM.",
+     "Rare": "Rare is the British studio behind GoldenEye 007 and Banjo-Kazooie."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a cycling or Tour de France term",
+    "deep": [
+     "Domestique",
+     "Lanterne rouge",
+     "Echelon",
+     "Bonk",
+     "Polka dot jersey",
+     "Musette",
+     "Soigneur",
+     "Directeur sportif"
+    ],
+    "fakes": [
+     "Cuvette",
+     "Maillot vert-noir"
+    ],
+    "known": [
+     "Yellow jersey",
+     "Peloton",
+     "Sprint",
+     "Time trial",
+     "Breakaway",
+     "Stage",
+     "Climb",
+     "Drafting"
+    ],
+    "facts": {
+     "Lanterne rouge": "The lanterne rouge is the last-place rider, named after the red lamp on a train's last car.",
+     "Musette": "A musette is a cloth bag of food handed to riders as they race past."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a martial art",
+    "deep": [
+     "Capoeira",
+     "Hapkido",
+     "Savate",
+     "Eskrima",
+     "Sambo",
+     "Silat",
+     "Bartitsu",
+     "Kendo"
+    ],
+    "fakes": [
+     "Vellanri",
+     "Volkara"
+    ],
+    "known": [
+     "Karate",
+     "Kung fu",
+     "Taekwondo",
+     "Judo",
+     "Jiu-jitsu",
+     "Boxing",
+     "Kickboxing",
+     "Aikido",
+     "Muay Thai",
+     "Krav Maga",
+     "Wrestling",
+     "Tai chi",
+     "MMA"
+    ],
+    "facts": {
+     "Bartitsu": "Bartitsu is a Victorian martial art, and Sherlock Holmes uses it (as 'baritsu') in the stories.",
+     "Capoeira": "Capoeira is a Brazilian art that mixes fighting, dance and music."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a gym exercise",
+    "deep": [
+     "Turkish get-up",
+     "Farmer's carry",
+     "Good morning",
+     "Skull crusher",
+     "Bird dog",
+     "Dead bug",
+     "Pallof press",
+     "Jefferson curl"
+    ],
+    "fakes": [
+     "Kessler row",
+     "Dutch press"
+    ],
+    "known": [
+     "Push-up",
+     "Sit-up",
+     "Squat",
+     "Lunge",
+     "Plank",
+     "Burpee",
+     "Jumping jack",
+     "Pull-up",
+     "Deadlift",
+     "Bench press",
+     "Crunch",
+     "Mountain climber",
+     "Bicep curl"
+    ],
+    "facts": {
+     "Good morning": "The good morning exercise is named because bending forward with the bar looks like a polite bow.",
+     "Turkish get-up": "A Turkish get-up takes you from lying down to standing while holding a kettlebell overhead."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a sports movie",
+    "deep": [
+     "Bull Durham",
+     "Eight Men Out",
+     "Hoop Dreams",
+     "Breaking Away",
+     "Slap Shot",
+     "Major League",
+     "Tin Cup",
+     "Varsity Blues"
+    ],
+    "fakes": [
+     "Ninth Inning Heroes",
+     "Ice Kings"
+    ],
+    "known": [
+     "Rocky",
+     "Space Jam",
+     "The Sandlot",
+     "Remember the Titans",
+     "The Mighty Ducks",
+     "Moneyball",
+     "Creed",
+     "Happy Gilmore",
+     "Caddyshack",
+     "Field of Dreams",
+     "A League of Their Own",
+     "Cool Runnings",
+     "Rudy",
+     "Hoosiers",
+     "The Blind Side",
+     "Coach Carter",
+     "Invincible",
+     "Miracle"
+    ],
+    "facts": {
+     "Breaking Away": "Breaking Away is about an Indiana teen obsessed with Italian bike racing.",
+     "Hoop Dreams": "Hoop Dreams is a documentary that followed two Chicago teens for about five years."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a Monopoly space",
+    "deep": [
+     "Marvin Gardens",
+     "Mediterranean Avenue",
+     "Baltic Avenue",
+     "St. Charles Place",
+     "Ventnor Avenue",
+     "Short Line",
+     "Vermont Avenue",
+     "Oriental Avenue"
+    ],
+    "fakes": [
+     "Harbor Lane",
+     "Seaside Place"
+    ],
+    "known": [
+     "Boardwalk",
+     "Park Place",
+     "Go",
+     "Jail",
+     "Free Parking",
+     "Chance",
+     "Community Chest",
+     "Go to Jail",
+     "Reading Railroad",
+     "Electric Company",
+     "Water Works",
+     "Income Tax",
+     "Luxury Tax",
+     "Illinois Avenue"
+    ],
+    "facts": {
+     "Marvin Gardens": "Marvin Gardens is a misspelling. The real Atlantic City neighborhood is Marven Gardens.",
+     "Short Line": "The Short Line railroad was probably named after the Shore Fast Line trolley in New Jersey."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a sport in Wii Sports or Wii Sports Resort",
+    "deep": [
+     "Swordplay",
+     "Wakeboarding",
+     "Frisbee",
+     "Archery",
+     "Table tennis",
+     "Canoeing",
+     "Air Sports",
+     "Power Cruising"
+    ],
+    "fakes": [
+     "Skeet shooting",
+     "Curling"
+    ],
+    "known": [
+     "Bowling",
+     "Tennis",
+     "Baseball",
+     "Golf",
+     "Boxing",
+     "Basketball",
+     "Cycling"
+    ],
+    "facts": {
+     "Power Cruising": "Power Cruising is Wii Sports Resort's jet-ski racing through rings.",
+     "Air Sports": "Air Sports in Wii Sports Resort lets you skydive and fly a plane over Wuhu Island."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a Super Bowl halftime show performer",
+    "deep": [
+     "Up with People",
+     "New Kids on the Block",
+     "Gloria Estefan",
+     "Diana Ross",
+     "Phil Collins",
+     "Shania Twain",
+     "Aerosmith",
+     "Toni Braxton"
+    ],
+    "fakes": [
+     "Whitney Houston",
+     "Elton John"
+    ],
+    "known": [
+     "Beyoncé",
+     "Rihanna",
+     "Prince",
+     "Michael Jackson",
+     "Shakira",
+     "Jennifer Lopez",
+     "Katy Perry",
+     "Lady Gaga",
+     "Bruno Mars",
+     "The Weeknd",
+     "Usher",
+     "Madonna",
+     "Justin Timberlake",
+     "Kendrick Lamar",
+     "Dr. Dre",
+     "Snoop Dogg",
+     "Eminem",
+     "Coldplay",
+     "The Who",
+     "The Rolling Stones",
+     "Paul McCartney",
+     "U2",
+     "Bruce Springsteen",
+     "Janet Jackson",
+     "Tom Petty"
+    ],
+    "facts": {
+     "Up with People": "Up with People performed at four Super Bowl halftime shows, more than anyone else.",
+     "New Kids on the Block": "New Kids on the Block's 1991 halftime show was pushed off live TV by Gulf War news."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a famous racetrack",
+    "deep": [
+     "Darlington",
+     "Martinsville",
+     "Spa-Francorchamps",
+     "Suzuka",
+     "Laguna Seca",
+     "Mount Panorama",
+     "Imola",
+     "Interlagos"
+    ],
+    "fakes": [
+     "Lake Tahoe Motor Speedway",
+     "Hollins Ring"
+    ],
+    "known": [
+     "Daytona",
+     "Indianapolis Motor Speedway",
+     "Talladega",
+     "Monaco",
+     "Le Mans",
+     "Silverstone",
+     "Monza",
+     "Bristol",
+     "Nürburgring",
+     "Watkins Glen"
+    ],
+    "facts": {
+     "Darlington": "Darlington Raceway is nicknamed 'The Track Too Tough to Tame' and is shaped like an egg.",
+     "Laguna Seca": "Laguna Seca is famous for the Corkscrew, a steep twisting drop."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a skiing or snowboarding term",
+    "deep": [
+     "Après-ski",
+     "Schuss",
+     "Telemark",
+     "Gaper",
+     "Yard sale",
+     "Jerry",
+     "Death cookies",
+     "Sidecountry"
+    ],
+    "fakes": [
+     "Lantern turn",
+     "Crust dive"
+    ],
+    "known": [
+     "Black diamond",
+     "Bunny hill",
+     "Chairlift",
+     "Moguls",
+     "Powder",
+     "Halfpipe",
+     "Slalom",
+     "Snowplow",
+     "Pizza",
+     "French fries",
+     "Gondola",
+     "Ski lift",
+     "Off-piste"
+    ],
+    "facts": {
+     "Yard sale": "A 'yard sale' is a crash that scatters your skis, poles and gear across the slope.",
+     "Death cookies": "'Death cookies' are hard chunks of ice left behind by snow groomers."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a college football bowl game",
+    "deep": [
+     "Duke's Mayo Bowl",
+     "Famous Idaho Potato Bowl",
+     "Pop-Tarts Bowl",
+     "Bahamas Bowl",
+     "Frisco Bowl",
+     "Armed Forces Bowl",
+     "Boca Raton Bowl",
+     "Cheez-It Bowl"
+    ],
+    "fakes": [
+     "Tater Tot Bowl",
+     "Pancake Bowl"
+    ],
+    "known": [
+     "Rose Bowl",
+     "Sugar Bowl",
+     "Orange Bowl",
+     "Cotton Bowl",
+     "Fiesta Bowl",
+     "Peach Bowl",
+     "Citrus Bowl",
+     "Gator Bowl",
+     "Sun Bowl",
+     "Holiday Bowl",
+     "Liberty Bowl",
+     "Alamo Bowl"
+    ],
+    "facts": {
+     "Famous Idaho Potato Bowl": "The Famous Idaho Potato Bowl is played on Boise State's blue turf.",
+     "Duke's Mayo Bowl": "The winning coach of the Duke's Mayo Bowl gets a bucket of mayonnaise dumped on them."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a famous pro wrestler",
+    "deep": [
+     "Rowdy Roddy Piper",
+     "Jake the Snake",
+     "Lou Thesz",
+     "Gorgeous George",
+     "Bobo Brazil",
+     "Mil Máscaras",
+     "The Iron Sheik",
+     "Junkyard Dog"
+    ],
+    "fakes": [
+     "Thunder Dawson",
+     "The Hollow Man"
+    ],
+    "known": [
+     "Hulk Hogan",
+     "The Rock",
+     "John Cena",
+     "Stone Cold Steve Austin",
+     "The Undertaker",
+     "Ric Flair",
+     "Randy Savage",
+     "Andre the Giant",
+     "Triple H",
+     "Shawn Michaels",
+     "Rey Mysterio",
+     "Ultimate Warrior",
+     "Roman Reigns",
+     "Bret Hart",
+     "Mick Foley",
+     "Dwayne Johnson"
+    ],
+    "facts": {
+     "Gorgeous George": "Gorgeous George's flamboyant act helped inspire Muhammad Ali's trash talk.",
+     "Mil Máscaras": "Mil Máscaras is a Mexican luchador whose name means 'a thousand masks'."
+    },
+    "batch": 1
    }
   ]
  },
@@ -11049,6 +15450,1073 @@ module.exports = [
     "facts": {
      "Tsar Bell": "The Tsar Bell in Moscow weighs over 200 tons and has never been rung. A huge piece cracked off during a fire."
     }
+   },
+   {
+    "p": "Name a capital city in Africa",
+    "deep": [
+     "Ouagadougou",
+     "Antananarivo",
+     "N'Djamena",
+     "Bamako",
+     "Lilongwe",
+     "Windhoek",
+     "Gaborone",
+     "Asmara"
+    ],
+    "fakes": [
+     "Port Maribel",
+     "Mbandou"
+    ],
+    "known": [
+     "Cairo",
+     "Nairobi",
+     "Abuja",
+     "Addis Ababa",
+     "Pretoria",
+     "Cape Town",
+     "Accra",
+     "Dakar",
+     "Kinshasa",
+     "Kampala",
+     "Rabat",
+     "Algiers",
+     "Tunis",
+     "Khartoum",
+     "Luanda",
+     "Harare"
+    ],
+    "facts": {
+     "Asmara": "Asmara, Eritrea's capital, is famous for its Italian modernist buildings and is a UNESCO site.",
+     "Antananarivo": "Antananarivo, Madagascar's capital, is usually just called Tana."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a US state capital",
+    "deep": [
+     "Pierre",
+     "Montpelier",
+     "Juneau",
+     "Olympia",
+     "Bismarck",
+     "Augusta",
+     "Dover",
+     "Frankfort",
+     "Jefferson City",
+     "Carson City"
+    ],
+    "fakes": [
+     "Bellingham",
+     "Rapid City"
+    ],
+    "known": [
+     "Sacramento",
+     "Austin",
+     "Boston",
+     "Atlanta",
+     "Denver",
+     "Phoenix",
+     "Nashville",
+     "Honolulu",
+     "Albany",
+     "Tallahassee",
+     "Boise",
+     "Salt Lake City",
+     "Columbus",
+     "Indianapolis",
+     "Richmond",
+     "Raleigh",
+     "Springfield",
+     "Lansing",
+     "Madison",
+     "Santa Fe"
+    ],
+    "facts": {
+     "Montpelier": "Montpelier, Vermont is the only US state capital without a McDonald's.",
+     "Juneau": "You can't drive to Juneau, Alaska. No road connects it to the rest of North America."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a country in Europe",
+    "deep": [
+     "Liechtenstein",
+     "Andorra",
+     "San Marino",
+     "Moldova",
+     "Montenegro",
+     "North Macedonia",
+     "Luxembourg",
+     "Latvia"
+    ],
+    "fakes": [
+     "Valdovia",
+     "Ostravia"
+    ],
+    "known": [
+     "France",
+     "Germany",
+     "Italy",
+     "Spain",
+     "United Kingdom",
+     "Ireland",
+     "Portugal",
+     "Netherlands",
+     "Belgium",
+     "Switzerland",
+     "Austria",
+     "Poland",
+     "Greece",
+     "Sweden",
+     "Norway",
+     "Denmark",
+     "Finland",
+     "Iceland",
+     "Ukraine",
+     "Czech Republic",
+     "Hungary",
+     "Croatia"
+    ],
+    "facts": {
+     "Liechtenstein": "Liechtenstein is one of only two countries surrounded entirely by other landlocked countries.",
+     "San Marino": "San Marino claims to be the oldest republic in the world, founded in 301 AD."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a Roman emperor",
+    "deep": [
+     "Trajan",
+     "Vespasian",
+     "Diocletian",
+     "Elagabalus",
+     "Septimius Severus",
+     "Galba",
+     "Antoninus Pius",
+     "Aurelian"
+    ],
+    "fakes": [
+     "Severinus Magnus",
+     "Tiberinus"
+    ],
+    "known": [
+     "Augustus",
+     "Nero",
+     "Caligula",
+     "Marcus Aurelius",
+     "Constantine",
+     "Hadrian",
+     "Commodus",
+     "Claudius",
+     "Tiberius",
+     "Julius Caesar"
+    ],
+    "facts": {
+     "Vespasian": "Vespasian taxed public urine, which was collected for tanning leather.",
+     "Elagabalus": "Elagabalus, a teenage emperor, supposedly smothered dinner guests under rose petals."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name an ancient Egyptian pharaoh",
+    "deep": [
+     "Hatshepsut",
+     "Thutmose III",
+     "Djoser",
+     "Seti I",
+     "Narmer",
+     "Amenhotep III",
+     "Menkaure",
+     "Pepi II"
+    ],
+    "fakes": [
+     "Amenkhet",
+     "Sethor II"
+    ],
+    "known": [
+     "Tutankhamun",
+     "King Tut",
+     "Cleopatra",
+     "Ramesses II",
+     "Nefertiti",
+     "Khufu",
+     "Akhenaten"
+    ],
+    "facts": {
+     "Pepi II": "Pepi II may have reigned for over 90 years, one of the longest reigns in history.",
+     "Hatshepsut": "Hatshepsut was a female pharaoh often shown wearing a false beard."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a US president's nickname",
+    "deep": [
+     "Old Rough and Ready",
+     "The Little Magician",
+     "Old Man Eloquent",
+     "His Accidency",
+     "Old Kinderhook",
+     "Old Tippecanoe",
+     "The Rail-Splitter",
+     "Young Hickory"
+    ],
+    "fakes": [
+     "Old Thunder",
+     "The Iron Farmer"
+    ],
+    "known": [
+     "Honest Abe",
+     "Ike",
+     "JFK",
+     "FDR",
+     "Teddy",
+     "The Gipper",
+     "Dubya",
+     "Tricky Dick",
+     "Slick Willie",
+     "Old Hickory",
+     "Silent Cal"
+    ],
+    "facts": {
+     "Old Kinderhook": "Martin Van Buren's nickname 'Old Kinderhook' is one theory for where 'OK' comes from.",
+     "His Accidency": "Critics called John Tyler 'His Accidency' after he became president when William Henry Harrison died."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a famous inventor",
+    "deep": [
+     "Hedy Lamarr",
+     "Garrett Morgan",
+     "Elisha Otis",
+     "Mary Anderson",
+     "Philo Farnsworth",
+     "Stephanie Kwolek",
+     "Willis Carrier",
+     "Earl Dickson"
+    ],
+    "fakes": [
+     "Harold Venmore",
+     "Eliza Thorncastle"
+    ],
+    "known": [
+     "Thomas Edison",
+     "Nikola Tesla",
+     "Alexander Graham Bell",
+     "Benjamin Franklin",
+     "The Wright brothers",
+     "Henry Ford",
+     "Steve Jobs",
+     "Eli Whitney",
+     "James Watt",
+     "Leonardo da Vinci",
+     "Johannes Gutenberg",
+     "Samuel Morse",
+     "George Washington Carver"
+    ],
+    "facts": {
+     "Mary Anderson": "Mary Anderson invented the windshield wiper in 1903.",
+     "Earl Dickson": "Earl Dickson invented the Band-Aid for his wife, who kept cutting herself in the kitchen."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a capital city in Asia",
+    "deep": [
+     "Ulaanbaatar",
+     "Thimphu",
+     "Vientiane",
+     "Dushanbe",
+     "Bishkek",
+     "Naypyidaw",
+     "Ashgabat",
+     "Tashkent"
+    ],
+    "fakes": [
+     "Karamandu",
+     "Phnom Sarat"
+    ],
+    "known": [
+     "Tokyo",
+     "Beijing",
+     "Seoul",
+     "Bangkok",
+     "New Delhi",
+     "Hanoi",
+     "Manila",
+     "Jakarta",
+     "Kuala Lumpur",
+     "Singapore",
+     "Taipei",
+     "Kabul",
+     "Tehran",
+     "Baghdad",
+     "Islamabad",
+     "Kathmandu",
+     "Dhaka",
+     "Riyadh"
+    ],
+    "facts": {
+     "Naypyidaw": "Naypyidaw, Myanmar's purpose-built capital, has huge highways that are almost empty.",
+     "Thimphu": "Thimphu, Bhutan's capital, famously has no traffic lights."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a type of traditional clothing",
+    "deep": [
+     "Dirndl",
+     "Hanbok",
+     "Ao dai",
+     "Cheongsam",
+     "Kente cloth",
+     "Thobe",
+     "Gákti",
+     "Barong Tagalog"
+    ],
+    "fakes": [
+     "Vellani",
+     "Kurtaro"
+    ],
+    "known": [
+     "Kimono",
+     "Sari",
+     "Kilt",
+     "Lederhosen",
+     "Poncho",
+     "Sombrero",
+     "Dashiki",
+     "Turban",
+     "Toga",
+     "Kaftan",
+     "Sarong"
+    ],
+    "facts": {
+     "Barong Tagalog": "The barong Tagalog is the embroidered, see-through formal shirt of the Philippines.",
+     "Gákti": "The gákti is a traditional Sámi garment whose colors can show where you're from."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a language spoken in Africa",
+    "deep": [
+     "Igbo",
+     "Xhosa",
+     "Wolof",
+     "Tigrinya",
+     "Kinyarwanda",
+     "Shona",
+     "Lingala",
+     "Twi"
+    ],
+    "fakes": [
+     "Mbandara",
+     "Tolonga"
+    ],
+    "known": [
+     "Swahili",
+     "Arabic",
+     "French",
+     "English",
+     "Zulu",
+     "Afrikaans",
+     "Yoruba",
+     "Amharic",
+     "Somali",
+     "Hausa",
+     "Portuguese"
+    ],
+    "facts": {
+     "Xhosa": "Xhosa uses click sounds, and it was Nelson Mandela's first language.",
+     "Lingala": "Lingala is the language of Congolese rumba music."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a famous wall",
+    "deep": [
+     "Antonine Wall",
+     "Lennon Wall",
+     "Theodosian Walls",
+     "Walls of Ston",
+     "Great Wall of Gorgan",
+     "Aurelian Walls",
+     "Walls of Dubrovnik",
+     "Peace Lines"
+    ],
+    "fakes": [
+     "Kestrel Wall",
+     "Wall of Saint Aubrey"
+    ],
+    "known": [
+     "Great Wall of China",
+     "Berlin Wall",
+     "Western Wall",
+     "Hadrian's Wall"
+    ],
+    "facts": {
+     "Lennon Wall": "Prague's Lennon Wall has been covered in John Lennon-inspired graffiti since the 1980s.",
+     "Walls of Ston": "The Walls of Ston in Croatia run about 5 km and were built to protect valuable salt pans."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a type of sword or blade",
+    "deep": [
+     "Claymore",
+     "Kukri",
+     "Gladius",
+     "Falchion",
+     "Khopesh",
+     "Wakizashi",
+     "Kris",
+     "Zweihänder"
+    ],
+    "fakes": [
+     "Tessarine",
+     "Brenner blade"
+    ],
+    "known": [
+     "Katana",
+     "Sword",
+     "Scimitar",
+     "Rapier",
+     "Broadsword",
+     "Machete",
+     "Saber",
+     "Dagger",
+     "Cutlass",
+     "Bowie knife",
+     "Longsword"
+    ],
+    "facts": {
+     "Khopesh": "The khopesh is a sickle-shaped sword from ancient Egypt.",
+     "Kris": "The kris is an Indonesian dagger, often with a wavy blade."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a famous philosopher",
+    "deep": [
+     "Diogenes",
+     "Hypatia",
+     "Spinoza",
+     "Kierkegaard",
+     "Zeno",
+     "Epicurus",
+     "Wittgenstein",
+     "Avicenna"
+    ],
+    "fakes": [
+     "Theodric of Ulm",
+     "Lysander Crane"
+    ],
+    "known": [
+     "Socrates",
+     "Plato",
+     "Aristotle",
+     "Confucius",
+     "Nietzsche",
+     "Descartes",
+     "Kant",
+     "Karl Marx",
+     "John Locke",
+     "Machiavelli",
+     "Sun Tzu",
+     "Voltaire",
+     "Rousseau",
+     "Thomas Hobbes",
+     "Lao Tzu"
+    ],
+    "facts": {
+     "Diogenes": "Diogenes lived in a big ceramic jar in the middle of Athens.",
+     "Hypatia": "Hypatia was a mathematician and philosopher in ancient Alexandria."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a writing system or alphabet",
+    "deep": [
+     "Hangul",
+     "Devanagari",
+     "Cuneiform",
+     "Runes",
+     "Ogham",
+     "Georgian",
+     "Cherokee syllabary",
+     "Linear B"
+    ],
+    "fakes": [
+     "Velthic script",
+     "Tarvic alphabet"
+    ],
+    "known": [
+     "Latin alphabet",
+     "Greek alphabet",
+     "Cyrillic",
+     "Arabic",
+     "Hebrew",
+     "Chinese characters",
+     "Hieroglyphics",
+     "Braille",
+     "Morse code",
+     "Hiragana",
+     "Katakana"
+    ],
+    "facts": {
+     "Hangul": "Korea's Hangul alphabet was invented on purpose in the 1440s so ordinary people could learn to read.",
+     "Cherokee syllabary": "The Cherokee syllabary was created by Sequoyah in the 1820s."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a type of aircraft",
+    "deep": [
+     "Zeppelin",
+     "Autogyro",
+     "Tiltrotor",
+     "Flying boat",
+     "Ekranoplan",
+     "Ornithopter",
+     "Paramotor",
+     "Gyrodyne"
+    ],
+    "fakes": [
+     "Thermopter",
+     "Vectaplane"
+    ],
+    "known": [
+     "Airplane",
+     "Helicopter",
+     "Jet",
+     "Blimp",
+     "Hot air balloon",
+     "Glider",
+     "Biplane",
+     "Seaplane",
+     "Drone",
+     "Fighter jet",
+     "Space shuttle",
+     "Hang glider"
+    ],
+    "facts": {
+     "Ekranoplan": "The Soviet ekranoplan, nicknamed the Caspian Sea Monster, flew just above the water.",
+     "Ornithopter": "An ornithopter flies by flapping its wings like a bird."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name an airline (current or gone)",
+    "deep": [
+     "TWA",
+     "Eastern Air Lines",
+     "People Express",
+     "Braniff",
+     "Aloha Airlines",
+     "Virgin America",
+     "Hooters Air",
+     "Air Koryo"
+    ],
+    "fakes": [
+     "Atlantic Starline",
+     "Sundial Air"
+    ],
+    "known": [
+     "Delta",
+     "United",
+     "American Airlines",
+     "Southwest",
+     "JetBlue",
+     "Alaska Airlines",
+     "Spirit",
+     "Frontier",
+     "British Airways",
+     "Emirates",
+     "Lufthansa",
+     "Air France",
+     "Qantas",
+     "Air Canada",
+     "Ryanair",
+     "Pan Am"
+    ],
+    "facts": {
+     "Hooters Air": "Hooters Air was a real airline from 2003 to 2006.",
+     "Braniff": "In the 1960s Braniff painted its planes in bold solid colors, calling it the end of the plain plane."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a musical instrument from around the world",
+    "deep": [
+     "Kalimba",
+     "Koto",
+     "Erhu",
+     "Oud",
+     "Balalaika",
+     "Hurdy-gurdy",
+     "Kora",
+     "Duduk"
+    ],
+    "fakes": [
+     "Tesselka",
+     "Marimbello"
+    ],
+    "known": [
+     "Sitar",
+     "Didgeridoo",
+     "Bagpipes",
+     "Ukulele",
+     "Steel drum",
+     "Accordion",
+     "Banjo",
+     "Pan flute",
+     "Bongos",
+     "Maracas",
+     "Castanets",
+     "Tabla"
+    ],
+    "facts": {
+     "Hurdy-gurdy": "The hurdy-gurdy is a string instrument you play by turning a crank.",
+     "Kora": "The kora is a 21-string West African harp-lute."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a car model (any era)",
+    "deep": [
+     "AMC Gremlin",
+     "AMC Pacer",
+     "Edsel",
+     "Corvair",
+     "Tucker 48",
+     "Studebaker Avanti",
+     "Pontiac Aztek",
+     "Chevy Chevette"
+    ],
+    "fakes": [
+     "Plymouth Stardust",
+     "Oldsmobile Vortex"
+    ],
+    "known": [
+     "Mustang",
+     "Corvette",
+     "Camaro",
+     "Civic",
+     "Corolla",
+     "Camry",
+     "F-150",
+     "Model T",
+     "Beetle",
+     "Jeep Wrangler",
+     "Prius",
+     "Accord",
+     "Charger",
+     "Model 3",
+     "Thunderbird",
+     "Impala"
+    ],
+    "facts": {
+     "Edsel": "Ford's 1958 Edsel flopped so badly its name became slang for failure.",
+     "Tucker 48": "Only 51 Tucker 48s were ever built."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a Paris landmark",
+    "deep": [
+     "Sainte-Chapelle",
+     "Panthéon",
+     "Pont Neuf",
+     "Les Invalides",
+     "Palais Garnier",
+     "Père Lachaise",
+     "Catacombs",
+     "Centre Pompidou"
+    ],
+    "fakes": [
+     "Tour Montclair",
+     "Pont des Lumières"
+    ],
+    "known": [
+     "Eiffel Tower",
+     "Louvre",
+     "Notre-Dame",
+     "Arc de Triomphe",
+     "Champs-Élysées",
+     "Sacré-Cœur",
+     "Moulin Rouge",
+     "Montmartre",
+     "Musée d'Orsay",
+     "Seine"
+    ],
+    "facts": {
+     "Catacombs": "The Paris Catacombs hold the bones of millions of people.",
+     "Palais Garnier": "The Palais Garnier opera house inspired The Phantom of the Opera and really has a water tank beneath it."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a London landmark",
+    "deep": [
+     "The Gherkin",
+     "Kew Gardens",
+     "Leadenhall Market",
+     "Highgate Cemetery",
+     "Borough Market",
+     "Abbey Road crossing",
+     "Cleopatra's Needle",
+     "The Monument"
+    ],
+    "fakes": [
+     "Ashcombe Spire",
+     "Bellgate Hall"
+    ],
+    "known": [
+     "Big Ben",
+     "Tower of London",
+     "Tower Bridge",
+     "London Eye",
+     "Buckingham Palace",
+     "Westminster Abbey",
+     "St Paul's Cathedral",
+     "Trafalgar Square",
+     "Piccadilly Circus",
+     "British Museum",
+     "Hyde Park",
+     "The Shard"
+    ],
+    "facts": {
+     "Cleopatra's Needle": "Cleopatra's Needle is an ancient Egyptian obelisk that's about 1,000 years older than Cleopatra.",
+     "The Monument": "The Monument to the Great Fire is as tall as its distance from where the fire started."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a New York City landmark",
+    "deep": [
+     "The High Line",
+     "Flatiron Building",
+     "The Cloisters",
+     "Whispering Gallery",
+     "Little Island",
+     "The Dakota",
+     "Roosevelt Island Tramway",
+     "Bethesda Fountain"
+    ],
+    "fakes": [
+     "Harrow Tower",
+     "Sterling Arcade"
+    ],
+    "known": [
+     "Statue of Liberty",
+     "Empire State Building",
+     "Times Square",
+     "Central Park",
+     "Brooklyn Bridge",
+     "Rockefeller Center",
+     "Chrysler Building",
+     "One World Trade Center",
+     "Grand Central",
+     "Wall Street",
+     "Broadway",
+     "Madison Square Garden",
+     "The Met",
+     "9/11 Memorial"
+    ],
+    "facts": {
+     "Whispering Gallery": "In Grand Central's Whispering Gallery, a whisper into one corner carries to the opposite one.",
+     "The High Line": "The High Line is a park built on an old elevated freight railroad."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a US roadside attraction",
+    "deep": [
+     "Carhenge",
+     "The Corn Palace",
+     "Prada Marfa",
+     "The Mystery Spot",
+     "Salvation Mountain",
+     "Lucy the Elephant",
+     "Hole N\" The Rock",
+     "Foamhenge"
+    ],
+    "fakes": [
+     "Giant Teapot of Tulsa",
+     "Rocket Barn"
+    ],
+    "known": [
+     "Mount Rushmore",
+     "Route 66",
+     "Wall Drug",
+     "Cadillac Ranch",
+     "Graceland",
+     "Hoover Dam",
+     "World's Largest Ball of Twine"
+    ],
+    "facts": {
+     "Carhenge": "Carhenge in Nebraska is a Stonehenge replica made of gray-painted cars.",
+     "Lucy the Elephant": "Lucy the Elephant is a six-story elephant-shaped building in New Jersey, built in 1881."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a title for a ruler",
+    "deep": [
+     "Doge",
+     "Shogun",
+     "Kaiser",
+     "Emir",
+     "Khan",
+     "Maharaja",
+     "Negus",
+     "Satrap"
+    ],
+    "fakes": [
+     "Varkhan",
+     "Grand Tessar"
+    ],
+    "known": [
+     "King",
+     "Queen",
+     "President",
+     "Prime Minister",
+     "Emperor",
+     "Pharaoh",
+     "Sultan",
+     "Tsar",
+     "Chancellor",
+     "Governor",
+     "Dictator",
+     "Prince",
+     "Duke",
+     "Pope"
+    ],
+    "facts": {
+     "Doge": "The Doge was the elected leader of Venice for about a thousand years.",
+     "Satrap": "A satrap was a provincial governor in the ancient Persian Empire."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a famous market or bazaar",
+    "deep": [
+     "Chatuchak",
+     "La Boqueria",
+     "Khan el-Khalili",
+     "Jemaa el-Fnaa",
+     "Damnoen Saduak",
+     "Mercado de San Miguel",
+     "Temple Street Night Market",
+     "Naschmarkt"
+    ],
+    "fakes": [
+     "Velluto Market",
+     "Saint Ambrose Souk"
+    ],
+    "known": [
+     "Pike Place Market",
+     "Grand Bazaar",
+     "Borough Market",
+     "Tsukiji",
+     "Camden Market",
+     "Chelsea Market",
+     "Reading Terminal Market"
+    ],
+    "facts": {
+     "Jemaa el-Fnaa": "Jemaa el-Fnaa in Marrakesh fills with snake charmers, storytellers and food stalls at night.",
+     "Damnoen Saduak": "Damnoen Saduak near Bangkok is a floating market where vendors sell from boats."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a famous lighthouse",
+    "deep": [
+     "Tower of Hercules",
+     "Hook Head",
+     "Bell Rock",
+     "Eddystone",
+     "Fastnet",
+     "Boston Light",
+     "Kõpu",
+     "Jeddah Light"
+    ],
+    "fakes": [
+     "Gannet Point Light",
+     "Saint Orrin Light"
+    ],
+    "known": [
+     "Cape Hatteras",
+     "Portland Head Light",
+     "Lighthouse of Alexandria",
+     "Peggy's Cove",
+     "Point Reyes",
+     "Split Rock"
+    ],
+    "facts": {
+     "Tower of Hercules": "Spain's Tower of Hercules is a Roman lighthouse, the oldest one still working.",
+     "Hook Head": "Hook Head in Ireland has guided ships for about 800 years."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a famous gem or jewel",
+    "deep": [
+     "Star of India",
+     "Regent Diamond",
+     "Dresden Green",
+     "Orlov",
+     "Black Prince's Ruby",
+     "Tiffany Yellow Diamond",
+     "Great Star of Africa",
+     "Logan Sapphire"
+    ],
+    "fakes": [
+     "Sultan's Ember",
+     "Varenne Blue"
+    ],
+    "known": [
+     "Hope Diamond",
+     "Koh-i-Noor",
+     "Crown Jewels",
+     "Cullinan",
+     "Heart of the Ocean"
+    ],
+    "facts": {
+     "Black Prince's Ruby": "The Black Prince's Ruby in the British crown isn't a ruby at all. It's a spinel.",
+     "Dresden Green": "The Dresden Green is the largest natural green diamond known."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a famous treaty or historic document",
+    "deep": [
+     "Treaty of Westphalia",
+     "Domesday Book",
+     "Treaty of Tordesillas",
+     "Articles of Confederation",
+     "Treaty of Ghent",
+     "Edict of Nantes",
+     "Peace of Augsburg",
+     "Treaty of Kanagawa"
+    ],
+    "fakes": [
+     "Treaty of Lindenhall",
+     "Edict of Valmont"
+    ],
+    "known": [
+     "Declaration of Independence",
+     "Constitution",
+     "Bill of Rights",
+     "Magna Carta",
+     "Treaty of Versailles",
+     "Emancipation Proclamation",
+     "Gettysburg Address",
+     "Mayflower Compact",
+     "Louisiana Purchase"
+    ],
+    "facts": {
+     "Treaty of Tordesillas": "In 1494 the Treaty of Tordesillas split newly found lands between Spain and Portugal.",
+     "Domesday Book": "The Domesday Book was William the Conqueror's survey of England in 1086."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a famous archaeological find",
+    "deep": [
+     "Sutton Hoo",
+     "Lascaux caves",
+     "Antikythera mechanism",
+     "Ötzi the Iceman",
+     "Staffordshire Hoard",
+     "Nebra sky disc",
+     "Venus of Willendorf",
+     "Göbekli Tepe"
+    ],
+    "fakes": [
+     "The Harrowgate Crown",
+     "Thessaly Codex"
+    ],
+    "known": [
+     "King Tut's tomb",
+     "Rosetta Stone",
+     "Terracotta Army",
+     "Pompeii",
+     "Stonehenge",
+     "Machu Picchu",
+     "Dead Sea Scrolls",
+     "Lucy"
+    ],
+    "facts": {
+     "Antikythera mechanism": "The Antikythera mechanism is an ancient Greek gear device often called the first computer.",
+     "Ötzi the Iceman": "Ötzi is a 5,300-year-old man found frozen in the Alps, with 61 tattoos."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a lost or sunken city",
+    "deep": [
+     "Helike",
+     "Pavlopetri",
+     "Ciudad Perdida",
+     "Great Zimbabwe",
+     "Mohenjo-daro",
+     "Thonis-Heracleion",
+     "Port Royal",
+     "Herculaneum"
+    ],
+    "fakes": [
+     "Velmara",
+     "Port Calden"
+    ],
+    "known": [
+     "Atlantis",
+     "El Dorado",
+     "Pompeii",
+     "Machu Picchu",
+     "Troy",
+     "Petra",
+     "Angkor Wat",
+     "Chichen Itza"
+    ],
+    "facts": {
+     "Port Royal": "Port Royal, Jamaica was a pirate haven that sank in a 1692 earthquake.",
+     "Pavlopetri": "Pavlopetri, off Greece, is a 5,000-year-old town and one of the oldest known underwater cities."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a famous train station",
+    "deep": [
+     "St Pancras",
+     "Chhatrapati Shivaji Terminus",
+     "Antwerp Centraal",
+     "Kanazawa Station",
+     "Atocha",
+     "Helsinki Central",
+     "Kuala Lumpur railway station",
+     "São Bento"
+    ],
+    "fakes": [
+     "Gare Saint-Amand",
+     "Crestwood Central"
+    ],
+    "known": [
+     "Grand Central",
+     "Union Station",
+     "Penn Station",
+     "King's Cross",
+     "Gare du Nord",
+     "Shinjuku",
+     "Victoria Station",
+     "Paddington",
+     "Waterloo"
+    ],
+    "facts": {
+     "Atocha": "Madrid's Atocha station has a tropical garden indoors.",
+     "São Bento": "Porto's São Bento station is covered in about 20,000 blue painted tiles."
+    },
+    "batch": 1
    }
   ]
  },
@@ -13069,6 +18537,1044 @@ module.exports = [
     "facts": {
      "Tattarrattat": "'Tattarrattat' is James Joyce's word for a knock on the door, and it's one of the longest palindromes in English."
     }
+   },
+   {
+    "p": "Name a word for 'very tired'",
+    "deep": [
+     "Knackered",
+     "Bushed",
+     "Tuckered out",
+     "Zonked",
+     "Enervated",
+     "Bone-weary",
+     "Done in",
+     "Jiggered"
+    ],
+    "fakes": [
+     "Flummered",
+     "Brackled"
+    ],
+    "known": [
+     "Exhausted",
+     "Sleepy",
+     "Tired",
+     "Drowsy",
+     "Worn out",
+     "Pooped",
+     "Beat",
+     "Wiped out",
+     "Drained",
+     "Fatigued",
+     "Weary",
+     "Spent"
+    ],
+    "facts": {
+     "Knackered": "'Knackered' is British slang for completely exhausted.",
+     "Enervated": "'Enervated' means drained of energy, even though it sounds like 'energized'."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a word for a mistake",
+    "deep": [
+     "Gaffe",
+     "Faux pas",
+     "Snafu",
+     "Flub",
+     "Erratum",
+     "Bloomer",
+     "Howler",
+     "Clanger"
+    ],
+    "fakes": [
+     "Fumbrel",
+     "Blotch-up"
+    ],
+    "known": [
+     "Mistake",
+     "Error",
+     "Oops",
+     "Blunder",
+     "Slip-up",
+     "Goof",
+     "Boo-boo",
+     "Mess-up",
+     "Screw-up",
+     "Typo",
+     "Fumble"
+    ],
+    "facts": {
+     "Clanger": "'Dropping a clanger' is British for making an embarrassing mistake.",
+     "Erratum": "'Erratum' is Latin for error. A list of printed corrections is called errata."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a word for a house or home",
+    "deep": [
+     "Abode",
+     "Domicile",
+     "Digs",
+     "Dwelling",
+     "Hovel",
+     "Manse",
+     "Pied-à-terre",
+     "Bothy"
+    ],
+    "fakes": [
+     "Hallowstead",
+     "Domerie"
+    ],
+    "known": [
+     "House",
+     "Home",
+     "Apartment",
+     "Pad",
+     "Crib",
+     "Place",
+     "Condo",
+     "Cabin",
+     "Cottage",
+     "Mansion",
+     "Shack"
+    ],
+    "facts": {
+     "Bothy": "A bothy is a basic Scottish mountain shelter that anyone can stay in for free.",
+     "Manse": "A manse is a house provided for a minister."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a word for a thief",
+    "deep": [
+     "Pilferer",
+     "Brigand",
+     "Footpad",
+     "Cutpurse",
+     "Highwayman",
+     "Larcenist",
+     "Purloiner",
+     "Second-story man"
+    ],
+    "fakes": [
+     "Snatchwright",
+     "Pursecutter"
+    ],
+    "known": [
+     "Robber",
+     "Burglar",
+     "Crook",
+     "Pickpocket",
+     "Bandit",
+     "Shoplifter",
+     "Mugger",
+     "Pirate",
+     "Outlaw",
+     "Con artist"
+    ],
+    "facts": {
+     "Cutpurse": "A cutpurse cut purses off people's belts, back when money hung on strings.",
+     "Footpad": "A footpad was a robber who worked on foot, unlike a highwayman on horseback."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a word ending in -phile (a lover of something)",
+    "deep": [
+     "Oenophile",
+     "Logophile",
+     "Pluviophile",
+     "Turophile",
+     "Ailurophile",
+     "Arctophile",
+     "Selenophile",
+     "Chionophile"
+    ],
+    "fakes": [
+     "Quillophile",
+     "Marmophile"
+    ],
+    "known": [
+     "Bibliophile",
+     "Audiophile",
+     "Cinephile",
+     "Francophile",
+     "Anglophile",
+     "Technophile"
+    ],
+    "facts": {
+     "Turophile": "A turophile is a cheese lover.",
+     "Arctophile": "An arctophile is someone who collects teddy bears."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a fancy word for 'beautiful'",
+    "deep": [
+     "Pulchritudinous",
+     "Resplendent",
+     "Comely",
+     "Bonny",
+     "Fetching",
+     "Ravishing",
+     "Winsome",
+     "Beauteous"
+    ],
+    "fakes": [
+     "Lumbrous",
+     "Fairsome"
+    ],
+    "known": [
+     "Pretty",
+     "Gorgeous",
+     "Stunning",
+     "Lovely",
+     "Attractive",
+     "Handsome",
+     "Cute",
+     "Exquisite",
+     "Elegant",
+     "Breathtaking",
+     "Radiant",
+     "Dazzling"
+    ],
+    "facts": {
+     "Pulchritudinous": "'Pulchritudinous' means beautiful, even though it sounds kind of ugly.",
+     "Winsome": "'Winsome' means charming in a sweet, innocent way."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a word for a dog",
+    "deep": [
+     "Cur",
+     "Tyke",
+     "Mongrel",
+     "Bowwow",
+     "Floof",
+     "Fur baby",
+     "Bitzer",
+     "Hound dog"
+    ],
+    "fakes": [
+     "Barkling",
+     "Hounder"
+    ],
+    "known": [
+     "Puppy",
+     "Pooch",
+     "Mutt",
+     "Hound",
+     "Doggy",
+     "Pup",
+     "Canine",
+     "Pupper",
+     "Doggo"
+    ],
+    "facts": {
+     "Bitzer": "'Bitzer' is Australian slang for a mixed-breed dog, made of bits of this and bits of that.",
+     "Cur": "'Cur' is an old word for a scruffy or mean dog."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a word meaning 'to eat'",
+    "deep": [
+     "Nosh",
+     "Gormandize",
+     "Masticate",
+     "Ingest",
+     "Graze",
+     "Tuck in",
+     "Scoff",
+     "Victual"
+    ],
+    "fakes": [
+     "Gubble",
+     "Snorvel"
+    ],
+    "known": [
+     "Munch",
+     "Chew",
+     "Devour",
+     "Snack",
+     "Gobble",
+     "Feast",
+     "Dine",
+     "Consume",
+     "Nibble",
+     "Chow down",
+     "Scarf",
+     "Wolf"
+    ],
+    "facts": {
+     "Nosh": "'Nosh' comes from Yiddish and means to snack.",
+     "Victual": "'Victual' is pronounced 'vittle'."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a word for a coward",
+    "deep": [
+     "Poltroon",
+     "Craven",
+     "Milksop",
+     "Recreant",
+     "Yellowbelly",
+     "Lily-liver",
+     "Dastard",
+     "Caitiff"
+    ],
+    "fakes": [
+     "Quiverling",
+     "Paleheart"
+    ],
+    "known": [
+     "Chicken",
+     "Scaredy-cat",
+     "Wimp",
+     "Wuss",
+     "Baby",
+     "Sissy",
+     "Coward",
+     "Fraidy-cat"
+    ],
+    "facts": {
+     "Dastard": "A 'dastard' is a coward. That's where 'dastardly' comes from.",
+     "Milksop": "A 'milksop', a weak timid person, literally means bread soaked in milk."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a word for lazy",
+    "deep": [
+     "Indolent",
+     "Slothful",
+     "Shiftless",
+     "Otiose",
+     "Torpid",
+     "Lackadaisical",
+     "Bone-idle",
+     "Fainéant"
+    ],
+    "fakes": [
+     "Drowsome",
+     "Lollocky"
+    ],
+    "known": [
+     "Lazy",
+     "Idle",
+     "Sluggish",
+     "Slacker",
+     "Couch potato",
+     "Unmotivated",
+     "Lethargic",
+     "Listless"
+    ],
+    "facts": {
+     "Fainéant": "'Fainéant' is French for 'do-nothing'.",
+     "Otiose": "'Otiose' means pointless, and also lazy."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a word for a toilet",
+    "deep": [
+     "Privy",
+     "Commode",
+     "Latrine",
+     "Water closet",
+     "Head",
+     "Jakes",
+     "Dunny",
+     "Garderobe"
+    ],
+    "fakes": [
+     "Wickhouse",
+     "Flushery"
+    ],
+    "known": [
+     "Bathroom",
+     "Restroom",
+     "Toilet",
+     "Potty",
+     "John",
+     "Can",
+     "Loo",
+     "Throne",
+     "Outhouse",
+     "Porta-potty",
+     "Lavatory"
+    ],
+    "facts": {
+     "Head": "Sailors call a ship's toilet the head because it used to be at the head (front) of the ship.",
+     "Garderobe": "A garderobe was a medieval castle toilet, often a hole that dropped into the moat."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a word for gossip",
+    "deep": [
+     "Scuttlebutt",
+     "Tittle-tattle",
+     "Chinwag",
+     "Natter",
+     "Blether",
+     "Clishmaclaver",
+     "Hearsay",
+     "Bush telegraph"
+    ],
+    "fakes": [
+     "Tattlebit",
+     "Whisperwind"
+    ],
+    "known": [
+     "Gossip",
+     "Rumor",
+     "Tea",
+     "Dirt",
+     "Chatter",
+     "Buzz",
+     "Talk",
+     "Scandal",
+     "Whispers",
+     "Grapevine"
+    ],
+    "facts": {
+     "Scuttlebutt": "'Scuttlebutt' was the ship's water barrel where sailors gathered and gossiped.",
+     "Clishmaclaver": "'Clishmaclaver' is a Scottish word for idle gossip."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a word for angry",
+    "deep": [
+     "Incensed",
+     "Apoplectic",
+     "Choleric",
+     "Wrathful",
+     "Splenetic",
+     "Wroth",
+     "Vexed",
+     "Ireful"
+    ],
+    "fakes": [
+     "Fumbrious",
+     "Scaldish"
+    ],
+    "known": [
+     "Mad",
+     "Furious",
+     "Angry",
+     "Upset",
+     "Fuming",
+     "Annoyed",
+     "Irritated",
+     "Enraged",
+     "Steamed",
+     "Ticked off",
+     "Heated",
+     "Livid",
+     "Irate"
+    ],
+    "facts": {
+     "Splenetic": "'Splenetic' means bad-tempered. The spleen was once thought to cause anger.",
+     "Choleric": "'Choleric' comes from choler, the yellow bile once thought to make people angry."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a type of horse-drawn carriage",
+    "deep": [
+     "Phaeton",
+     "Landau",
+     "Barouche",
+     "Hansom cab",
+     "Brougham",
+     "Surrey",
+     "Curricle",
+     "Gig"
+    ],
+    "fakes": [
+     "Calbrette",
+     "Tremont coach"
+    ],
+    "known": [
+     "Carriage",
+     "Stagecoach",
+     "Buggy",
+     "Wagon",
+     "Chariot",
+     "Cart",
+     "Coach",
+     "Sleigh",
+     "Rickshaw"
+    ],
+    "facts": {
+     "Hansom cab": "A hansom cab was a two-wheeled London cab with the driver perched high up behind.",
+     "Surrey": "The surrey is the carriage from the Oklahoma! song 'The Surrey with the Fringe on Top'."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a word for a genius",
+    "deep": [
+     "Savant",
+     "Polymath",
+     "Boffin",
+     "Maven",
+     "Wunderkind",
+     "Sage",
+     "Pundit",
+     "Luminary"
+    ],
+    "fakes": [
+     "Brainwright",
+     "Cleverick"
+    ],
+    "known": [
+     "Genius",
+     "Smarty-pants",
+     "Brainiac",
+     "Egghead",
+     "Nerd",
+     "Brain",
+     "Whiz",
+     "Prodigy",
+     "Know-it-all",
+     "Einstein",
+     "Mastermind"
+    ],
+    "facts": {
+     "Boffin": "'Boffin' is British slang for a scientist or tech expert.",
+     "Polymath": "A polymath is an expert in many subjects, like Leonardo da Vinci."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a word for a rich person",
+    "deep": [
+     "Plutocrat",
+     "Magnate",
+     "Nabob",
+     "Croesus",
+     "Nouveau riche",
+     "Richie Rich",
+     "Robber baron",
+     "Oligarch"
+    ],
+    "fakes": [
+     "Coinlord",
+     "Gildmonger"
+    ],
+    "known": [
+     "Millionaire",
+     "Billionaire",
+     "Tycoon",
+     "Fat cat",
+     "Moneybags",
+     "High roller",
+     "Mogul",
+     "Baller",
+     "One-percenter"
+    ],
+    "facts": {
+     "Croesus": "Croesus was a famously rich ancient king, as in 'rich as Croesus'.",
+     "Nabob": "'Nabob' comes from a title for Mughal governors and came to mean a very rich person."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a word named after a person",
+    "deep": [
+     "Silhouette",
+     "Nicotine",
+     "Bloomers",
+     "Sideburns",
+     "Mesmerize",
+     "Shrapnel",
+     "Maverick",
+     "Dunce"
+    ],
+    "fakes": [
+     "Quimby",
+     "Thorntonize"
+    ],
+    "known": [
+     "Sandwich",
+     "Cardigan",
+     "Leotard",
+     "Boycott",
+     "Guillotine",
+     "Saxophone",
+     "Ferris wheel",
+     "Teddy bear",
+     "Braille",
+     "Diesel"
+    ],
+    "facts": {
+     "Sideburns": "Sideburns are named after Civil War general Ambrose Burnside and his huge whiskers.",
+     "Maverick": "'Maverick' comes from Texas rancher Samuel Maverick, who didn't brand his cattle."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a punctuation mark or symbol",
+    "deep": [
+     "Interrobang",
+     "Pilcrow",
+     "Guillemets",
+     "Section sign",
+     "Em dash",
+     "Octothorpe",
+     "Manicule",
+     "Dagger"
+    ],
+    "fakes": [
+     "Snibbet",
+     "Coronet mark"
+    ],
+    "known": [
+     "Period",
+     "Comma",
+     "Question mark",
+     "Exclamation point",
+     "Apostrophe",
+     "Colon",
+     "Semicolon",
+     "Hyphen",
+     "Dash",
+     "Quotation marks",
+     "Parentheses",
+     "Ellipsis",
+     "Asterisk",
+     "Slash",
+     "Ampersand",
+     "Hashtag"
+    ],
+    "facts": {
+     "Interrobang": "The interrobang (‽) combines a question mark and an exclamation point. It was invented in 1962.",
+     "Manicule": "A manicule is a little pointing-hand symbol used in old books."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a word for gloomy, wet weather",
+    "deep": [
+     "Mizzle",
+     "Haar",
+     "Dreich",
+     "Smirr",
+     "Scotch mist",
+     "Graupel",
+     "Squall",
+     "Deluge"
+    ],
+    "fakes": [
+     "Drabbit",
+     "Flannelfog"
+    ],
+    "known": [
+     "Rain",
+     "Drizzle",
+     "Downpour",
+     "Fog",
+     "Sleet",
+     "Mist",
+     "Storm",
+     "Overcast",
+     "Gray",
+     "Damp"
+    ],
+    "facts": {
+     "Dreich": "'Dreich' is a Scottish word for dull, wet, gloomy weather, and was voted Scotland's favorite word.",
+     "Haar": "A haar is a cold sea fog on the east coast of Scotland and England."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a word for fake or phony",
+    "deep": [
+     "Ersatz",
+     "Spurious",
+     "Faux",
+     "Specious",
+     "Pinchbeck",
+     "Pseudo",
+     "Apocryphal",
+     "Brummagem"
+    ],
+    "fakes": [
+     "Fudgeous",
+     "Pretensic"
+    ],
+    "known": [
+     "Fake",
+     "Phony",
+     "Bogus",
+     "Counterfeit",
+     "Knockoff",
+     "Imitation",
+     "Fraud",
+     "False",
+     "Sham",
+     "Mock",
+     "Fugazi"
+    ],
+    "facts": {
+     "Pinchbeck": "Pinchbeck was a cheap gold-colored alloy, so the word came to mean fake or cheap.",
+     "Brummagem": "'Brummagem', meaning cheap and showy, comes from an old nickname for Birmingham."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a word for a small child",
+    "deep": [
+     "Sprog",
+     "Bairn",
+     "Moppet",
+     "Nipper",
+     "Urchin",
+     "Wean",
+     "Whippersnapper",
+     "Squirt"
+    ],
+    "fakes": [
+     "Snibling",
+     "Tottle"
+    ],
+    "known": [
+     "Kid",
+     "Baby",
+     "Toddler",
+     "Tot",
+     "Rugrat",
+     "Munchkin",
+     "Little one",
+     "Youngster",
+     "Infant",
+     "Kiddo",
+     "Ankle-biter"
+    ],
+    "facts": {
+     "Bairn": "'Bairn' is a Scottish and Northern English word for a child.",
+     "Whippersnapper": "A whippersnapper is a young person who's a little too sure of themselves."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a word for a punch",
+    "deep": [
+     "Wallop",
+     "Clout",
+     "Thwack",
+     "Biff",
+     "Knuckle sandwich",
+     "Fourpenny one",
+     "Bunch of fives",
+     "Roundhouse"
+    ],
+    "fakes": [
+     "Thwomper",
+     "Clobberine"
+    ],
+    "known": [
+     "Punch",
+     "Hit",
+     "Slap",
+     "Smack",
+     "Jab",
+     "Hook",
+     "Uppercut",
+     "Haymaker",
+     "Knockout",
+     "Sock",
+     "Whack"
+    ],
+    "facts": {
+     "Bunch of fives": "'Bunch of fives' is British slang for a punch, five fingers curled into a fist.",
+     "Fourpenny one": "A 'fourpenny one' is Cockney slang for a punch."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a valid two-letter Scrabble word",
+    "deep": [
+     "Qi",
+     "Za",
+     "Xu",
+     "Jo",
+     "Ka",
+     "Oe",
+     "Aa",
+     "Xi"
+    ],
+    "fakes": [
+     "Qa",
+     "Vu"
+    ],
+    "known": [
+     "Am",
+     "An",
+     "At",
+     "Be",
+     "By",
+     "Do",
+     "Go",
+     "He",
+     "If",
+     "In",
+     "Is",
+     "It",
+     "Me",
+     "My",
+     "No",
+     "Of",
+     "On",
+     "Or",
+     "So",
+     "To",
+     "Up",
+     "Us",
+     "We"
+    ],
+    "facts": {
+     "Qi": "Qi, the life energy in Chinese philosophy, is one of the most useful Scrabble words.",
+     "Za": "'Za' is slang for pizza, and it's legal in Scrabble."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a word for a nap",
+    "deep": [
+     "Forty winks",
+     "Kip",
+     "Zizz",
+     "Lie-down",
+     "Microsleep",
+     "Nod off",
+     "Drowse",
+     "Doss"
+    ],
+    "fakes": [
+     "Dozelet",
+     "Slumberkin"
+    ],
+    "known": [
+     "Nap",
+     "Siesta",
+     "Catnap",
+     "Snooze",
+     "Power nap",
+     "Doze",
+     "Shut-eye",
+     "Rest"
+    ],
+    "facts": {
+     "Kip": "'Kip' is British slang for a sleep or a nap.",
+     "Zizz": "'Zizz' is British slang for a nap, from the 'zzz' of snoring."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a word for a pair",
+    "deep": [
+     "Brace",
+     "Dyad",
+     "Twain",
+     "Doublet",
+     "Yoke",
+     "Deuce",
+     "Duad",
+     "Span"
+    ],
+    "fakes": [
+     "Bivary",
+     "Twindle"
+    ],
+    "known": [
+     "Pair",
+     "Couple",
+     "Duo",
+     "Twins",
+     "Double",
+     "Twosome",
+     "Duet",
+     "Both"
+    ],
+    "facts": {
+     "Brace": "A 'brace' is a pair, especially of game birds, like a brace of pheasants.",
+     "Twain": "'Twain' means two. Mark Twain's name came from a riverboat call for two fathoms deep."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a way to say goodbye",
+    "deep": [
+     "Adieu",
+     "Cheerio",
+     "Toodle-oo",
+     "Ta-ta",
+     "Godspeed",
+     "Auf Wiedersehen",
+     "Ta-ra",
+     "Bon voyage"
+    ],
+    "fakes": [
+     "Fare-ye",
+     "Toodle-wing"
+    ],
+    "known": [
+     "Bye",
+     "Goodbye",
+     "See ya",
+     "Later",
+     "Farewell",
+     "Adios",
+     "Ciao",
+     "Peace out",
+     "Sayonara",
+     "Bye-bye",
+     "Take care",
+     "So long",
+     "Cheers"
+    ],
+    "facts": {
+     "Toodle-oo": "'Toodle-oo' may come from the French 'à tout à l'heure', meaning see you soon.",
+     "Ta-ra": "'Ta-ra' is a goodbye in northern England and Australia."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a word for a boss",
+    "deep": [
+     "Gaffer",
+     "Skipper",
+     "Guvnor",
+     "Big kahuna",
+     "Pooh-Bah",
+     "Panjandrum",
+     "Major-domo",
+     "Supremo"
+    ],
+    "fakes": [
+     "Chieftop",
+     "Bossmonger"
+    ],
+    "known": [
+     "Boss",
+     "Chief",
+     "Leader",
+     "Captain",
+     "Manager",
+     "Head honcho",
+     "Top dog",
+     "Big cheese",
+     "Kingpin",
+     "Bigwig",
+     "CEO",
+     "Supervisor"
+    ],
+    "facts": {
+     "Pooh-Bah": "Pooh-Bah is a self-important official with many titles in Gilbert and Sullivan's The Mikado.",
+     "Panjandrum": "'Panjandrum' was invented in a 1755 nonsense passage and now means a pompous bigwig."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a word for a hiding place",
+    "deep": [
+     "Cubbyhole",
+     "Priest hole",
+     "Bolt-hole",
+     "Cache",
+     "Sanctum",
+     "Inglenook",
+     "Snuggery",
+     "Oubliette"
+    ],
+    "fakes": [
+     "Hidey-nook",
+     "Burrowcove"
+    ],
+    "known": [
+     "Hideout",
+     "Hideaway",
+     "Lair",
+     "Den",
+     "Secret room",
+     "Bunker",
+     "Safe house",
+     "Fort",
+     "Stash"
+    ],
+    "facts": {
+     "Priest hole": "Priest holes were secret hiding spots for Catholic priests in English houses in the 1500s.",
+     "Oubliette": "An oubliette is a dungeon with only a trapdoor in the ceiling, from the French for 'to forget'."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a word for messy hair",
+    "deep": [
+     "Mop",
+     "Rat's nest",
+     "Tousle",
+     "Shock of hair",
+     "Thatch",
+     "Elflock",
+     "Barnet"
+    ],
+    "fakes": [
+     "Fluffwhorl",
+     "Tumblehead"
+    ],
+    "known": [
+     "Bedhead",
+     "Messy hair",
+     "Frizz",
+     "Tangle",
+     "Cowlick",
+     "Bird's nest"
+    ],
+    "facts": {
+     "Elflock": "An elflock is a tangled lock of hair, once blamed on mischievous elves.",
+     "Barnet": "'Barnet' is Cockney rhyming slang for hair, from 'Barnet Fair'."
+    },
+    "batch": 1
+   },
+   {
+    "p": "Name a word for luck or chance",
+    "deep": [
+     "Serendipity",
+     "Kismet",
+     "Providence",
+     "Happenstance",
+     "Windfall",
+     "Godsend",
+     "Fortuity",
+     "Mazel"
+    ],
+    "fakes": [
+     "Lucksome",
+     "Fortunade"
+    ],
+    "known": [
+     "Luck",
+     "Fortune",
+     "Chance",
+     "Fate",
+     "Destiny",
+     "Fluke",
+     "Lucky break",
+     "Karma",
+     "Jackpot"
+    ],
+    "facts": {
+     "Serendipity": "'Serendipity' was coined in 1754 by Horace Walpole, from a fairy tale about the princes of Serendip.",
+     "Kismet": "'Kismet' comes from Turkish and Arabic words for fate."
+    },
+    "batch": 1
    }
   ]
  },

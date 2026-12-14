@@ -550,9 +550,10 @@ async function removeFriend(userId, username) {
 // ---------- ranks + badges ----------
 const Progress = require("./public/progress.js");
 async function progressFor(userId, friendsCount) {
-  const [daily, party, runs] = await Promise.all([getDaily(userId), getPartyRows(userId), getRuns(userId)]);
+  const [daily, party, runs, unl] = await Promise.all([getDaily(userId), getPartyRows(userId), getRuns(userId), hasUnlimited(userId)]);
   const fc = friendsCount ?? (await friendIds(userId)).length;
-  return { daily, progress: Progress.compute({ daily, party, runs, friends: fc }) };
+  const maxSavers = unl ? 3 : 2; // Unlimited owners can hold one extra streak saver
+  return { daily, maxSavers, progress: Progress.compute({ daily, party, runs, friends: fc, maxSavers }) };
 }
 // your friends, each with their score on case n (if they've finished it), streak and rank
 async function friendsOverview(userId, n) {
@@ -565,12 +566,12 @@ async function friendsOverview(userId, n) {
   for (const id of accepted) {
     const u = users.get(id);
     if (!u) continue;
-    const { daily, progress } = await progressFor(id, 0);
+    const { daily, progress, maxSavers } = await progressFor(id, 0);
     const e = daily[n];
     const done = e && e.picks.length >= PER_DAY && Number.isInteger(e.score);
-    // current streak: finished-on-the-day cases in a row, ending today or yesterday
-    let streak = 0;
-    for (let k = daily[n] && daily[n].live ? n : n - 1; daily[k] && daily[k].live; k--) streak++;
+    // current streak as of case n (streak savers cover missed days, same rules as the app)
+    const liveDays = Object.keys(daily).map(Number).filter((k) => k <= n && daily[k] && daily[k].live);
+    const streak = Progress.streakInfo(liveDays, n, maxSavers).streak;
     friends.push({ ...publicUser(u), today: done ? { score: e.score, timed: !!e.timed } : e ? { playing: true } : null, streak, rank: progress.rank, xp: progress.xp });
   }
   const pub = (id) => users.get(id) && publicUser(users.get(id));
@@ -615,7 +616,58 @@ async function getUser(id) {
   return mem.users[id] || null;
 }
 
+// ---------- owner stats (private /admin page) ----------
+// days: how far back the per-day charts go. Everything is counts and totals, no passwords or secrets.
+async function adminSummary(days = 30) {
+  const since = Date.now() - days * 86400000;
+  const dayKey = (t) => new Date(t).toISOString().slice(0, 10);
+  const blankDays = () => {
+    const o = {};
+    for (let i = days - 1; i >= 0; i--) o[dayKey(Date.now() - i * 86400000)] = 0;
+    return o;
+  };
+  const out = { signups: blankDays(), runs: blankDays(), party: blankDays(), purchasesByDay: blankDays() };
+  const bump = (map, t) => { const k = dayKey(t); if (k in map) map[k]++; };
+  if (await usePg()) {
+    const one = async (sql, args) => (await q(sql, args)).rows[0];
+    const t = await one(`SELECT count(*)::int AS users,
+                                count(*) FILTER (WHERE unlimited)::int AS unlimited
+                         FROM users`);
+    const act = await one(`SELECT count(DISTINCT user_id)::int AS n FROM sessions WHERE last_seen > now() - interval '7 days'`);
+    const pur = await one(`SELECT count(*)::int AS n, coalesce(sum(amount),0)::int AS cents FROM purchases`);
+    const recent = (await q(`SELECT p.created, p.amount, p.currency, u.username FROM purchases p LEFT JOIN users u ON u.id = p.user_id ORDER BY p.created DESC LIMIT 15`)).rows;
+    const since2 = new Date(since).toISOString();
+    for (const r of (await q(`SELECT created FROM users WHERE created > $1`, [since2])).rows) bump(out.signups, r.created);
+    for (const r of (await q(`SELECT played FROM user_runs WHERE played > $1`, [since2])).rows) bump(out.runs, r.played);
+    for (const r of (await q(`SELECT played FROM user_party WHERE played > $1`, [since2])).rows) bump(out.party, r.played);
+    for (const r of (await q(`SELECT created FROM purchases WHERE created > $1`, [since2])).rows) bump(out.purchasesByDay, r.created);
+    const runKinds = (await q(`SELECT kind, count(*)::int AS n FROM user_runs GROUP BY kind`)).rows;
+    return {
+      ...out,
+      users: t.users, unlimited: t.unlimited, active7: act.n,
+      purchases: pur.n, revenueCents: pur.cents,
+      recentPurchases: recent.map((r) => ({ at: new Date(r.created).toISOString(), amount: r.amount, currency: r.currency, username: r.username || "(deleted account)" })),
+      runKinds: Object.fromEntries(runKinds.map((r) => [r.kind, r.n])),
+    };
+  }
+  const users = Object.values(mem.users);
+  users.forEach((u) => u.created > since && bump(out.signups, u.created));
+  const runKinds = {};
+  Object.values(mem.runs).flat().forEach((r) => { runKinds[r.kind] = (runKinds[r.kind] || 0) + 1; if (r.played > since) bump(out.runs, r.played); });
+  Object.values(mem.party).flat().forEach((r) => r.played > since && bump(out.party, r.played));
+  mem.purchases.forEach((p) => p.created > since && bump(out.purchasesByDay, p.created));
+  const active = new Set(Object.values(mem.sessions).filter((x) => x.last_seen > Date.now() - 7 * 86400000).map((x) => x.user_id));
+  return {
+    ...out,
+    users: users.length, unlimited: users.filter((u) => u.unlimited).length, active7: active.size,
+    purchases: mem.purchases.length, revenueCents: mem.purchases.reduce((a, p) => a + (p.amount || 0), 0),
+    recentPurchases: mem.purchases.slice(-15).reverse().map((p) => ({ at: new Date(p.created).toISOString(), amount: p.amount, currency: p.currency, username: (mem.users[p.user_id] || {}).username || "(deleted account)" })),
+    runKinds,
+  };
+}
+
 module.exports = {
+  adminSummary,
   USERNAME_RE,
   get DUMMY_HASH() {
     return DUMMY_HASH;
