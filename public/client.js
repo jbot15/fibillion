@@ -11,14 +11,32 @@
     let saved = {};
     try { saved = JSON.parse(localStorage.getItem("fib_settings")) || {}; } catch {}
     const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    return { lowpower: saved.lowpower ?? reduce, colorblind: !!saved.colorblind };
+    return {
+      lowpower: saved.lowpower ?? reduce,
+      colorblind: !!saved.colorblind,
+      night: ["on", "off", "auto"].includes(saved.night) ? saved.night : "auto", // Night Shift: on, off, or match the phone
+      buzz: saved.buzz ?? true, // vibration on Android
+    };
   })();
+  const darkQuery = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  const isNight = () => SET.night === "on" || (SET.night === "auto" && !!(darkQuery && darkQuery.matches));
   function applySettings() {
     document.body.classList.toggle("lowpower", !!SET.lowpower);
     document.body.classList.toggle("cb", !!SET.colorblind);
+    const night = isNight();
+    document.documentElement.classList.toggle("night", night);
+    const tc = document.querySelector('meta[name="theme-color"]');
+    if (tc) tc.content = night ? "#13100c" : "#f4ecd6";
     localStorage.setItem("fib_settings", JSON.stringify(SET));
   }
   applySettings();
+  // a tiny buzz on phones that support it (Android; iPhones don't allow it from a website)
+  const canBuzz = typeof navigator !== "undefined" && typeof navigator.vibrate === "function";
+  function buzz(kind) {
+    if (!canBuzz || !SET.buzz) return;
+    try { navigator.vibrate({ good: [22], bad: [45, 70, 45], soft: [12] }[kind] || [15]); } catch {}
+  }
+  if (darkQuery && darkQuery.addEventListener) darkQuery.addEventListener("change", () => SET.night === "auto" && applySettings());
   // right / wrong colors (blue / orange in colorblind mode)
   const GOOD = () => (SET.colorblind ? "#1f6fb2" : "#2f7d4a");
   const BAD = () => (SET.colorblind ? "#e07a10" : "#c8322b");
@@ -897,6 +915,40 @@
   }
 
   // first-time walkthrough (also reachable from "How it works")
+  // the how-to-play example: one obvious fake among four toppings everyone knows
+  const TUT_Q = [{ t: "Pepperoni" }, { t: "Mushrooms" }, { t: "Pineapple" }, { t: "Marshmallow Fluff", fake: true }, { t: "Black olives" }];
+  function tutReveal(found) {
+    const box = $("#tutdemo");
+    if (!box || box.classList.contains("solved")) return;
+    box.classList.add("solved");
+    box.querySelectorAll(".tdo").forEach((b) => {
+      const o = TUT_Q[+b.dataset.k];
+      b.disabled = true;
+      b.classList.add("revealed", o.fake ? "isfake" : "isreal");
+      b.insertAdjacentHTML("beforeend", o.fake
+        ? `<span class="dstamp fake slam">FAKE!</span><svg class="circled" viewBox="0 0 300 80" preserveAspectRatio="none" aria-hidden="true"><path d="M150 6 C 238 4, 296 18, 294 42 C 292 66, 222 76, 148 75 C 70 74, 6 64, 7 40 C 8 16, 70 6, 160 9 C 190 10, 214 13, 232 17" pathLength="1"/></svg>`
+        : `<span class="tick" style="--d:${80 + +b.dataset.k * 60}ms">${ART.icon("check")}<i>REAL</i></span>`);
+    });
+    $("#tuthint").innerHTML = found ? `<b class="okword">That's it!</b> Every question works like this. Seven a day.` : `<b>There it is.</b> Marshmallow Fluff on pizza? Fake. Every question works like this.`;
+    $("#tutshow").style.visibility = "hidden";
+    found ? sfx.ding() : sfx.pop();
+    buzz(found ? "good" : "soft");
+  }
+  function wireTutDemo() {
+    document.querySelectorAll(".tdo").forEach((b) => (b.onclick = () => {
+      const o = TUT_Q[+b.dataset.k];
+      if (o.fake) return tutReveal(true);
+      // a real one: check it off and let them try again
+      if (b.classList.contains("isreal")) return;
+      b.classList.add("revealed", "isreal");
+      b.disabled = true;
+      b.insertAdjacentHTML("beforeend", `<span class="tick">${ART.icon("check")}<i>REAL</i></span>`);
+      $("#tuthint").innerHTML = `<b>${esc(o.t)} is real.</b> Try again: which one is the fake?`;
+      sfx.pop();
+      buzz("bad");
+    }));
+    if ($("#tutshow")) $("#tutshow").onclick = () => tutReveal(false);
+  }
   function renderDailyTut() {
     app.innerHTML = `
       <div class="topbar">
@@ -906,17 +958,22 @@
       </div>
       <div class="card tut tilt-l">
         <div class="tape"></div>
-        <div class="tstep"><span class="tn">1</span><div><b>Every prompt has five answers.</b><br>Like <i>"Name a pasta shape."</i></div></div>
-        <div class="tstep"><span class="tn">2</span><div><b>Four of them are real.</b><br>Some are famous. Some are so weird you won't believe they're real.</div></div>
-        <div class="tstep"><span class="tn">3</span><div><b>One is a lie.</b> Tap the one you think is fake.</div></div>
-        <div class="tdemo">
-          <div class="option revealed isreal"><span class="num">A.</span>Radiatori<span class="dstamp real">REAL</span></div>
-          <div class="option revealed isfake"><span class="num">B.</span>Brindelli<span class="dstamp fake">FAKE</span></div>
-          <div class="option revealed isreal"><span class="num">C.</span>Strozzapreti<span class="dstamp real">REAL</span></div>
+        <h2 class="tuth">HOW TO PLAY</h2>
+        <div class="tstep"><span class="tn">1</span><div><b>Each question shows five answers.</b></div></div>
+        <div class="tstep"><span class="tn">2</span><div><b>Four are real. One is a fake</b> we made up.</div></div>
+        <div class="tstep"><span class="tn">3</span><div><b>Find the fake.</b> The real answers you know help you rule things out.</div></div>
+      </div>
+      <div class="card tutdemo" id="tutdemo">
+        <div class="catlabel">TRY ONE</div>
+        <div class="prompt">Name a pizza topping</div>
+        <p class="tuthint" id="tuthint">Tap the one you think is <b class="fakeword">fake</b>.</p>
+        <div class="stack">
+          ${TUT_Q.map((o, k) => `<button class="option dopt tdo" data-k="${k}"><span class="num" aria-hidden="true">${String.fromCharCode(65 + k)}</span><span class="otext">${esc(o.t)}</span></button>`).join("")}
         </div>
-        <p class="muted">7 prompts a day, the same for everyone. Then share your score.</p>
+        <button class="ghost" id="tutshow">Show me</button>
       </div>
       <button id="tutgo">${D.prog && D.prog.picks.length < PER_DAY ? "Got it. Open the case" : "Got it"}</button>`;
+    wireTutDemo();
     $("#tutgo").onclick = () => {
       localStorage.setItem("fib_seen_tut", "1");
       if (D.tutHome || !D.qs) { D.tutHome = false; return goHome(); }
@@ -931,7 +988,7 @@
     const mine = q.options[pick];
     const o = mine && !mine.fake && mine.f ? mine : q.options.find((x) => !x.fake && x.f);
     if (!o) return "";
-    return `<div class="fact fadein"><div class="fh">Wait, that's REAL?!</div><b>${esc(o.t)}:</b> ${esc(o.f)}</div>`;
+    return `<div class="fact pinned"><i class="pin" aria-hidden="true"></i><div class="fh">Wait, that's REAL?!</div><b>${esc(o.t)}:</b> ${esc(o.f)}</div>`;
   }
 
   const QUESTION_SECONDS = 20;
@@ -996,13 +1053,13 @@
       ${!answered && i === 0 ? fibby(true, "sm mlast") : ""}
       </div>
       <div class="dsk-r">
-      <div class="stack">
+      <div class="stack ${answered ? "thud" : ""}">
         ${q.options
           .map((o, k) => {
             const cls = answered ? `revealed ${o.fake ? "isfake" : "isreal"} ${k === pick ? "mypick" : ""}` : "";
             return `<button class="option dopt ${cls}" data-k="${k}" ${answered ? "disabled" : ""}>
-              <span class="num">${String.fromCharCode(65 + k)}.</span>${esc(o.t)}
-              ${answered ? `<span class="dstamp ${o.fake ? "fake" : "real"} ${o.fake ? "slam" : ""}">${o.fake ? "FAKE" : "REAL"}</span>` : ""}
+              <span class="num" aria-hidden="true">${String.fromCharCode(65 + k)}</span><span class="otext">${esc(o.t)}</span>
+              ${answered ? (o.fake ? `<span class="dstamp fake slam">FAKE!</span>` : `<span class="tick" style="--d:${120 + k * 70}ms" title="Real">${ART.icon("check")}<i>REAL</i></span>`) : ""}
               ${answered && k === pick ? `<span class="tag">YOUR PICK</span>` : ""}
             </button>`;
           })
@@ -1029,6 +1086,7 @@
       const ok = q.options[k].fake;
       sfx.thud();
       setTimeout(ok ? sfx.ding : sfx.buzz, 140);
+      setTimeout(() => buzz(ok ? "good" : "bad"), 140);
       poly.jolt(ok ? 0.6 : 1);
       render();
       thump(!ok);
@@ -1807,14 +1865,18 @@
     if (A.view === "profile") render();
   }
 
+  // home top bar: your detective badge on the left (rank + streak at a glance), one menu button on the right
   function acctChip() {
-    return A.user
-      ? `<button class="acct gear" id="gear" aria-label="Settings">${ART.icon("gear")}</button><button class="acct" id="frbtn" aria-label="Friends">${ART.icon("people")}Friends${A.incoming ? `<i class="dot">${A.incoming}</i>` : ""}</button><button class="acct on" id="acct">${avatar({ color: lookOf(A.user).color }, 22)}<span>${esc(A.user.username)}</span></button>`
-      : `<button class="acct gear" id="gear" aria-label="Settings">${ART.icon("gear")}</button><button class="acct" id="acct"><span>Sign in</span></button>`;
+    const st = loadStats();
+    const menu = `<button class="acct menu" id="gear" aria-label="Menu and settings">${ART.icon("gear")}<span class="mlabel">Menu</span>${A.incoming ? `<i class="dot" aria-label="${A.incoming} friend request${A.incoming === 1 ? "" : "s"}">${A.incoming}</i>` : ""}</button>`;
+    if (!A.user) {
+      return `<button class="acct badge out" id="acct"><span class="bavatar">${ART.icon("people")}</span><span class="bmeta"><b>Sign in</b><small>${st.streak ? `${ART.icon("flame")}${st.streak}-day streak` : "Save your streak"}</small></span></button>${menu}`;
+    }
+    const pg = myProgress();
+    return `<button class="acct badge on" id="acct" aria-label="Your detective file">${avatar({ color: lookOf(A.user).color, outfit: lookOf(A.user).outfit }, 32)}<span class="bmeta"><b>${esc(A.user.username)}</b><small>${esc(pg.rank.name)}${st.streak ? ` · ${ART.icon("flame")}${st.streak}` : ""}</small></span></button>${menu}`;
   }
   function wireAcctChip() {
     if ($("#acct")) $("#acct").onclick = () => openAccount(A.user ? "profile" : "signin");
-    if ($("#frbtn")) $("#frbtn").onclick = () => openAccount("friends");
     if ($("#gear")) $("#gear").onclick = () => openAccount("settings");
   }
 
@@ -2440,9 +2502,16 @@
       <div class="dsk set-dsk">
       <div class="card stack">
         <h2>DISPLAY &amp; SOUND</h2>
+        <div class="nightrow">
+          <span><b class="slabel">${ART.icon("moon")}Night Shift</b><small class="sdesc">A dark case room for late-night detective work.</small></span>
+          <div class="seg3" role="radiogroup" aria-label="Night Shift">
+            ${[["off", "Off"], ["on", "On"], ["auto", "Match phone"]].map(([v, t]) => `<button class="${SET.night === v ? "on" : ""}" data-night="${v}" role="radio" aria-checked="${SET.night === v}">${t}</button>`).join("")}
+          </div>
+        </div>
         ${setToggle("s_low", `${ART.icon("battery")}Low power mode`, !!SET.lowpower, "Turns off animations and slows the polygraph to save battery.")}
         ${setToggle("s_cb", `${ART.icon("palette")}Colorblind mode`, !!SET.colorblind, "Blue and orange instead of green and red, everywhere.")}
         ${setToggle("s_snd", `${ART.icon("sound")}Sound effects`, !sfx.muted, "Tongue flicks, stamps and the typewriter.")}
+        ${canBuzz ? setToggle("s_buzz", `${ART.icon("bolt")}Vibration`, !!SET.buzz, "A little buzz when you catch the fake (and a different one when you don't).") : ""}
         ${setToggle("s_tmr", `${ART.icon("timer")}Timer`, timerOn(), "20 seconds a question, +25% XP.")}
       </div>
       <div class="card stack">
@@ -2450,7 +2519,7 @@
         ${
           A.user
             ? `<div class="srow">${avatar({ color: lookOf(A.user).color, outfit: lookOf(A.user).outfit }, 30)}<span>Signed in as <b>${esc(A.user.username)}</b></span></div>
-               <div class="morebtns"><button class="alt" id="s_file">Detective file</button><button class="alt" id="s_friends">${ART.icon("people")}Friends</button></div>
+               <div class="morebtns"><button class="alt" id="s_file">Detective file</button><button class="alt" id="s_friends">${ART.icon("people")}Friends${A.incoming ? `<i class="dot">${A.incoming}</i>` : ""}</button></div>
                <button class="ghost" id="s_out">Sign out</button>`
             : `<p class="muted" style="margin:0">Make a free account to keep your streak, rank and badges on every device.</p>
                <div class="morebtns"><button id="s_up">Create account</button><button class="alt" id="s_in">Sign in</button></div>`
@@ -2477,7 +2546,9 @@
     const flip = (id, fn) => ($(id).onclick = () => { fn(); sfx.pop(); render(); });
     flip("#s_low", () => { SET.lowpower = !SET.lowpower; applySettings(); });
     flip("#s_cb", () => { SET.colorblind = !SET.colorblind; applySettings(); });
+    document.querySelectorAll("[data-night]").forEach((b) => (b.onclick = () => { SET.night = b.dataset.night; applySettings(); sfx.pop(); render(); }));
     flip("#s_snd", () => sfx.toggle());
+    if ($("#s_buzz")) flip("#s_buzz", () => { SET.buzz = !SET.buzz; applySettings(); if (SET.buzz) buzz("good"); });
     flip("#s_tmr", () => localStorage.setItem("fib_timed", timerOn() ? "0" : "1"));
     const back = () => openAccount("settings");
     if ($("#s_file")) $("#s_file").onclick = () => openAccount("profile", back);
@@ -2738,7 +2809,7 @@
       <div class="dsk home-dsk">
       <div class="dsk-l">
       <div class="logo">FIB<span>ILLION</span></div>
-      <p class="tagline">One answer is true. The rest are lies.</p>
+      <p class="tagline">Four answers are real. One is a lie.</p>
       ${fibby(true)}
       </div>
       <div class="dsk-r">
@@ -3092,8 +3163,8 @@
         poly.jolt(o.real ? 1 : 0.7);
         if (o.real) setTimeout(() => thump(false), 0);
         const mineHere = S.myVote && S.myVote === o.id;
-        if (o.real) { if (isShowScreen() || mineHere) sfx.ding(); }
-        else if (mineHere) sfx.buzz();
+        if (o.real) { if (isShowScreen() || mineHere) sfx.ding(); if (mineHere) buzz("good"); }
+        else if (mineHere) { sfx.buzz(); buzz("bad"); }
         else if (isShowScreen()) { sfx.thud(); if (o.voters.length) setTimeout(sfx.buzz, 120); }
       }
     }
@@ -3364,9 +3435,17 @@
     e.stopPropagation();
     toast("Includes practice bots while Fibillion is new. They step aside as more people play.");
   });
-  // keyboard: Enter goes to the next question (or closes the case)
+  // keyboard: A-E (or 1-5) picks an answer, Enter goes to the next question (or closes the case)
   document.addEventListener("keydown", (e) => {
-    if (e.key !== "Enter" || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+    const tag = e.target && e.target.closest ? e.target.closest("input, textarea, select") : null;
+    if (!tag && /^[a-eA-E1-5]$/.test(e.key)) {
+      const k = /\d/.test(e.key) ? +e.key - 1 : e.key.toUpperCase().charCodeAt(0) - 65;
+      const btn = document.querySelector(`.dopt[data-k="${k}"]:not([disabled])`);
+      if (btn) { e.preventDefault(); btn.classList.add("pressing"); setTimeout(() => btn.click(), 90); }
+      return;
+    }
+    if (e.key !== "Enter") return;
     const t = e.target;
     if (t && t.closest && t.closest("input, textarea, select, button, a")) return; // let focused controls handle their own Enter
     const next = document.getElementById("dnext");
