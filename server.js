@@ -82,6 +82,7 @@ const bankOf = (packs) =>
           // don't show the prompt's own word as an answer (e.g. "Nonsense" for a word meaning nonsense)
           easy: q.known.filter((k) => k.length >= 3 && !norm(q.p).includes(norm(k))),
           fakes: q.fakes,
+          ...(q.gentle ? { gentle: q.gentle } : {}),
           facts: q.facts || {},
           cat: pack.name,
           pack: pack.id,

@@ -1,6 +1,7 @@
 // Fibillion prompt packs. Each prompt: p (prompt), deep (real, lesser-known answers),
 // known (common real answers, used to block lies and for easy daily options),
 // fakes (house lies for the Daily Case), facts (answer -> "Wait, that's REAL?!" fact).
+// gentle: a friendlier fake (with a little tell) used for the first five questions of a case.
 // batch: prompts added later are tagged batch 1, 2... so the Daily schedule never changes for past cases (see public/cases.js).
 module.exports = [
  {
@@ -77,7 +78,8 @@ module.exports = [
     "facts": {
      "Moxie": "Moxie started in the 1880s as a 'nerve food' medicine and is Maine's official state soft drink.",
      "Cheerwine": "Cheerwine is a cherry soda from North Carolina, made since 1917. There's no wine in it."
-    }
+    },
+    "gentle": "Burpwell Cola"
    },
    {
     "p": "Name a pasta shape",
@@ -118,7 +120,8 @@ module.exports = [
     "facts": {
      "Strozzapreti": "Strozzapreti means 'priest stranglers' in Italian.",
      "Radiatori": "Radiatori are shaped like little radiators, with ridges that grab sauce."
-    }
+    },
+    "gentle": "Noodlettes"
    },
    {
     "p": "Name a cheese",
@@ -161,7 +164,8 @@ module.exports = [
     "facts": {
      "Casu Marzu": "Casu marzu is a Sardinian cheese ripened on purpose with live insect larvae inside.",
      "Stinking Bishop": "Stinking Bishop is a real English cheese, washed in pear cider, and famous for its smell."
-    }
+    },
+    "gentle": "Old Grumbley"
    },
    {
     "p": "Name an ice cream flavor",
@@ -197,7 +201,8 @@ module.exports = [
     "facts": {
      "Blue Moon": "Blue Moon is a bright blue Midwest ice cream flavor, and nobody can agree on what it tastes like.",
      "Superman": "Superman ice cream mixes red, yellow and blue flavors, and it's a classic in Michigan."
-    }
+    },
+    "gentle": "Badger Swirl"
    },
    {
     "p": "Name a candy bar",
@@ -241,7 +246,8 @@ module.exports = [
     "facts": {
      "Abba-Zaba": "Abba-Zaba is a taffy bar with peanut butter in the middle, made since the 1920s.",
      "Goo Goo Cluster": "The Goo Goo Cluster, from Nashville in 1912, is often called America's first combination candy bar."
-    }
+    },
+    "gentle": "Choco-Toot"
    },
    {
     "p": "Name a breakfast cereal",
@@ -287,7 +293,8 @@ module.exports = [
     "facts": {
      "Urkel-Os": "Urkel-Os was a real 1990s cereal based on Steve Urkel from Family Matters.",
      "Mr. T Cereal": "Mr. T Cereal was a real 1980s cereal shaped like the letter T."
-    }
+    },
+    "gentle": "Captain Kelp Crunch"
    },
    {
     "p": "Name a sandwich",
@@ -335,7 +342,8 @@ module.exports = [
     "facts": {
      "Fool's Gold Loaf": "The Fool's Gold Loaf was a whole hollowed-out loaf stuffed with peanut butter, jelly and a pound of bacon. Elvis once flew to Denver just to eat one.",
      "Chow Mein Sandwich": "The chow mein sandwich is a real thing from Fall River, Massachusetts: chow mein on a burger bun."
-    }
+    },
+    "gentle": "The Triple Pickle Tower"
    },
    {
     "p": "Name a fruit",
@@ -394,7 +402,8 @@ module.exports = [
     "facts": {
      "Jabuticaba": "Jabuticaba fruit grows directly on the trunk of the tree, like grapes stuck to the bark.",
      "Ackee": "Ackee is Jamaica's national fruit, but it's toxic if you eat it before it's ripe."
-    }
+    },
+    "gentle": "Wobbleberry"
    },
    {
     "p": "Name a type of tea",
@@ -435,7 +444,8 @@ module.exports = [
     "facts": {
      "Lapsang Souchong": "Lapsang souchong is dried over pine fires, so it tastes smoky, almost like a campfire.",
      "Pu-erh": "Pu-erh tea is aged for years like wine, and old cakes of it can sell for thousands of dollars."
-    }
+    },
+    "gentle": "Mellow Fellow Tea"
    },
    {
     "p": "Name a type of nut",
@@ -470,7 +480,8 @@ module.exports = [
     "facts": {
      "Kola Nut": "Kola nuts are full of caffeine, and they were an original flavoring in cola drinks.",
      "Candlenut": "Candlenuts are so oily that people used to burn them as candles."
-    }
+    },
+    "gentle": "Bramble Nut"
    },
    {
     "p": "Name a potato dish",
@@ -512,7 +523,8 @@ module.exports = [
     "facts": {
      "Aligot": "Aligot is French mashed potatoes loaded with so much cheese it stretches like taffy.",
      "Boxty": "Boxty is an Irish potato pancake, and there's an old rhyme: 'boxty on the griddle, boxty in the pan.'"
-    }
+    },
+    "gentle": "Spud Pudding Puffs"
    },
    {
     "p": "Name a pizza topping",
@@ -561,7 +573,8 @@ module.exports = [
     ],
     "facts": {
      "Nduja": "Nduja is a spicy, spreadable pork sausage from Calabria in southern Italy."
-    }
+    },
+    "gentle": "Crispy Cheddar Clouds"
    },
    {
     "p": "Name a fast food chain",
@@ -627,7 +640,8 @@ module.exports = [
     "facts": {
      "Runza": "Runza is a Nebraska chain named after its bread pocket stuffed with beef, cabbage and onions.",
      "Krystal": "Krystal has served small square burgers in the South since 1932."
-    }
+    },
+    "gentle": "Taco Tumbler"
    },
    {
     "p": "Name a type of bread",
@@ -682,7 +696,8 @@ module.exports = [
     "facts": {
      "Injera": "Injera is a spongy Ethiopian flatbread that doubles as your plate and your fork.",
      "Barmbrack": "Barmbrack is an Irish Halloween bread with a ring baked inside. Whoever finds it supposedly gets married soon."
-    }
+    },
+    "gentle": "Pitchfork Loaf"
    },
    {
     "p": "Name a spice",
@@ -745,7 +760,8 @@ module.exports = [
     "facts": {
      "Asafoetida": "Asafoetida smells so strong it's nicknamed 'devil's dung,' but cooked into food it tastes like garlic and onion.",
      "Grains of Paradise": "Grains of paradise are peppery seeds from West Africa that were once sold in Europe as a pepper substitute."
-    }
+    },
+    "gentle": "Dragon Dust"
    },
    {
     "p": "Name an apple variety",
@@ -785,7 +801,8 @@ module.exports = [
     ],
     "facts": {
      "Arkansas Black": "Arkansas Black apples are so dark red they look almost black, and they get sweeter after months in storage."
-    }
+    },
+    "gentle": "Crunchmaster Red"
    },
    {
     "p": "Name a type of cookie",
@@ -841,7 +858,8 @@ module.exports = [
     "facts": {
      "Joe Froggers": "Joe Froggers are big molasses cookies from Marblehead, Massachusetts, named after a tavern owner called Black Joe.",
      "Pizzelle": "Pizzelle are thin Italian waffle cookies, often called one of the oldest cookies in the world."
-    }
+    },
+    "gentle": "Molly Tumbles"
    },
    {
     "p": "Name a Halloween candy",
@@ -914,7 +932,8 @@ module.exports = [
     "facts": {
      "Mary Janes": "Mary Janes are peanut butter and molasses chews that have been around since 1914.",
      "Squirrel Nut Zippers": "Squirrel Nut Zippers are caramel nut chews, and a 1990s swing band named itself after them."
-    }
+    },
+    "gentle": "Fudge Bonnets"
    },
    {
     "p": "Name a pasta sauce",
@@ -959,7 +978,8 @@ module.exports = [
     "facts": {
      "Puttanesca": "Puttanesca is a punchy Italian sauce of olives, capers and anchovies.",
      "Genovese": "Neapolitan Genovese sauce is mostly slow-cooked onions, despite the name meaning 'from Genoa.'"
-    }
+    },
+    "gentle": "Sauce Pomodorable"
    },
    {
     "p": "Name a fish people eat",
@@ -1013,7 +1033,8 @@ module.exports = [
     ],
     "facts": {
      "Escolar": "Escolar is so oily it's nicknamed 'the ex-lax fish,' and some countries restrict selling it."
-    }
+    },
+    "gentle": "Silver Snapperdoodle"
    },
    {
     "p": "Name a breakfast food",
@@ -1072,7 +1093,8 @@ module.exports = [
     "facts": {
      "Scrapple": "Scrapple is a Pennsylvania Dutch loaf of pork scraps and cornmeal, sliced and fried.",
      "Dutch Baby": "A Dutch baby is a giant puffy pancake baked in a skillet, and it was invented in Seattle, not the Netherlands."
-    }
+    },
+    "gentle": "Skillet Moss"
    },
    {
     "p": "Name a dessert",
@@ -1139,7 +1161,8 @@ module.exports = [
     "facts": {
      "Baked Alaska": "Baked Alaska is ice cream inside a meringue that goes in a hot oven, and the ice cream doesn't melt.",
      "Spotted Dick": "Spotted dick is a British steamed pudding with currants."
-    }
+    },
+    "gentle": "Chelsea Muddle"
    },
    {
     "p": "Name a chili pepper",
@@ -1185,7 +1208,8 @@ module.exports = [
     ],
     "facts": {
      "Datil": "Datil peppers grow almost only in St. Augustine, Florida, and they're about as hot as a habanero."
-    }
+    },
+    "gentle": "Cobra Bell"
    },
    {
     "p": "Name a soup",
@@ -1250,7 +1274,8 @@ module.exports = [
     "facts": {
      "Cullen Skink": "Cullen skink is a Scottish soup of smoked haddock, potatoes and onions, named after the town of Cullen.",
      "Callaloo": "Callaloo is a Caribbean stew of leafy greens, and every island makes it differently."
-    }
+    },
+    "gentle": "Brennan Broth"
    },
    {
     "p": "Name a county fair food",
@@ -1308,7 +1333,8 @@ module.exports = [
     "facts": {
      "Deep-Fried Butter": "Deep-fried butter is a real state fair food. It debuted at the Texas State Fair in 2009.",
      "Pronto Pup": "The Pronto Pup is a Minnesota State Fair favorite, and fans insist it's not a corn dog."
-    }
+    },
+    "gentle": "Corn Dog Cobbler"
    },
    {
     "p": "Name a type of cake",
@@ -1354,7 +1380,8 @@ module.exports = [
     "facts": {
      "Smith Island Cake": "Smith Island Cake is Maryland's official state dessert, stacked 8 to 15 thin layers high.",
      "Battenberg": "Battenberg cake has a pink-and-yellow checkerboard inside, wrapped in marzipan."
-    }
+    },
+    "gentle": "Triple Tumble Cake"
    },
    {
     "p": "Name a type of pie",
@@ -1395,7 +1422,8 @@ module.exports = [
     "facts": {
      "Stargazy Pie": "Stargazy pie is a Cornish dish with whole fish heads poking up through the crust, staring at the sky.",
      "Shoofly Pie": "Shoofly pie is a Pennsylvania Dutch molasses pie, supposedly named for the flies you had to shoo away from it."
-    }
+    },
+    "gentle": "Bramblewick Pie"
    },
    {
     "p": "Name a type of dumpling",
@@ -1435,7 +1463,8 @@ module.exports = [
     "facts": {
      "Khinkali": "Khinkali are Georgian dumplings you hold by the twisted top knot, which you're not supposed to eat.",
      "Manti": "Manti are tiny Turkish dumplings. Tradition says a good cook fits 40 in one spoon."
-    }
+    },
+    "gentle": "Puffy Pockets"
    },
    {
     "p": "Name a hot sauce brand",
@@ -1470,7 +1499,8 @@ module.exports = [
     ],
     "facts": {
      "Marie Sharp's": "Marie Sharp's hot sauce comes from Belize and is made with habaneros and carrots."
-    }
+    },
+    "gentle": "Copperhead Reserve"
    },
    {
     "p": "Name a type of sushi or sashimi fish",
@@ -1516,7 +1546,8 @@ module.exports = [
     ],
     "facts": {
      "Kohada": "Kohada is gizzard shad, and many sushi chefs say it's the true test of their skill."
-    }
+    },
+    "gentle": "Glimmerfish"
    },
    {
     "p": "Name a type of sausage",
@@ -1555,7 +1586,8 @@ module.exports = [
     ],
     "facts": {
      "Weisswurst": "Bavarian tradition says Weisswurst should be eaten before the noon church bells ring."
-    }
+    },
+    "gentle": "Marrakech Link"
    },
    {
     "p": "Name a type of noodle",
@@ -1593,7 +1625,8 @@ module.exports = [
     ],
     "facts": {
      "Biang Biang": "The Chinese character for 'biang' in biang biang noodles takes around 58 strokes to write, one of the most complex characters in use."
-    }
+    },
+    "gentle": "Ridge Lo"
    },
    {
     "p": "Name a type of salad",
@@ -1635,7 +1668,8 @@ module.exports = [
     "facts": {
      "Snickers Salad": "Snickers salad is a real Midwest potluck dish: chopped Snickers bars and apples in whipped topping.",
      "Watergate Salad": "Watergate salad is pistachio pudding, pineapple and marshmallows, and nobody is sure how it got its name."
-    }
+    },
+    "gentle": "Harbor Bay Salad"
    },
    {
     "p": "Name a donut or doughnut style",
@@ -1674,7 +1708,8 @@ module.exports = [
     ],
     "facts": {
      "Paczki": "Pączki are Polish doughnuts, and lines wrap around bakeries on Pączki Day, the Tuesday before Lent."
-    }
+    },
+    "gentle": "Cloud Hole"
    },
    {
     "p": "Name a sandwich cookie or snack cake",
@@ -1713,7 +1748,8 @@ module.exports = [
     ],
     "facts": {
      "Moon Pie": "In Mobile, Alabama, people throw MoonPies from Mardi Gras floats, and the city drops a giant lit-up one on New Year's Eve."
-    }
+    },
+    "gentle": "Choco Hammocks"
    },
    {
     "p": "Name a type of jerky or dried meat",
@@ -1746,7 +1782,8 @@ module.exports = [
     ],
     "facts": {
      "Charqui": "The word 'jerky' comes from charqui, a Quechua word for dried meat used by the Inca."
-    }
+    },
+    "gentle": "Drover's Strip"
    },
    {
     "p": "Name a pickled food",
@@ -1782,7 +1819,8 @@ module.exports = [
     ],
     "facts": {
      "Curtido": "Curtido is a tangy Salvadoran cabbage slaw that's always served on top of pupusas."
-    }
+    },
+    "gentle": "Marrowmint Pickles"
    },
    {
     "p": "Name a type of rice dish",
@@ -1819,7 +1857,8 @@ module.exports = [
     ],
     "facts": {
      "Jollof": "West African countries, especially Nigeria and Ghana, have a long-running friendly rivalry over who makes the best jollof rice."
-    }
+    },
+    "gentle": "Marrakesh Mound"
    },
    {
     "p": "Name a breakfast pastry",
@@ -1857,7 +1896,8 @@ module.exports = [
     ],
     "facts": {
      "Kolache": "Kolaches came to Texas with Czech immigrants, and Texas towns still hold kolache festivals."
-    }
+    },
+    "gentle": "Bramblecroft Roll"
    },
    {
     "p": "Name a type of sandwich bread roll",
@@ -1894,7 +1934,8 @@ module.exports = [
     ],
     "facts": {
      "Telera": "Teleras are the flat, three-section rolls used for Mexican tortas."
-    }
+    },
+    "gentle": "Puffington Roll"
    },
    {
     "p": "Name a type of cheese dish",
@@ -1931,7 +1972,8 @@ module.exports = [
     ],
     "facts": {
      "Saganaki": "Saganaki is fried Greek cheese, and in some restaurants it's set on fire at the table while everyone yells 'Opa!'"
-    }
+    },
+    "gentle": "Gruyère Tumble"
    },
    {
     "p": "Name a soda flavor",
@@ -1968,7 +2010,8 @@ module.exports = [
     ],
     "facts": {
      "Cel-Ray": "Dr. Brown's Cel-Ray is a celery-flavored soda that's been sold since the 1800s."
-    }
+    },
+    "gentle": "Moonberry"
    },
    {
     "p": "Name an energy drink or sports drink",
@@ -2006,7 +2049,8 @@ module.exports = [
     ],
     "facts": {
      "Celsius": "Celsius started way back in 2004, long before it took over gas station coolers."
-    }
+    },
+    "gentle": "Raptor Rush"
    },
    {
     "p": "Name a gum or mint brand",
@@ -2045,7 +2089,8 @@ module.exports = [
     ],
     "facts": {
      "Black Jack": "Black Jack gum, first sold in 1871, is licorice-flavored and one of the oldest flavored gums in America."
-    }
+    },
+    "gentle": "Chew Royale"
    },
    {
     "p": "Name a cocktail mixer or bar syrup",
@@ -2081,7 +2126,8 @@ module.exports = [
     ],
     "facts": {
      "Orgeat": "Orgeat is an almond syrup, and it's the secret ingredient in a real Mai Tai."
-    }
+    },
+    "gentle": "Bellweather Syrup"
    },
    {
     "p": "Name a type of melon or squash",
@@ -2114,7 +2160,8 @@ module.exports = [
     ],
     "facts": {
      "Bitter Melon": "Bitter melon is exactly what it sounds like, and it's one of the most bitter vegetables people eat."
-    }
+    },
+    "gentle": "Marrowmelon"
    },
    {
     "p": "Name a type of bean or legume",
@@ -2153,7 +2200,8 @@ module.exports = [
     ],
     "facts": {
      "Lupini": "Lupini beans are so bitter raw that they have to be soaked in brine for days before you can eat them."
-    }
+    },
+    "gentle": "Silverpod"
    },
    {
     "p": "Name a type of mushroom",
@@ -2189,7 +2237,8 @@ module.exports = [
     ],
     "facts": {
      "Chicken of the Woods": "Chicken of the woods is a bright orange mushroom that really does taste a lot like chicken."
-    }
+    },
+    "gentle": "Moss Bonnet"
    },
    {
     "p": "Name a type of nut butter or spread",
@@ -2227,7 +2276,8 @@ module.exports = [
     ],
     "facts": {
      "Kaya": "Kaya is a coconut and egg jam from Singapore and Malaysia, often eaten on toast with soft-boiled eggs."
-    }
+    },
+    "gentle": "Hazelmint"
    },
    {
     "p": "Name a type of cracker",
@@ -2264,7 +2314,8 @@ module.exports = [
     ],
     "facts": {
      "Hardtack": "Hardtack was a cracker so hard that Civil War soldiers nicknamed it 'tooth duller' and 'sheet iron.'"
-    }
+    },
+    "gentle": "Crunchington Crisps"
    },
    {
     "p": "Name a kind of hot dog topping or style",
@@ -2301,7 +2352,8 @@ module.exports = [
     "facts": {
      "Seattle Dog": "A Seattle Dog is topped with cream cheese and grilled onions.",
      "Ripper": "A 'ripper' is a New Jersey hot dog deep-fried until the skin bursts open."
-    }
+    },
+    "gentle": "Denver Drizzle Dog"
    },
    {
     "p": "Name a frozen dessert",
@@ -2341,7 +2393,8 @@ module.exports = [
     ],
     "facts": {
      "Halo-Halo": "Halo-halo means 'mix-mix' in Tagalog, and it piles shaved ice with beans, jelly, fruit, flan and ube ice cream."
-    }
+    },
+    "gentle": "Glacé Tumble"
    },
    {
     "p": "Name a Thanksgiving side dish",
@@ -2379,7 +2432,8 @@ module.exports = [
     ],
     "facts": {
      "Succotash": "Succotash comes from a Narragansett word, and corn-and-bean dishes like it may have been at early harvest feasts."
-    }
+    },
+    "gentle": "Pilgrim's Mash"
    },
    {
     "p": "Name a fancy coffee drink",
@@ -2417,7 +2471,8 @@ module.exports = [
     ],
     "facts": {
      "Café Bombón": "A café bombón from Valencia, Spain, layers espresso over sweetened condensed milk."
-    }
+    },
+    "gentle": "Café Lumière"
    },
    {
     "p": "Name a classic diner dish",
@@ -2456,7 +2511,8 @@ module.exports = [
     ],
     "facts": {
      "Garbage Plate": "The Garbage Plate from Rochester, New York, piles meat, mac salad, home fries, onions and hot sauce on one plate."
-    }
+    },
+    "gentle": "Skillet Hash Royale"
    },
    {
     "p": "Name an ice cream brand",
@@ -2493,7 +2549,8 @@ module.exports = [
     ],
     "facts": {
      "Graeter's": "Graeter's in Cincinnati still makes ice cream in small French pots, about two gallons at a time."
-    }
+    },
+    "gentle": "Glacier Pantry"
    },
    {
     "p": "Name a type of tortilla chip or salsa",
@@ -2529,7 +2586,8 @@ module.exports = [
     ],
     "facts": {
      "Chamoy": "Chamoy is a Mexican sauce made from pickled fruit, chili and lime: salty, sweet, sour and spicy all at once."
-    }
+    },
+    "gentle": "Salsa Ventana"
    },
    {
     "p": "Name a kind of pretzel or popcorn snack",
@@ -2566,7 +2624,8 @@ module.exports = [
     ],
     "facts": {
      "Garrett Mix": "The Garrett Mix from Chicago mixes cheese popcorn and caramel corn in the same bag."
-    }
+    },
+    "gentle": "Bavarian Knotlets"
    },
    {
     "p": "Name a classic candy from another country",
@@ -2603,7 +2662,8 @@ module.exports = [
     ],
     "facts": {
      "Tim Tam": "Australians use Tim Tams as a straw for hot drinks. It's called a 'Tim Tam Slam.'"
-    }
+    },
+    "gentle": "Choco Corliss"
    },
    {
     "p": "Name a type of cooking oil or fat",
@@ -2640,7 +2700,8 @@ module.exports = [
     ],
     "facts": {
      "Schmaltz": "Schmaltz is rendered chicken fat, a staple of Jewish cooking, and it's where the word 'schmaltzy' comes from."
-    }
+    },
+    "gentle": "Kelpseed Oil"
    },
    {
     "p": "Name a type of tea snack or biscuit",
@@ -2673,7 +2734,8 @@ module.exports = [
     ],
     "facts": {
      "Garibaldi": "Garibaldi biscuits are packed with currants, and British kids nicknamed them 'squashed fly biscuits.'"
-    }
+    },
+    "gentle": "Whitby Crumble"
    },
    {
     "p": "Name a type of potato chip flavor",
@@ -2709,7 +2771,8 @@ module.exports = [
     ],
     "facts": {
      "All Dressed": "All Dressed chips, a Canadian favorite, mix ketchup, barbecue, salt and vinegar, and sour cream and onion in one."
-    }
+    },
+    "gentle": "Maple Smokehouse Fizz"
    },
    {
     "p": "Name a type of pancake from around the world",
@@ -2745,7 +2808,8 @@ module.exports = [
     ],
     "facts": {
      "Æbleskiver": "Danish æbleskiver are round pancake balls cooked in a special pan with half-sphere holes."
-    }
+    },
+    "gentle": "Flapperoo"
    },
    {
     "p": "Name a type of grape or wine grape",
@@ -2780,7 +2844,8 @@ module.exports = [
     ],
     "facts": {
      "Carménère": "Carménère was thought extinct after a vine disease in the 1800s, then rediscovered in Chile in 1994, mislabeled as Merlot."
-    }
+    },
+    "gentle": "Sippingdale Rouge"
    },
    {
     "p": "Name a regional pizza style",
@@ -2817,7 +2882,8 @@ module.exports = [
     ],
     "facts": {
      "St. Louis-Style": "St. Louis-style pizza uses Provel, a processed cheese invented for it, and gets cut into squares."
-    }
+    },
+    "gentle": "Boston Slab"
    },
    {
     "p": "Name a type of sandwich cookie or wafer brand",
@@ -2854,7 +2920,8 @@ module.exports = [
     ],
     "facts": {
      "Hydrox": "Hydrox came out in 1908, four years before Oreo, though many people assume it's the knockoff."
-    }
+    },
+    "gentle": "Darrow Crowns"
    },
    {
     "p": "Name a type of pepper sauce or condiment",
@@ -2896,7 +2963,8 @@ module.exports = [
     ],
     "facts": {
      "Toum": "Toum is a fluffy Lebanese garlic sauce, basically garlic whipped into an airy cream."
-    }
+    },
+    "gentle": "Señor Sizzle Sauce"
    },
    {
     "p": "Name a type of olive",
@@ -2927,7 +2995,8 @@ module.exports = [
      "Castelvetrano": "Castelvetrano olives are bright green Sicilian olives known for a buttery, mild taste.",
      "Arbequina": "Arbequina is a tiny olive from Catalonia, one of the most planted olives for olive oil."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Sunbutter olive"
    },
    {
     "p": "Name a type of mustard",
@@ -2959,7 +3028,8 @@ module.exports = [
      "Tewkesbury mustard": "Tewkesbury mustard is mixed with horseradish, and Shakespeare mentions it in Henry IV.",
      "Mostarda": "Mostarda is an Italian condiment of candied fruit in a mustard-spiked syrup."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Hot Dog Gold mustard"
    },
    {
     "p": "Name a deli meat",
@@ -2994,7 +3064,8 @@ module.exports = [
      "Lebanon bologna": "Lebanon bologna is a tangy smoked beef sausage from Lebanon, Pennsylvania.",
      "Bresaola": "Bresaola is salted, air-dried beef from the Alps of northern Italy."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Baloney Supreme"
    },
    {
     "p": "Name a stone fruit",
@@ -3026,7 +3097,8 @@ module.exports = [
      "Pluot": "A pluot is a plum-apricot hybrid that's mostly plum.",
      "Greengage": "The greengage is a green plum named after the Gage family, who brought it to England in the 1700s."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Sugar Pit peach"
    },
    {
     "p": "Name a citrus fruit",
@@ -3063,7 +3135,8 @@ module.exports = [
      "Buddha's hand": "Buddha's hand is a citrus split into finger-like segments, with almost no pulp or juice.",
      "Bergamot": "Bergamot is the citrus that gives Earl Grey tea its flavor."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Lemonberry"
    },
    {
     "p": "Name a type of berry",
@@ -3096,7 +3169,8 @@ module.exports = [
      "Marionberry": "The marionberry is a blackberry bred in Oregon and named after Marion County.",
      "Cloudberry": "Cloudberries grow in Arctic bogs, and one shows up on Finland's 2-euro coin."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Dappleberry"
    },
    {
     "p": "Name a cut of steak",
@@ -3135,7 +3209,8 @@ module.exports = [
      "Hanger steak": "There's only one hanger steak per cow, and butchers used to keep it for themselves.",
      "Picanha": "Picanha is the top sirloin cap, Brazil's favorite cut for grilling with its fat on."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Ranch Hand slab"
    },
    {
     "p": "Name a fish or seafood stew",
@@ -3166,7 +3241,8 @@ module.exports = [
      "Cioppino": "Cioppino was created by Italian fishermen in San Francisco.",
      "Cullen skink": "Cullen skink is a Scottish soup of smoked haddock, potatoes and onions."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Brisket de mer"
    },
    {
     "p": "Name a flatbread",
@@ -3197,7 +3273,8 @@ module.exports = [
      "Injera": "Injera is a spongy, sour Ethiopian flatbread made from teff that doubles as your plate and spoon.",
      "Lefse": "Lefse is a soft Norwegian flatbread made with potatoes."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Puffy Pita Pancake"
    },
    {
     "p": "Name a sauce",
@@ -3237,7 +3314,8 @@ module.exports = [
      "Soubise": "Soubise is a French onion sauce named after the Prince of Soubise.",
      "Espagnole": "Espagnole is one of the five French 'mother sauces', a rich brown sauce."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Sauce Magnifique"
    },
    {
     "p": "Name a candy that isn't chocolate",
@@ -3281,7 +3359,8 @@ module.exports = [
      "Divinity": "Divinity is a fluffy Southern candy made from whipped egg whites and sugar, often with pecans.",
      "Squirrel Nut Zippers": "Squirrel Nut Zippers are vanilla-nut taffy from the 1920s, and a band named itself after them."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Tallow drops"
    },
    {
     "p": "Name a jam, jelly or fruit spread",
@@ -3314,7 +3393,8 @@ module.exports = [
      "Membrillo": "Membrillo is Spanish quince paste, usually served with Manchego cheese.",
      "Pepper jelly": "Pepper jelly is a sweet-hot Southern jelly that's classic poured over cream cheese."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Toast Gloss"
    },
    {
     "p": "Name a type of coffee bean or coffee origin",
@@ -3350,7 +3430,8 @@ module.exports = [
      "Kopi luwak": "Kopi luwak is made from coffee cherries that were eaten and passed by civets.",
      "Geisha": "Geisha beans from Panama have sold for over $1,000 a pound at auction."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Morning Thunder Roast"
    },
    {
     "p": "Name an egg dish",
@@ -3386,7 +3467,8 @@ module.exports = [
      "Eggs Sardou": "Eggs Sardou is a New Orleans dish from Antoine's, with artichokes and creamed spinach.",
      "Tamagoyaki": "Tamagoyaki is a Japanese rolled omelet made in a rectangular pan."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Ovenspun eggs"
    },
    {
     "p": "Name a pudding",
@@ -3419,7 +3501,8 @@ module.exports = [
      "Malva pudding": "Malva pudding is a spongy South African apricot pudding soaked in a cream sauce.",
      "Sussex pond pudding": "Sussex pond pudding is a suet pudding baked with a whole lemon inside."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Wobbly Bob pudding"
    },
    {
     "p": "Name a type of curry",
@@ -3454,7 +3537,8 @@ module.exports = [
      "Phaal": "Phaal is often called the hottest curry there is, and it was invented in British curry houses.",
      "Massaman": "Massaman is a Thai curry with peanuts and potatoes, influenced by Persian traders."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Curry Royale Supreme"
    },
    {
     "p": "Name a regional American sandwich",
@@ -3488,7 +3572,8 @@ module.exports = [
      "Horseshoe sandwich": "The horseshoe is an open-faced sandwich from Springfield, Illinois, buried in fries and cheese sauce.",
      "Chow mein sandwich": "The chow mein sandwich, from Fall River, Massachusetts, is chow mein on a hamburger bun."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "The Rust Belt Brick"
    },
    {
     "p": "Name a sweetener",
@@ -3526,7 +3611,8 @@ module.exports = [
      "Jaggery": "Jaggery is unrefined cane or palm sugar, common in South Asian cooking.",
      "Golden syrup": "Lyle's Golden Syrup has used the same lion-and-bees tin design for well over a century."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Sugarcloud crystals"
    },
    {
     "p": "Name a fried snack from around the world",
@@ -3562,7 +3648,8 @@ module.exports = [
      "Bitterballen": "Bitterballen are crispy Dutch balls of meat ragout, served in bars with mustard.",
      "Coxinha": "Coxinha is a Brazilian chicken croquette shaped like a teardrop."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Crunchy Puffballs"
    },
    {
     "p": "Name a kitchen herb",
@@ -3600,7 +3687,8 @@ module.exports = [
      "Epazote": "Epazote is a Mexican herb traditionally cooked with beans, said to make them less gassy.",
      "Lovage": "Lovage tastes like intense celery, and its hollow stems can be used as straws."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Pellamint"
    },
    {
     "p": "Name a brand of chips",
@@ -3639,7 +3727,8 @@ module.exports = [
      "Zapp's": "Zapp's is a Louisiana chip company famous for its Voodoo flavor.",
      "Walkers": "Walkers is the UK's version of Lay's, with the same smiling logo."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Crispwell"
    },
    {
     "p": "Name a meatball from around the world",
@@ -3670,7 +3759,8 @@ module.exports = [
      "Lion's head": "Lion's head meatballs are huge Chinese pork meatballs, with cabbage as the lion's mane.",
      "Ćevapi": "Ćevapi are little grilled minced-meat fingers from the Balkans, served in flatbread."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Hallgren balls"
    },
    {
     "p": "Name a fermented food",
@@ -3705,7 +3795,8 @@ module.exports = [
      "Surströmming": "Surströmming is Swedish fermented herring so smelly it's usually opened outdoors.",
      "Hákarl": "Hákarl is Icelandic fermented shark, cured and hung to dry for months."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Velkraut"
    },
    {
     "p": "Name a Mexican dish",
@@ -3744,7 +3835,8 @@ module.exports = [
      "Chiles en nogada": "Chiles en nogada show the colors of the Mexican flag: green chile, white walnut sauce, red pomegranate.",
      "Tlayuda": "A tlayuda is a giant crispy Oaxacan tortilla, often called Mexican pizza."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Burrito Grande Supremo"
    },
    {
     "p": "Name a Japanese food",
@@ -3784,7 +3876,8 @@ module.exports = [
      "Chawanmushi": "Chawanmushi is a savory steamed egg custard served in a little cup.",
      "Omurice": "Omurice is an omelet over ketchup fried rice, often with a ketchup drawing on top."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Teriyaki Toast"
    },
    {
     "p": "Name an Italian dessert",
@@ -3816,7 +3909,8 @@ module.exports = [
      "Struffoli": "Struffoli is a Neapolitan Christmas pile of tiny fried dough balls coated in honey.",
      "Sfogliatella": "Sfogliatella is a shell-shaped pastry from Naples with dozens of crisp layers."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Cannoli Clouds"
    },
    {
     "p": "Name a French food",
@@ -3855,7 +3949,8 @@ module.exports = [
      "Aligot": "Aligot is cheesy mashed potatoes so stretchy they're pulled like taffy.",
      "Clafoutis": "Clafoutis is a baked custard dessert, traditionally made with unpitted cherries."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Baguette Soufflé"
    },
    {
     "p": "Name a root vegetable",
@@ -3890,7 +3985,8 @@ module.exports = [
      "Jerusalem artichoke": "The Jerusalem artichoke isn't from Jerusalem and isn't an artichoke. It's the root of a sunflower.",
      "Salsify": "Salsify is nicknamed the oyster plant because some say it tastes like oysters."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Marrowroot"
    },
    {
     "p": "Name a noodle soup",
@@ -3923,7 +4019,8 @@ module.exports = [
      "Saimin": "Saimin is a Hawaiian noodle soup mixing Japanese, Chinese and Filipino influences. McDonald's in Hawaii has sold it.",
      "Mohinga": "Mohinga is a fish noodle soup often called Myanmar's national dish."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Slurpy Bowl Noodles"
    },
    {
     "p": "Name a British teatime bake",
@@ -3954,7 +4051,8 @@ module.exports = [
      "Battenberg": "Battenberg is a pink-and-yellow checkerboard sponge wrapped in marzipan.",
      "Parkin": "Parkin is a sticky oat-and-treacle gingerbread eaten on Bonfire Night in northern England."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Crumpety Crunch Bun"
    }
   ]
  },
@@ -4007,7 +4105,8 @@ module.exports = [
     "facts": {
      "Xoloitzcuintli": "The Xoloitzcuintli is a hairless dog from Mexico that's thousands of years old, and the dog in Pixar's Coco is one.",
      "Azawakh": "The Azawakh is a super skinny sighthound from the Sahara, bred to chase gazelles."
-    }
+    },
+    "gentle": "Fluffington Retriever"
    },
    {
     "p": "Name a deep-sea creature",
@@ -4044,7 +4143,8 @@ module.exports = [
     "facts": {
      "Barreleye": "The barreleye fish has a see-through head, so you can see its eyes inside.",
      "Vampire Squid": "The vampire squid can turn itself inside out to hide behind its spiky webbing."
-    }
+    },
+    "gentle": "Glass Walrus"
    },
    {
     "p": "Name a type of cloud",
@@ -4081,7 +4181,8 @@ module.exports = [
     "facts": {
      "Asperitas": "Asperitas clouds look like a rough ocean seen from underneath. They were officially recognized in 2017.",
      "Mammatus": "Mammatus clouds hang down in round pouches, like bubble wrap in the sky."
-    }
+    },
+    "gentle": "Puffycumulus"
    },
    {
     "p": "Name a dinosaur",
@@ -4123,7 +4224,8 @@ module.exports = [
     "facts": {
      "Therizinosaurus": "Therizinosaurus had claws about three feet long, but it probably ate plants.",
      "Micropachycephalosaurus": "Micropachycephalosaurus is one of the longest dinosaur names, for a dinosaur about the size of a cat."
-    }
+    },
+    "gentle": "Snackasaurus"
    },
    {
     "p": "Name an extinct animal",
@@ -4158,7 +4260,8 @@ module.exports = [
     "facts": {
      "Steller's Sea Cow": "Steller's sea cow was a giant relative of the manatee, wiped out about 27 years after Europeans found it.",
      "Haast's Eagle": "Haast's eagle, from New Zealand, was big enough to hunt moa birds that stood over ten feet tall."
-    }
+    },
+    "gentle": "Woolly Hamster"
    },
    {
     "p": "Name a moon in our solar system",
@@ -4193,7 +4296,8 @@ module.exports = [
     "facts": {
      "Mimas": "Saturn's moon Mimas has one giant crater that makes it look like the Death Star.",
      "Hyperion": "Saturn's moon Hyperion looks like a giant sponge and tumbles chaotically as it orbits."
-    }
+    },
+    "gentle": "Moonbert"
    },
    {
     "p": "Name a type of shark",
@@ -4231,7 +4335,8 @@ module.exports = [
     ],
     "facts": {
      "Cookiecutter Shark": "Cookiecutter sharks bite perfectly round chunks out of whales, and once even out of submarines."
-    }
+    },
+    "gentle": "Pillow Shark"
    },
    {
     "p": "Name a bird",
@@ -4308,7 +4413,8 @@ module.exports = [
     "facts": {
      "Shoebill": "The shoebill stork looks like a dinosaur and claps its huge bill to communicate.",
      "Hoatzin": "Baby hoatzins have claws on their wings, which they use to climb trees."
-    }
+    },
+    "gentle": "Crested Mumblewing"
    },
    {
     "p": "Name a type of tree",
@@ -4370,7 +4476,8 @@ module.exports = [
     "facts": {
      "Bristlecone Pine": "Some bristlecone pines are nearly 5,000 years old, among the oldest living things on Earth.",
      "Rainbow Eucalyptus": "Rainbow eucalyptus bark peels in strips that show green, orange, purple and red underneath."
-    }
+    },
+    "gentle": "Candle Oak"
    },
    {
     "p": "Name a flower",
@@ -4439,7 +4546,8 @@ module.exports = [
     ],
     "facts": {
      "Protea": "The king protea's flower can be as big as a dinner plate, and it's South Africa's national flower."
-    }
+    },
+    "gentle": "Sunnysnap"
    },
    {
     "p": "Name a horse breed",
@@ -4491,7 +4599,8 @@ module.exports = [
     "facts": {
      "Falabella": "Falabella horses are tiny, some only about 30 inches tall, but they're horses, not ponies.",
      "Akhal-Teke": "Akhal-Teke horses have a natural metallic shine to their coats, like gold."
-    }
+    },
+    "gentle": "Mustangador"
    },
    {
     "p": "Name a cat breed",
@@ -4546,7 +4655,8 @@ module.exports = [
     ],
     "facts": {
      "LaPerm": "LaPerm cats have naturally curly fur, like a perm."
-    }
+    },
+    "gentle": "Velvet Fluffshire"
    },
    {
     "p": "Name an animal with a weird name",
@@ -4607,7 +4717,8 @@ module.exports = [
     "facts": {
      "Sarcastic Fringehead": "The sarcastic fringehead is a fish that fights by opening its huge mouth and slamming it against a rival's.",
      "Pink Fairy Armadillo": "The pink fairy armadillo is about 4 inches long and has a pink shell."
-    }
+    },
+    "gentle": "Grumpy Pillowfish"
    },
    {
     "p": "Name a group name for animals (\"a ___ of crows\")",
@@ -4660,7 +4771,8 @@ module.exports = [
     "facts": {
      "A crash of rhinos": "A group of rhinos is called a crash.",
      "A dazzle of zebras": "A group of zebras is called a dazzle."
-    }
+    },
+    "gentle": "A muddle of moose"
    },
    {
     "p": "Name a constellation",
@@ -4711,7 +4823,8 @@ module.exports = [
     ],
     "facts": {
      "Camelopardalis": "Camelopardalis means giraffe, from an old idea that giraffes were part camel, part leopard."
-    }
+    },
+    "gentle": "Ursa Minima"
    },
    {
     "p": "Name a rock or mineral",
@@ -4770,7 +4883,8 @@ module.exports = [
     ],
     "facts": {
      "Kimberlite": "Kimberlite is the volcanic rock where most diamonds are mined, named after Kimberley, South Africa."
-    }
+    },
+    "gentle": "Basaltine"
    },
    {
     "p": "Name a gemstone",
@@ -4820,7 +4934,8 @@ module.exports = [
     "facts": {
      "Benitoite": "Benitoite is California's state gem, and big gem-quality pieces have been found at basically one mine.",
      "Alexandrite": "Alexandrite looks green in daylight and red under lamplight."
-    }
+    },
+    "gentle": "Solarnite"
    },
    {
     "p": "Name a type of frog or toad",
@@ -4855,7 +4970,8 @@ module.exports = [
     "facts": {
      "Glass Frog": "Glass frogs have see-through bellies, so you can watch their heart beat.",
      "Surinam Toad": "Surinam toad babies grow inside pockets in their mother's back skin, then pop out as tiny toads."
-    }
+    },
+    "gentle": "Marsh Bellows Toad"
    },
    {
     "p": "Name a type of snake",
@@ -4898,7 +5014,8 @@ module.exports = [
     "facts": {
      "Flying Snake": "Flying snakes flatten their bodies and glide from tree to tree, sometimes over 100 feet.",
      "Hognose": "Hognose snakes play dead when threatened, rolling over with their tongue hanging out."
-    }
+    },
+    "gentle": "Cinder Viper"
    },
    {
     "p": "Name a type of monkey or ape",
@@ -4935,7 +5052,8 @@ module.exports = [
     ],
     "facts": {
      "Proboscis Monkey": "Male proboscis monkeys have huge, droopy noses, and females seem to prefer the bigger ones."
-    }
+    },
+    "gentle": "Macaw-Tailed Monkey"
    },
    {
     "p": "Name a type of whale or dolphin",
@@ -4970,7 +5088,8 @@ module.exports = [
     "facts": {
      "Bowhead": "Bowhead whales can live over 200 years, which makes them among the longest-lived mammals on Earth.",
      "Vaquita": "The vaquita is the world's rarest marine mammal, with only around 10 left."
-    }
+    },
+    "gentle": "Lamplight Whale"
    },
    {
     "p": "Name a type of bug or insect",
@@ -5015,7 +5134,8 @@ module.exports = [
     "facts": {
      "Bombardier Beetle": "Bombardier beetles spray boiling-hot chemicals out of their back end with a popping sound.",
      "Orchid Mantis": "The orchid mantis looks so much like a pink flower that insects land right on it."
-    }
+    },
+    "gentle": "Gooseneck Weevil"
    },
    {
     "p": "Name a type of spider",
@@ -5050,7 +5170,8 @@ module.exports = [
     "facts": {
      "Peacock Spider": "Male peacock spiders dance and flash colorful flaps on their backs to impress females.",
      "Diving Bell Spider": "The diving bell spider lives underwater in a bubble of air it builds and refills."
-    }
+    },
+    "gentle": "Pebble-Back Spider"
    },
    {
     "p": "Name a type of owl",
@@ -5085,7 +5206,8 @@ module.exports = [
     "facts": {
      "Burrowing Owl": "Burrowing owls live underground and can hiss like a rattlesnake to scare off predators.",
      "Elf Owl": "The elf owl is about the size of a sparrow and often nests in old woodpecker holes in cactuses."
-    }
+    },
+    "gentle": "Pinecone Owl"
    },
    {
     "p": "Name a type of lizard",
@@ -5118,7 +5240,8 @@ module.exports = [
     "facts": {
      "Basilisk": "The basilisk lizard can run across water, which earned it the nickname 'Jesus Christ lizard.'",
      "Horned Lizard": "Some horned lizards defend themselves by squirting blood from their eyes."
-    }
+    },
+    "gentle": "Grumpy Gecko"
    },
    {
     "p": "Name a dog breed with a funny name",
@@ -5152,7 +5275,8 @@ module.exports = [
     ],
     "facts": {
      "Puli": "The Puli's coat naturally forms long cords, so it looks like a walking mop."
-    }
+    },
+    "gentle": "Pomkinese"
    },
    {
     "p": "Name a type of crab, lobster or shellfish",
@@ -5191,7 +5315,8 @@ module.exports = [
     "facts": {
      "Coconut Crab": "Coconut crabs are the world's largest land crabs and can crack open coconuts with their claws.",
      "Horseshoe Crab": "Horseshoe crabs have blue blood, which is used to test vaccines and medical gear for bacteria."
-    }
+    },
+    "gentle": "Pacific Thimble Crab"
    },
    {
     "p": "Name a type of jellyfish or coral reef creature",
@@ -5226,7 +5351,8 @@ module.exports = [
     ],
     "facts": {
      "Immortal Jellyfish": "The 'immortal jellyfish' can turn itself back into a young polyp and start its life over."
-    }
+    },
+    "gentle": "Coral Snapjaw"
    },
    {
     "p": "Name a type of bat",
@@ -5256,7 +5382,8 @@ module.exports = [
     "facts": {
      "Bumblebee Bat": "The bumblebee bat weighs about as much as a dime, one of the smallest mammals in the world.",
      "Honduran White Bat": "Honduran white bats are fluffy and white, and they cut leaves into little tents to sleep under."
-    }
+    },
+    "gentle": "Lantern-Eared Bat"
    },
    {
     "p": "Name a type of rodent",
@@ -5295,7 +5422,8 @@ module.exports = [
     ],
     "facts": {
      "Naked Mole Rat": "Naked mole rats can live over 30 years, which is wild for a rodent."
-    }
+    },
+    "gentle": "Fuzzbottom Mouse"
    },
    {
     "p": "Name a type of deer, antelope or goat",
@@ -5335,7 +5463,8 @@ module.exports = [
     "facts": {
      "Muntjac": "Muntjac deer bark like dogs, which is why they're nicknamed 'barking deer.'",
      "Okapi": "The okapi has zebra-striped legs, but its closest living relative is the giraffe."
-    }
+    },
+    "gentle": "Twin-Crowned Kudu"
    },
    {
     "p": "Name a type of fish you'd see in an aquarium",
@@ -5374,7 +5503,8 @@ module.exports = [
     ],
     "facts": {
      "Archerfish": "Archerfish shoot jets of water to knock bugs off branches above the water."
-    }
+    },
+    "gentle": "Ringtail Glass Loach"
    },
    {
     "p": "Name a cactus or succulent",
@@ -5410,7 +5540,8 @@ module.exports = [
     ],
     "facts": {
      "Lithops": "Lithops are called 'living stones' because they look exactly like little pebbles."
-    }
+    },
+    "gentle": "Desert Bramble"
    },
    {
     "p": "Name a type of houseplant",
@@ -5451,7 +5582,8 @@ module.exports = [
     ],
     "facts": {
      "ZZ Plant": "The ZZ plant is so tough it can survive months of neglect in low light."
-    }
+    },
+    "gentle": "Lanternleaf"
    },
    {
     "p": "Name a type of weather event",
@@ -5493,7 +5625,8 @@ module.exports = [
     "facts": {
      "Virga": "Virga is rain that falls from a cloud but evaporates before it ever reaches the ground.",
      "Haboob": "A haboob is a giant wall of dust pushed by a storm, sometimes thousands of feet tall."
-    }
+    },
+    "gentle": "Mirror Rain"
    },
    {
     "p": "Name a type of volcano or volcanic thing",
@@ -5530,7 +5663,8 @@ module.exports = [
     ],
     "facts": {
      "Pele's Hair": "Pele's hair is lava stretched by the wind into thin golden glass threads, named after the Hawaiian volcano goddess."
-    }
+    },
+    "gentle": "Lava Puddle"
    },
    {
     "p": "Name a famous waterfall",
@@ -5561,7 +5695,8 @@ module.exports = [
     ],
     "facts": {
      "Kaieteur Falls": "Kaieteur Falls in Guyana drops about 741 feet in a single plunge, more than four times the height of Niagara."
-    }
+    },
+    "gentle": "Bridal Ribbon Falls"
    },
    {
     "p": "Name a desert",
@@ -5597,7 +5732,8 @@ module.exports = [
     "facts": {
      "Atacama": "Parts of the Atacama Desert in Chile have gone years without recorded rain, making it one of the driest places on Earth.",
      "Danakil": "The Danakil Depression in Ethiopia is one of the hottest places on Earth, with neon-yellow acid pools."
-    }
+    },
+    "gentle": "The Dustbowl Dunes"
    },
    {
     "p": "Name a mountain",
@@ -5636,7 +5772,8 @@ module.exports = [
     ],
     "facts": {
      "Aconcagua": "Aconcagua in Argentina is the tallest mountain outside of Asia, at almost 23,000 feet."
-    }
+    },
+    "gentle": "Mount Snowpeak"
    },
    {
     "p": "Name a river",
@@ -5679,7 +5816,8 @@ module.exports = [
     ],
     "facts": {
      "Zambezi": "The Zambezi River is home to Victoria Falls, which locals call 'the smoke that thunders.'"
-    }
+    },
+    "gentle": "The Wiggly River"
    },
    {
     "p": "Name an island",
@@ -5727,7 +5865,8 @@ module.exports = [
     "facts": {
      "Socotra": "Socotra, off Yemen, is home to dragon blood trees that look like giant upside-down umbrellas.",
      "Tristan da Cunha": "Tristan da Cunha is often called the most remote inhabited island on Earth, over 1,500 miles from anywhere else people live."
-    }
+    },
+    "gentle": "Coconut Cove Island"
    },
    {
     "p": "Name a type of butterfly or moth",
@@ -5762,7 +5901,8 @@ module.exports = [
     ],
     "facts": {
      "Glasswing": "Glasswing butterflies have clear, see-through wings."
-    }
+    },
+    "gentle": "Moonglass Moth"
    },
    {
     "p": "Name a bird of prey",
@@ -5800,7 +5940,8 @@ module.exports = [
     ],
     "facts": {
      "Lammergeier": "The lammergeier, or bearded vulture, eats bones. It drops them from high up to crack them open."
-    }
+    },
+    "gentle": "Silverback Kite"
    },
    {
     "p": "Name a type of penguin",
@@ -5832,7 +5973,8 @@ module.exports = [
     ],
     "facts": {
      "Macaroni": "Macaroni penguins are named after a 1700s English fashion trend for flashy feathered hats."
-    }
+    },
+    "gentle": "Southern Velvet"
    },
    {
     "p": "Name a type of rabbit or hare",
@@ -5865,7 +6007,8 @@ module.exports = [
     "facts": {
      "Flemish Giant": "Flemish Giant rabbits can weigh over 20 pounds, bigger than a lot of dogs.",
      "Volcano Rabbit": "The volcano rabbit is a tiny, round-eared rabbit that lives on the slopes of volcanoes near Mexico City."
-    }
+    },
+    "gentle": "Feather-Eared Lop"
    },
    {
     "p": "Name a type of fungus or mold",
@@ -5897,7 +6040,8 @@ module.exports = [
     ],
     "facts": {
      "Cordyceps": "Cordyceps fungi take over insects' bodies, then sprout out of them. The Last of Us zombies were based on them."
-    }
+    },
+    "gentle": "Silken Mildew"
    },
    {
     "p": "Name a planet or dwarf planet",
@@ -5926,7 +6070,8 @@ module.exports = [
     ],
     "facts": {
      "Haumea": "Haumea spins so fast, once every four hours, that it's stretched into an egg shape."
-    }
+    },
+    "gentle": "Planet Zorbo"
    },
    {
     "p": "Name a famous comet, asteroid or space rock",
@@ -5955,7 +6100,8 @@ module.exports = [
     ],
     "facts": {
      "Oumuamua": "ʻOumuamua was the first object ever spotted passing through our solar system from another star."
-    }
+    },
+    "gentle": "Comet Sparkletail"
    },
    {
     "p": "Name a weird-looking fish",
@@ -5991,7 +6137,8 @@ module.exports = [
     "facts": {
      "Mola Mola": "The ocean sunfish, or mola mola, is the world's heaviest bony fish and can weigh over 2 tons.",
      "Sea Robin": "Sea robins have little leg-like fins that let them 'walk' along the seafloor."
-    }
+    },
+    "gentle": "Gulper Puffer"
    },
    {
     "p": "Name a type of wild cat",
@@ -6027,7 +6174,8 @@ module.exports = [
     ],
     "facts": {
      "Pallas's Cat": "Pallas's cats have such fluffy fur and grumpy faces that they've become a meme."
-    }
+    },
+    "gentle": "Marsh Ghost Cat"
    },
    {
     "p": "Name a type of bird that can't fly",
@@ -6054,7 +6202,8 @@ module.exports = [
     ],
     "facts": {
      "Cassowary": "Cassowaries have a dagger-like claw on each foot and are often called the world's most dangerous bird."
-    }
+    },
+    "gentle": "Moa-Duck"
    },
    {
     "p": "Name a type of turtle or tortoise",
@@ -6087,7 +6236,8 @@ module.exports = [
     ],
     "facts": {
      "Alligator Snapping Turtle": "Alligator snapping turtles have a pink, worm-shaped lure on their tongue to trick fish into swimming in."
-    }
+    },
+    "gentle": "Soft-Shell Box Turtle"
    },
    {
     "p": "Name a type of marsupial",
@@ -6116,7 +6266,8 @@ module.exports = [
     ],
     "facts": {
      "Quokka": "Quokkas look like they're always smiling, so they're called the happiest animal in the world."
-    }
+    },
+    "gentle": "Rock Wallaroon"
    },
    {
     "p": "Name a type of seashell or sea snail",
@@ -6150,7 +6301,8 @@ module.exports = [
     ],
     "facts": {
      "Murex": "Royal purple dye was made from murex sea snails, and it took thousands of them for a single robe."
-    }
+    },
+    "gentle": "Lamp Whelk"
    },
    {
     "p": "Name a type of lily, orchid or exotic flower",
@@ -6184,7 +6336,8 @@ module.exports = [
     ],
     "facts": {
      "Corpse Flower": "The corpse flower smells like rotting meat when it blooms, which can take years to happen."
-    }
+    },
+    "gentle": "Moonlace Orchid"
    },
    {
     "p": "Name a type of tree nut or seed you can eat",
@@ -6223,7 +6376,8 @@ module.exports = [
     ],
     "facts": {
      "Chufa": "Chufa, or tiger nut, isn't a nut at all. It's a small tuber used to make the Spanish drink horchata de chufa."
-    }
+    },
+    "gentle": "Kestrel Nut"
    },
    {
     "p": "Name a farm animal breed",
@@ -6264,7 +6418,8 @@ module.exports = [
     "facts": {
      "Valais Blacknose": "Valais Blacknose sheep, from Switzerland, have black faces and fluffy white curls, and get called the cutest sheep in the world.",
      "Kunekune": "Kunekune is actually a pig breed from New Zealand, and its name means 'fat and round' in Māori."
-    }
+    },
+    "gentle": "Fluffy Highland Sheepcow"
    },
    {
     "p": "Name a type of eagle",
@@ -6294,7 +6449,8 @@ module.exports = [
      "Philippine eagle": "The Philippine eagle is the national bird of the Philippines and one of the biggest eagles alive.",
      "Steller's sea eagle": "Steller's sea eagle, from Russia's Far East, is often called the heaviest eagle in the world."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Thunderclaw eagle"
    },
    {
     "p": "Name a type of parrot",
@@ -6328,7 +6484,8 @@ module.exports = [
      "Kakapo": "The kakapo is a flightless, nocturnal parrot from New Zealand and the heaviest parrot in the world.",
      "Kea": "Kea are alpine parrots from New Zealand known for pulling the rubber off parked cars."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Rainbow chatterbird"
    },
    {
     "p": "Name a salamander or newt",
@@ -6358,7 +6515,8 @@ module.exports = [
      "Olm": "The olm is a blind European cave salamander that can live more than 100 years.",
      "Hellbender": "The hellbender is North America's biggest salamander, nicknamed the snot otter."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Squishy newt"
    },
    {
     "p": "Name a seabird",
@@ -6391,7 +6549,8 @@ module.exports = [
      "Frigatebird": "Male frigatebirds puff up a giant red throat pouch like a balloon.",
      "Blue-footed booby": "Male blue-footed boobies show off their bright blue feet in a strutting dance."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Puffinwing gull"
    },
    {
     "p": "Name a squid, octopus or relative",
@@ -6422,7 +6581,8 @@ module.exports = [
      "Mimic octopus": "The mimic octopus impersonates lionfish, sea snakes and flatfish.",
      "Humboldt squid": "Humboldt squid are nicknamed red devils because they flash red and white."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Wobbly octopus"
    },
    {
     "p": "Name a type of beetle",
@@ -6454,7 +6614,8 @@ module.exports = [
      "Bombardier beetle": "The bombardier beetle sprays a boiling chemical blast from its rear when threatened.",
      "Click beetle": "A click beetle on its back can flip itself into the air with a loud click."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Rumble beetle"
    },
    {
     "p": "Name a bee or wasp",
@@ -6487,7 +6648,8 @@ module.exports = [
      "Velvet ant": "The velvet ant is actually a wingless wasp, nicknamed cow killer for its painful sting.",
      "Tarantula hawk": "The tarantula hawk is a wasp that hunts tarantulas. It's New Mexico's state insect."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Bumbleflap bee"
    },
    {
     "p": "Name a starfish or sea urchin relative",
@@ -6516,7 +6678,8 @@ module.exports = [
      "Sunflower sea star": "The sunflower sea star can have up to 24 arms and is fast for a starfish.",
      "Feather star": "Feather stars can swim by waving their feathery arms."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Velvet sea plum"
    },
    {
     "p": "Name a grass or grain plant",
@@ -6551,7 +6714,8 @@ module.exports = [
      "Triticale": "Triticale is a cross between wheat and rye.",
      "Teff": "Teff is a tiny Ethiopian grain used to make injera."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Fluffy fieldgrass"
    },
    {
     "p": "Name a fern or moss",
@@ -6580,7 +6744,8 @@ module.exports = [
      "Resurrection fern": "The resurrection fern can dry up and look dead, then turn green again after it rains.",
      "Horsetail": "Horsetails are survivors of a plant family that grew as big as trees hundreds of millions of years ago."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Featherfluff fern"
    },
    {
     "p": "Name a type of bear",
@@ -6610,7 +6775,8 @@ module.exports = [
      "Spirit bear": "The spirit bear is a white-coated black bear from the rainforests of British Columbia.",
      "Sloth bear": "Sloth bears vacuum up termites through a gap in their front teeth."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Cuddlepaw bear"
    },
    {
     "p": "Name a seal, sea lion or walrus",
@@ -6642,7 +6808,8 @@ module.exports = [
      "Hooded seal": "Male hooded seals inflate a red balloon-like membrane out of one nostril.",
      "Crabeater seal": "Crabeater seals don't eat crabs. They strain krill through their lobed teeth."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Blubberbelly seal"
    },
    {
     "p": "Name a snail or slug",
@@ -6671,7 +6838,8 @@ module.exports = [
      "Banana slug": "The banana slug is a bright yellow slug and the mascot of UC Santa Cruz.",
      "Cone snail": "Cone snails harpoon fish with a venomous tooth."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Zoomy snail"
    },
    {
     "p": "Name a duck or goose",
@@ -6702,7 +6870,8 @@ module.exports = [
      "Eider": "Eider down is collected from their nests to stuff eiderdown comforters.",
      "Barnacle goose": "In the Middle Ages people believed barnacle geese hatched from barnacles."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Puddle-hopper duck"
    },
    {
     "p": "Name a poisonous plant",
@@ -6733,7 +6902,8 @@ module.exports = [
      "Manchineel": "The manchineel tree is so toxic that standing under it in the rain can blister your skin.",
      "White snakeroot": "Cows that ate white snakeroot passed the poison into their milk. 'Milk sickness' killed Abraham Lincoln's mother."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Deathberry bush"
    },
    {
     "p": "Name a tropical fruit",
@@ -6769,7 +6939,8 @@ module.exports = [
      "Jabuticaba": "Jabuticaba is a Brazilian fruit that grows straight out of the tree trunk.",
      "Salak": "Salak is called snake fruit because of its scaly reddish-brown skin."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Kalamango"
    },
    {
     "p": "Name a crocodile or alligator relative",
@@ -6799,7 +6970,8 @@ module.exports = [
      "Gharial": "Male gharials grow a bulbous knob on their snout called a ghara, after an Indian pot.",
      "Chinese alligator": "The Chinese alligator is one of only two alligator species in the world."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Grinning river croc"
    },
    {
     "p": "Name a desert animal",
@@ -6833,7 +7005,8 @@ module.exports = [
      "Kangaroo rat": "Kangaroo rats can live their whole lives without drinking water, getting it from seeds.",
      "Sandgrouse": "Male sandgrouse soak their belly feathers in water and fly it back to their chicks."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Dune possum"
    },
    {
     "p": "Name a rainforest animal",
@@ -6869,7 +7042,8 @@ module.exports = [
      "Binturong": "The binturong smells like buttered popcorn.",
      "Hoatzin": "Hoatzin chicks have claws on their wings for climbing."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Spotted kinkaroo"
    },
    {
     "p": "Name a US national park",
@@ -6909,7 +7083,8 @@ module.exports = [
      "Gates of the Arctic": "Gates of the Arctic National Park has no roads or trails at all.",
      "Dry Tortugas": "Dry Tortugas is almost all ocean, with a huge brick fort on a tiny island."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Bigfoot Woods National Park"
    },
    {
     "p": "Name a sea",
@@ -6945,7 +7120,8 @@ module.exports = [
      "Sargasso Sea": "The Sargasso Sea is the only sea with no coastline. Ocean currents form its edges.",
      "Sea of Azov": "The Sea of Azov is the shallowest sea in the world, about 14 meters at its deepest."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Sea of Whispers"
    },
    {
     "p": "Name a famous lake",
@@ -6981,7 +7157,8 @@ module.exports = [
      "Lake Hillier": "Lake Hillier in Western Australia is bright bubblegum pink.",
      "Lake Baikal": "Lake Baikal in Siberia holds about a fifth of all the unfrozen fresh water on Earth."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Lake Sparkle"
    },
    {
     "p": "Name a famous canyon or cave",
@@ -7012,7 +7189,8 @@ module.exports = [
      "Son Doong": "Son Doong in Vietnam is the world's largest cave, with its own jungle and clouds inside.",
      "Fingal's Cave": "Fingal's Cave is a Scottish sea cave of six-sided basalt columns that inspired a Mendelssohn overture."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Echo Echo Canyon"
    },
    {
     "p": "Name a songbird",
@@ -7050,7 +7228,8 @@ module.exports = [
      "Lyrebird": "Lyrebirds can mimic chainsaws and camera shutters.",
      "Wood thrush": "The wood thrush can sing two notes at once and harmonize with itself."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Melody finch"
    },
    {
     "p": "Name a pig or wild pig",
@@ -7081,7 +7260,8 @@ module.exports = [
      "Babirusa": "A male babirusa's upper tusks grow up through its snout and curl back toward its face.",
      "Mangalica": "The Mangalica is a Hungarian pig with a curly woolly coat, like a sheep."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Truffle snout hog"
    },
    {
     "p": "Name a spiky or armored animal",
@@ -7111,7 +7291,8 @@ module.exports = [
      "Three-banded armadillo": "The three-banded armadillo is the only armadillo that can roll into a complete ball.",
      "Pink fairy armadillo": "The pink fairy armadillo is the smallest armadillo and fits in the palm of your hand."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Thistle shrew"
    },
    {
     "p": "Name a type of hummingbird",
@@ -7137,7 +7318,8 @@ module.exports = [
      "Bee hummingbird": "The bee hummingbird from Cuba is the smallest bird in the world.",
      "Sword-billed hummingbird": "The sword-billed hummingbird's bill is longer than the rest of its body."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Speedy buzzwing hummingbird"
    },
    {
     "p": "Name a pine or other evergreen",
@@ -7173,7 +7355,8 @@ module.exports = [
      "Bristlecone pine": "Some bristlecone pines are nearly 5,000 years old.",
      "Wollemi pine": "The Wollemi pine was known only from fossils until it was found alive in Australia in 1994."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Christmas spruce pine"
    },
    {
     "p": "Name a fox or wild dog",
@@ -7206,7 +7389,8 @@ module.exports = [
      "Maned wolf": "The maned wolf is a long-legged South American canid that isn't actually a wolf.",
      "Raccoon dog": "The raccoon dog is the only member of the dog family that hibernates."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Snowball fox"
    },
    {
     "p": "Name a freshwater fish",
@@ -7243,7 +7427,8 @@ module.exports = [
      "Paddlefish": "The paddlefish has a long paddle-shaped snout covered in sensors for finding plankton.",
      "Arapaima": "The arapaima, an Amazon giant, has to come up and gulp air."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Rainbow bass"
    }
   ]
  },
@@ -7287,7 +7472,8 @@ module.exports = [
     ],
     "facts": {
      "Saturn Devouring His Son": "Goya painted Saturn Devouring His Son straight onto the wall of his house."
-    }
+    },
+    "gentle": "Portrait of a Weeping Admiral"
    },
    {
     "p": "Name a cartoon dog",
@@ -7342,7 +7528,8 @@ module.exports = [
     ],
     "facts": {
      "Muttley": "Muttley is famous for his wheezing snicker in Wacky Races."
-    }
+    },
+    "gentle": "Rufus McGrumble"
    },
    {
     "p": "Name a superhero (any publisher)",
@@ -7429,7 +7616,8 @@ module.exports = [
     "facts": {
      "Arm-Fall-Off-Boy": "Arm-Fall-Off-Boy is a real DC hero from 1989. His power is pulling off his own arm to hit people.",
      "Matter-Eater Lad": "Matter-Eater Lad is a real DC hero who can eat anything."
-    }
+    },
+    "gentle": "Elbow Lad"
    },
    {
     "p": "Name a Broadway musical",
@@ -7515,7 +7703,8 @@ module.exports = [
     ],
     "facts": {
      "Urinetown": "Urinetown is a real Tony-winning musical about a town where people have to pay to pee."
-    }
+    },
+    "gentle": "The Wardell Dentist"
    },
    {
     "p": "Name a Disney Channel Original Movie",
@@ -7588,7 +7777,8 @@ module.exports = [
     ],
     "facts": {
      "Smart House": "Smart House was a 1999 Disney Channel movie about a computerized house that gets way too protective."
-    }
+    },
+    "gentle": "Mall Monster Mayhem"
    },
    {
     "p": "Name a famous robot (real or fictional)",
@@ -7650,7 +7840,8 @@ module.exports = [
     ],
     "facts": {
      "Kismet": "Kismet was a real MIT robot head from the late 1990s that made facial expressions to talk with people."
-    }
+    },
+    "gentle": "Gizmatron 3000"
    },
    {
     "p": "Name an emoji that really exists",
@@ -7736,7 +7927,8 @@ module.exports = [
     ],
     "facts": {
      "Moai": "The 🗿 Moai emoji is a real emoji, based on the Easter Island statues."
-    }
+    },
+    "gentle": "Sneezing Cat"
    },
    {
     "p": "Name a famous duo",
@@ -7810,7 +8002,8 @@ module.exports = [
     ],
     "facts": {
      "Statler & Waldorf": "Statler and Waldorf are the two old Muppets who heckle the show from their balcony."
-    }
+    },
+    "gentle": "Pip & Barnaby"
    },
    {
     "p": "Name a mythological or folklore creature",
@@ -7879,7 +8072,8 @@ module.exports = [
     "facts": {
      "Nuckelavee": "The Nuckelavee is an Orkney sea demon, described as a skinless rider fused to a horse.",
      "Bunyip": "The bunyip is a swamp creature from Aboriginal Australian folklore."
-    }
+    },
+    "gentle": "Vallowisp"
    },
    {
     "p": "Name a Muppet",
@@ -7924,7 +8118,8 @@ module.exports = [
     "facts": {
      "Lew Zealand": "Lew Zealand is a Muppet whose whole act is throwing boomerang fish.",
      "Uncle Deadly": "Uncle Deadly is a Muppet phantom from The Muppet Show who haunts the theater."
-    }
+    },
+    "gentle": "Mumbles McGee"
    },
    {
     "p": "Name a Sesame Street character",
@@ -7964,7 +8159,8 @@ module.exports = [
     ],
     "facts": {
      "Mr. Snuffleupagus": "For years, the adults on Sesame Street thought Mr. Snuffleupagus was Big Bird's imaginary friend."
-    }
+    },
+    "gentle": "Professor Pudding"
    },
    {
     "p": "Name a cartoon cat",
@@ -8005,7 +8201,8 @@ module.exports = [
     "facts": {
      "Hello Kitty": "Sanrio says Hello Kitty isn't actually a cat. She's a little girl named Kitty White who lives outside London.",
      "Mr. Jinks": "Mr. Jinks is the cat from Pixie and Dixie, famous for saying \"I hate meeces to pieces!\""
-    }
+    },
+    "gentle": "Captain Purrsnip"
    },
    {
     "p": "Name a famous fictional detective",
@@ -8045,7 +8242,8 @@ module.exports = [
     ],
     "facts": {
      "Columbo": "Columbo always seemed to be leaving, then turned back with 'just one more thing.'"
-    }
+    },
+    "gentle": "Detective Clue McSnoop"
    },
    {
     "p": "Name a classic video game character",
@@ -8088,7 +8286,8 @@ module.exports = [
     ],
     "facts": {
      "Q*bert": "Q*bert's swearing was shown in the game as a word balloon full of random symbols."
-    }
+    },
+    "gentle": "Turbo Tock"
    },
    {
     "p": "Name a Pixar or DreamWorks character",
@@ -8135,7 +8334,8 @@ module.exports = [
     "facts": {
      "Bomb Voyage": "Bomb Voyage is the mime villain at the very start of The Incredibles.",
      "Mr. Ray": "Mr. Ray is the singing manta ray teacher in Finding Nemo."
-    }
+    },
+    "gentle": "Sir Fluffington"
    },
    {
     "p": "Name a classic board game piece or token",
@@ -8172,7 +8372,8 @@ module.exports = [
     ],
     "facts": {
      "Thimble": "Monopoly retired the thimble token in 2017 after a fan vote."
-    }
+    },
+    "gentle": "The Thimble Rook"
    },
    {
     "p": "Name a famous horse (real or fictional)",
@@ -8210,7 +8411,8 @@ module.exports = [
     ],
     "facts": {
      "Bucephalus": "Bucephalus was Alexander the Great's horse, and Alexander named a city after him."
-    }
+    },
+    "gentle": "Thunder Kettle"
    },
    {
     "p": "Name a famous fictional ship or spaceship",
@@ -8250,7 +8452,8 @@ module.exports = [
     ],
     "facts": {
      "Pequod": "The Pequod is Captain Ahab's whaling ship in Moby-Dick."
-    }
+    },
+    "gentle": "HMS Wraithmore"
    },
    {
     "p": "Name a TV sitcom family",
@@ -8289,7 +8492,8 @@ module.exports = [
     ],
     "facts": {
      "The Bluths": "The Bluths of Arrested Development lived in a model home and kept a staircase car at the airport."
-    }
+    },
+    "gentle": "The Laughingtons"
    },
    {
     "p": "Name a famous fictional school",
@@ -8325,7 +8529,8 @@ module.exports = [
     ],
     "facts": {
      "Shermer High": "Shermer High is the school from several John Hughes movies, including The Breakfast Club."
-    }
+    },
+    "gentle": "Smarty Pants Academy"
    },
    {
     "p": "Name a famous fictional sword",
@@ -8359,7 +8564,8 @@ module.exports = [
     ],
     "facts": {
      "Durendal": "Durendal was the legendary sword of Roland in medieval French poems, and a sword stuck in a cliff in Rocamadour is said to be it."
-    }
+    },
+    "gentle": "Morrowbane"
    },
    {
     "p": "Name a classic arcade game",
@@ -8400,7 +8606,8 @@ module.exports = [
     ],
     "facts": {
      "BurgerTime": "In BurgerTime you play a chef named Peter Pepper running from killer hot dogs and pickles."
-    }
+    },
+    "gentle": "Laser Badger"
    },
    {
     "p": "Name a famous fictional pet or animal sidekick",
@@ -8440,7 +8647,8 @@ module.exports = [
     ],
     "facts": {
      "Goddard": "Goddard is Jimmy Neutron's robot dog, who can turn into a plane."
-    }
+    },
+    "gentle": "Sprocket"
    },
    {
     "p": "Name a famous fictional villain",
@@ -8486,7 +8694,8 @@ module.exports = [
     ],
     "facts": {
      "Judge Doom": "Judge Doom is the villain of Who Framed Roger Rabbit, and his weapon is a toon-melting goo called 'the Dip.'"
-    }
+    },
+    "gentle": "Baron Vexmoor"
    },
    {
     "p": "Name a famous magician or illusionist",
@@ -8520,7 +8729,8 @@ module.exports = [
     ],
     "facts": {
      "Jean Eugène Robert-Houdin": "Harry Houdini named himself after the French magician Jean Eugène Robert-Houdin."
-    }
+    },
+    "gentle": "The Great Hollister"
    },
    {
     "p": "Name a famous fictional city or town",
@@ -8565,7 +8775,8 @@ module.exports = [
     ],
     "facts": {
      "Pawnee": "Pawnee, Indiana, from Parks and Recreation, has a famous miniature horse named Li'l Sebastian."
-    }
+    },
+    "gentle": "Port Hollister"
    },
    {
     "p": "Name a famous puppet",
@@ -8604,7 +8815,8 @@ module.exports = [
     ],
     "facts": {
      "Lamb Chop": "Lamb Chop was a sock puppet run by Shari Lewis, and she even testified before Congress with her."
-    }
+    },
+    "gentle": "Sir Wiggles"
    },
    {
     "p": "Name a classic toy",
@@ -8650,7 +8862,8 @@ module.exports = [
     "facts": {
      "Shrinky Dinks": "Shrinky Dinks were invented in 1973 by two moms in Wisconsin, using plastic that shrinks in the oven.",
      "Stretch Armstrong": "Stretch Armstrong was filled with corn syrup gel, which is why he stretched and slowly went back to shape."
-    }
+    },
+    "gentle": "Twirl-a-Tron"
    },
    {
     "p": "Name a famous cereal mascot",
@@ -8685,7 +8898,8 @@ module.exports = [
     ],
     "facts": {
      "Sir Grapefellow": "Sir Grapefellow was a 1970s cereal mascot, a grape-flavored WWI flying ace."
-    }
+    },
+    "gentle": "Barnaby Bran"
    },
    {
     "p": "Name a famous mascot of a sports team",
@@ -8725,7 +8939,8 @@ module.exports = [
     "facts": {
      "Gritty": "Gritty, the Philadelphia Flyers' fuzzy orange mascot, debuted in 2018 and instantly became an internet legend.",
      "Stanford Tree": "Stanford's mascot is a tree, and students redesign the costume every year."
-    }
+    },
+    "gentle": "Rumbles the Ram-Bear"
    },
    {
     "p": "Name a classic movie monster",
@@ -8763,7 +8978,8 @@ module.exports = [
     ],
     "facts": {
      "Gamera": "Gamera is a giant flying turtle who started as Godzilla's rival and became a friend to children."
-    }
+    },
+    "gentle": "The Ice Colossus"
    },
    {
     "p": "Name an instrument in a rock or jazz band",
@@ -8801,7 +9017,8 @@ module.exports = [
     ],
     "facts": {
      "Talk Box": "A talk box sends a guitar's sound through a tube into the player's mouth, so the guitar seems to talk."
-    }
+    },
+    "gentle": "Strumbone"
    },
    {
     "p": "Name a famous band from the 1960s",
@@ -8842,7 +9059,8 @@ module.exports = [
     "facts": {
      "Love": "Love was a real 1960s Los Angeles band, and their album Forever Changes is considered a classic.",
      "Moby Grape": "Moby Grape's label released five singles from their first album on the same day, which backfired."
-    }
+    },
+    "gentle": "The Hurlock Hours"
    },
    {
     "p": "Name a famous meme",
@@ -8882,7 +9100,8 @@ module.exports = [
     ],
     "facts": {
      "Keyboard Cat": "Keyboard Cat was filmed in 1984, decades before it became a meme."
-    }
+    },
+    "gentle": "Confused Moose"
    },
    {
     "p": "Name a famous fictional sports team",
@@ -8913,7 +9132,8 @@ module.exports = [
     ],
     "facts": {
      "Charlestown Chiefs": "The Charlestown Chiefs are the brawling minor-league hockey team from the 1977 movie Slap Shot."
-    }
+    },
+    "gentle": "Lakeside Muskrats"
    },
    {
     "p": "Name a famous talking animal in a movie or show",
@@ -8957,7 +9177,8 @@ module.exports = [
     ],
     "facts": {
      "Francis the Talking Mule": "Francis the Talking Mule starred in seven movies in the 1950s."
-    }
+    },
+    "gentle": "Kentmere Wiggles"
    },
    {
     "p": "Name a famous fictional pirate",
@@ -8991,7 +9212,8 @@ module.exports = [
     ],
     "facts": {
      "Guybrush Threepwood": "Guybrush Threepwood, hero of The Secret of Monkey Island, got his name from the art file called 'guy.brush.'"
-    }
+    },
+    "gentle": "Captain Saltbarrow"
    },
    {
     "p": "Name a famous fictional dragon",
@@ -9029,7 +9251,8 @@ module.exports = [
     ],
     "facts": {
      "Falkor": "Falkor is the 'luckdragon' from The NeverEnding Story, who looks more like a giant flying dog."
-    }
+    },
+    "gentle": "Loxley Thornwick"
    },
    {
     "p": "Name a type of dance from a music video craze",
@@ -9069,7 +9292,8 @@ module.exports = [
     ],
     "facts": {
      "The Carlton": "The Carlton comes from Carlton Banks on The Fresh Prince of Bel-Air, dancing to Tom Jones."
-    }
+    },
+    "gentle": "The Toaster Twist"
    },
    {
     "p": "Name a famous comedian (stand-up)",
@@ -9114,7 +9338,8 @@ module.exports = [
     ],
     "facts": {
      "Steven Wright": "Steven Wright is known for his dead-pan one-liners, like 'I have a large seashell collection, which I keep scattered on beaches all over the world.'"
-    }
+    },
+    "gentle": "Chuckles McGee"
    },
    {
     "p": "Name a classic TV game show",
@@ -9152,7 +9377,8 @@ module.exports = [
     ],
     "facts": {
      "Press Your Luck": "In 1984, Michael Larson memorized the 'random' board on Press Your Luck and won over $110,000."
-    }
+    },
+    "gentle": "Mystery Mansion Dash"
    },
    {
     "p": "Name a famous sci-fi alien",
@@ -9191,7 +9417,8 @@ module.exports = [
     ],
     "facts": {
      "Kang and Kodos": "Kang and Kodos are the drooling one-eyed aliens who show up in nearly every Simpsons Halloween episode."
-    }
+    },
+    "gentle": "Bleepo"
    },
    {
     "p": "Name a famous fictional hotel or restaurant",
@@ -9229,7 +9456,8 @@ module.exports = [
     ],
     "facts": {
      "The Overlook": "The Overlook Hotel in The Shining was inspired by the Stanley Hotel in Colorado, where Stephen King stayed in room 217."
-    }
+    },
+    "gentle": "Netherby Diner"
    },
    {
     "p": "Name a famous movie car",
@@ -9263,7 +9491,8 @@ module.exports = [
     ],
     "facts": {
      "Eleanor": "Eleanor is the 1967 Shelby Mustang from Gone in 60 Seconds, and car owners even won a legal fight over who controls the name."
-    }
+    },
+    "gentle": "The Midnight Comet"
    },
    {
     "p": "Name a famous fictional candy or food",
@@ -9293,7 +9522,8 @@ module.exports = [
     ],
     "facts": {
      "Lembas": "Lembas is the elvish travel bread in The Lord of the Rings, and one bite could fill a grown man for a day."
-    }
+    },
+    "gentle": "Moonmallow Clusters"
    },
    {
     "p": "Name a famous animated TV show",
@@ -9339,7 +9569,8 @@ module.exports = [
     ],
     "facts": {
      "Gargoyles": "Disney's Gargoyles was a surprisingly dark 1990s cartoon with several Star Trek actors in the voice cast."
-    }
+    },
+    "gentle": "Pinner Pickles"
    },
    {
     "p": "Name a classic arcade or game mascot that's not a human",
@@ -9381,7 +9612,8 @@ module.exports = [
     ],
     "facts": {
      "Glover": "Glover was a 1998 game where you play as a magic glove trying to save a kingdom by rolling a ball."
-    }
+    },
+    "gentle": "Turbo Tortuga"
    },
    {
     "p": "Name a Pokémon",
@@ -9422,7 +9654,8 @@ module.exports = [
      "Klefki": "Klefki is a Pokémon that's a living key ring and collects keys.",
      "Trubbish": "Trubbish is a Pokémon based on a bag of garbage."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Grumbulb"
    },
    {
     "p": "Name a Star Wars character",
@@ -9465,7 +9698,8 @@ module.exports = [
      "Salacious Crumb": "Salacious Crumb is Jabba the Hutt's cackling pet, kept around to make Jabba laugh.",
      "Nien Nunb": "Nien Nunb, Lando's co-pilot, speaks lines recorded in the Kenyan language Haya."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Captain Zoomtrooper"
    },
    {
     "p": "Name a Harry Potter character",
@@ -9509,7 +9743,8 @@ module.exports = [
      "Arabella Figg": "Arabella Figg is Harry's cat-loving neighbor who's secretly a Squib.",
      "Dedalus Diggle": "Dedalus Diggle is the excitable wizard who bows to Harry in a shop in the first book."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Professor Wandsworth"
    },
    {
     "p": "Name a Simpsons character",
@@ -9558,7 +9793,8 @@ module.exports = [
      "Disco Stu": "Disco Stu's jacket was supposed to say 'Disco Stud' but he ran out of room.",
      "Hans Moleman": "Hans Moleman suffers so much bad luck he has 'died' many times on the show."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Uncle Donut"
    },
    {
     "p": "Name a Marvel movie",
@@ -9597,7 +9833,8 @@ module.exports = [
      "The Incredible Hulk": "The Incredible Hulk (2008) is the only MCU movie where Edward Norton played Bruce Banner.",
      "Eternals": "Eternals was directed by Chloé Zhao, who had just won the Oscar for Best Director."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Thor: Hammer Time"
    },
    {
     "p": "Name a Nintendo character",
@@ -9638,7 +9875,8 @@ module.exports = [
      "Isabelle": "Isabelle is the cheerful shih tzu assistant from Animal Crossing.",
      "Ness": "Ness is the baseball-bat-swinging kid hero of EarthBound."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Pipwick"
    },
    {
     "p": "Name a Taylor Swift song",
@@ -9686,7 +9924,8 @@ module.exports = [
      "The Last Great American Dynasty": "The Last Great American Dynasty is about Rebekah Harkness, who once owned Taylor's Rhode Island mansion.",
      "Betty": "Betty was co-written under the secret pen name William Bowery."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Glitter Heartbreak"
    },
    {
     "p": "Name a Beatles song",
@@ -9732,7 +9971,8 @@ module.exports = [
      "Savoy Truffle": "George Harrison wrote Savoy Truffle about Eric Clapton's love of chocolates.",
      "Martha My Dear": "Martha My Dear is named after Paul McCartney's Old English Sheepdog."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Marmalade Morning"
    },
    {
     "p": "Name a Mario Kart track",
@@ -9768,7 +10008,8 @@ module.exports = [
      "Cheese Land": "Cheese Land, from Mario Kart: Super Circuit, is a track on a giant slab of cheese.",
      "Mushroom Gorge": "Mushroom Gorge has you bouncing across giant mushrooms over a canyon."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Lava Lagoon Loop"
    },
    {
     "p": "Name a cartoon from the 1990s",
@@ -9809,7 +10050,8 @@ module.exports = [
      "TaleSpin": "TaleSpin turned Baloo from The Jungle Book into a cargo pilot.",
      "KaBlam!": "KaBlam! was a Nickelodeon cartoon show presented as a comic book, home of Action League Now!"
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "The Moose Patrol"
    },
    {
     "p": "Name a Disney animated movie",
@@ -9855,7 +10097,8 @@ module.exports = [
      "The Black Cauldron": "The Black Cauldron (1985) was the first Disney animated movie rated PG.",
      "Home on the Range": "Home on the Range is about three cows trying to save their farm."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "The Lighthouse Mouse"
    },
    {
     "p": "Name a Netflix original series",
@@ -9896,7 +10139,8 @@ module.exports = [
      "Dark": "Dark, a time-travel mystery, was Netflix's first German original series.",
      "Lupin": "Lupin is a French series inspired by the gentleman thief Arsène Lupin."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Stranger Kings"
    },
    {
     "p": "Name a famous rapper",
@@ -9944,7 +10188,8 @@ module.exports = [
      "MF DOOM": "MF DOOM performed in a metal mask modeled on Marvel's Doctor Doom.",
      "Biz Markie": "Biz Markie, known for 'Just a Friend', was nicknamed the Clown Prince of Hip Hop."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Lil Toaster"
    },
    {
     "p": "Name a rock band from the 1970s",
@@ -9990,7 +10235,8 @@ module.exports = [
      "Blue Öyster Cult": "Blue Öyster Cult added the umlaut just to look heavy, one of the first 'metal umlauts'.",
      "Thin Lizzy": "Thin Lizzy, from Ireland, is the band behind 'The Boys Are Back in Town'."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "The Velvet Pilots"
    },
    {
     "p": "Name a fictional TV doctor",
@@ -10024,7 +10270,8 @@ module.exports = [
      "Dr. Leo Spaceman": "30 Rock's sketchy Dr. Leo Spaceman pronounces his name 'Spa-chem-in'.",
      "Dr. Bob Hartley": "Dr. Bob Hartley was Bob Newhart's psychologist on The Bob Newhart Show."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Dr. Feelgood McHeal"
    },
    {
     "p": "Name a horror movie",
@@ -10066,7 +10313,8 @@ module.exports = [
      "Session 9": "Session 9 was filmed in the real abandoned Danvers State Hospital.",
      "The Babadook": "The Babadook is an Australian film whose top-hatted monster became an internet meme."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "The Haunting of Spooky Manor"
    },
    {
     "p": "Name a famous movie director",
@@ -10109,7 +10357,8 @@ module.exports = [
      "Werner Herzog": "Werner Herzog once cooked and ate his own shoe after losing a bet.",
      "Ida Lupino": "Ida Lupino was one of the only women directing Hollywood movies in the 1950s."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Steven Spielsworth"
    },
    {
     "p": "Name a Looney Tunes character",
@@ -10149,7 +10398,8 @@ module.exports = [
      "Michigan J. Frog": "Michigan J. Frog sings and dances only for his owner, then just croaks for everyone else.",
      "Cecil Turtle": "Cecil Turtle is one of the few characters to beat Bugs Bunny in a race."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Barnaby Badger"
    },
    {
     "p": "Name a famous fictional wizard",
@@ -10182,7 +10432,8 @@ module.exports = [
      "Rincewind": "Rincewind is the hopeless wizard of Terry Pratchett's Discworld books.",
      "Prospero": "Prospero is the magician at the center of Shakespeare's The Tempest."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Wizzle the Wise"
    },
    {
     "p": "Name a James Bond movie",
@@ -10223,7 +10474,8 @@ module.exports = [
      "On Her Majesty's Secret Service": "On Her Majesty's Secret Service was George Lazenby's only Bond movie.",
      "Licence to Kill": "Licence to Kill was originally going to be called Licence Revoked."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Licence to Chill"
    },
    {
     "p": "Name a movie set in space",
@@ -10261,7 +10513,8 @@ module.exports = [
      "Moon": "In Moon (2009), Sam Rockwell is almost the only actor on screen.",
      "Galaxy Quest": "Galaxy Quest is a spoof of Star Trek that many Star Trek fans love."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Galaxy Boys"
    },
    {
     "p": "Name a classic sitcom",
@@ -10307,7 +10560,8 @@ module.exports = [
      "Newhart": "Newhart's final episode revealed the whole series had been a dream.",
      "Police Squad!": "Police Squad! was canceled after six episodes, then became The Naked Gun movies."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Dinner for Six"
    },
    {
     "p": "Name an anime series",
@@ -10346,7 +10600,8 @@ module.exports = [
      "FLCL": "FLCL is a six-episode anime pronounced 'Fooly Cooly'.",
      "Samurai Champloo": "Samurai Champloo mixes samurai-era Japan with hip-hop music."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Steel Petal"
    },
    {
     "p": "Name a Batman villain",
@@ -10382,7 +10637,8 @@ module.exports = [
      "Kite Man": "Kite Man commits crimes using kites and has become a cult favorite.",
      "Calendar Man": "Calendar Man commits crimes themed around dates and holidays."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "The Chandelier"
    },
    {
     "p": "Name a famous fictional spy",
@@ -10416,7 +10672,8 @@ module.exports = [
      "George Smiley": "George Smiley is John le Carré's quiet spy, played by Gary Oldman in Tinker Tailor Soldier Spy.",
      "Harry Palmer": "Harry Palmer is Michael Caine's glasses-wearing spy who likes to cook."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Agent Sneakers"
    },
    {
     "p": "Name a boy band",
@@ -10451,7 +10708,8 @@ module.exports = [
      "Menudo": "Menudo replaced members as they got too old. Ricky Martin was one of them.",
      "2gether": "2gether was an MTV parody boy band that ended up with real hit songs."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Heartthrob Five"
    },
    {
     "p": "Name a children's book character",
@@ -10490,7 +10748,8 @@ module.exports = [
      "Eloise": "Eloise is a little girl who lives at the Plaza Hotel in New York.",
      "Mrs. Piggle-Wiggle": "Mrs. Piggle-Wiggle lives in an upside-down house and cures kids of bad habits."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Wendell the Walrus"
    },
    {
     "p": "Name a famous video game weapon or item",
@@ -10524,7 +10783,8 @@ module.exports = [
      "Lancer": "The Lancer is the Gears of War rifle with a chainsaw bayonet.",
      "Gravity Gun": "Half-Life 2's Gravity Gun picks up objects and launches them."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Phantom Pulse Rifle"
    },
    {
     "p": "Name a Shakespeare play",
@@ -10563,7 +10823,8 @@ module.exports = [
      "The Winter's Tale": "The Winter's Tale has the famous stage direction 'Exit, pursued by a bear.'",
      "Titus Andronicus": "Titus Andronicus is Shakespeare's bloodiest play."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "The Merry Lads of Mantua"
    },
    {
     "p": "Name a famous painter",
@@ -10603,7 +10864,8 @@ module.exports = [
      "Hilma af Klint": "Hilma af Klint painted abstract art before Kandinsky and asked that it stay hidden for 20 years after her death.",
      "Hieronymus Bosch": "Hieronymus Bosch filled The Garden of Earthly Delights with bizarre hybrid creatures."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Vincent van Gogo"
    },
    {
     "p": "Name a famous drummer",
@@ -10637,7 +10899,8 @@ module.exports = [
      "Karen Carpenter": "Karen Carpenter was the Carpenters' drummer as well as their lead singer.",
      "Gene Krupa": "Gene Krupa was the big band drummer who made the drum solo famous."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Thumpy Malone"
    }
   ]
  },
@@ -10705,7 +10968,8 @@ module.exports = [
     "facts": {
      "Tug of War": "Tug of war was an Olympic sport from 1900 to 1920.",
      "Live Pigeon Shooting": "Live pigeon shooting was held at the 1900 Paris Olympics, the only time it was ever an event."
-    }
+    },
+    "gentle": "Sack Racing"
    },
    {
     "p": "Name a weird sport",
@@ -10742,7 +11006,8 @@ module.exports = [
     "facts": {
      "Chess Boxing": "Chess boxing alternates rounds of chess and boxing. You can win by checkmate or knockout.",
      "Wife Carrying": "Wife carrying started in Finland, and the winner gets the wife's weight in beer."
-    }
+    },
+    "gentle": "Ostrich Fencing"
    },
    {
     "p": "Name a sport played on a court",
@@ -10775,7 +11040,8 @@ module.exports = [
     "facts": {
      "Korfball": "Korfball is a Dutch sport like basketball, played with mixed teams of men and women.",
      "Real Tennis": "Real tennis is the original indoor version of tennis that kings like Henry VIII played."
-    }
+    },
+    "gentle": "Spindleball"
    },
    {
     "p": "Name an Olympic host city",
@@ -10837,7 +11103,8 @@ module.exports = [
     ],
     "facts": {
      "Squaw Valley": "Squaw Valley in California hosted the 1960 Winter Olympics. It's now called Palisades Tahoe."
-    }
+    },
+    "gentle": "Snowpeak, Colorado"
    },
    {
     "p": "Name a college mascot",
@@ -10891,7 +11158,8 @@ module.exports = [
     "facts": {
      "Banana Slugs": "UC Santa Cruz's mascot is the banana slug, a bright yellow slug from the redwood forests.",
      "Fighting Artichokes": "Scottsdale Community College's students voted for the Fighting Artichokes as a protest, and it stuck."
-    }
+    },
+    "gentle": "Fighting Turnips"
    },
    {
     "p": "Name a board game",
@@ -10937,7 +11205,8 @@ module.exports = [
     ],
     "facts": {
      "Crokinole": "Crokinole is a Canadian flicking game played on a round wooden board."
-    }
+    },
+    "gentle": "Sheep Tycoon Deluxe"
    },
    {
     "p": "Name a playground game",
@@ -10989,7 +11258,8 @@ module.exports = [
     ],
     "facts": {
      "Butts Up": "In butts up, whoever messes up has to stand against a wall while others throw a ball at them."
-    }
+    },
+    "gentle": "Moon Hopper"
    },
    {
     "p": "Name a video game console",
@@ -11043,7 +11313,8 @@ module.exports = [
     ],
     "facts": {
      "Virtual Boy": "Nintendo's Virtual Boy only showed red and black, and it was discontinued within a year."
-    }
+    },
+    "gentle": "PlayBox 64"
    },
    {
     "p": "Name a card game",
@@ -11088,7 +11359,8 @@ module.exports = [
     ],
     "facts": {
      "Sheepshead": "Sheepshead is a card game so popular in Wisconsin that it's played in tournaments there."
-    }
+    },
+    "gentle": "Grandma's Revenge"
    },
    {
     "p": "Name a type of yoga pose",
@@ -11131,7 +11403,8 @@ module.exports = [
     ],
     "facts": {
      "Happy Baby": "Happy Baby pose really is named for how babies grab their feet while lying on their backs."
-    }
+    },
+    "gentle": "Sleeping Otter"
    },
    {
     "p": "Name a skateboarding or snowboarding trick",
@@ -11172,7 +11445,8 @@ module.exports = [
     ],
     "facts": {
      "Benihana": "The Benihana skate trick is named after the Japanese steakhouse chain."
-    }
+    },
+    "gentle": "Backside Tumbleroll"
    },
    {
     "p": "Name a position in a sport",
@@ -11221,7 +11495,8 @@ module.exports = [
     ],
     "facts": {
      "Silly Point": "In cricket, 'silly point' is a real fielding position, called silly because it's dangerously close to the batter."
-    }
+    },
+    "gentle": "Deep Rover-Guard"
    },
    {
     "p": "Name a famous racehorse or Triple Crown winner",
@@ -11256,7 +11531,8 @@ module.exports = [
     ],
     "facts": {
      "Sir Barton": "Sir Barton won the first Triple Crown in 1919, before it was even called the Triple Crown."
-    }
+    },
+    "gentle": "Sir Gallowmere"
    },
    {
     "p": "Name a game you play with dice",
@@ -11295,7 +11571,8 @@ module.exports = [
     ],
     "facts": {
      "Bunco": "Bunco is a dice game that became a hugely popular party night for groups of moms in the 1980s and '90s."
-    }
+    },
+    "gentle": "Brass Knucklebones"
    },
    {
     "p": "Name a gymnastics or diving move",
@@ -11336,7 +11613,8 @@ module.exports = [
     ],
     "facts": {
      "Yurchenko": "The Yurchenko vault is named after Soviet gymnast Natalia Yurchenko, who first did it in the early 1980s."
-    }
+    },
+    "gentle": "Corkscrew Pike-Out"
    },
    {
     "p": "Name a wrestling or MMA move",
@@ -11376,7 +11654,8 @@ module.exports = [
     ],
     "facts": {
      "Kimura": "The kimura armlock is named after judoka Masahiko Kimura, who beat Hélio Gracie with it in 1951."
-    }
+    },
+    "gentle": "Reverse Aldous Lock"
    },
    {
     "p": "Name a golf term",
@@ -11424,7 +11703,8 @@ module.exports = [
     ],
     "facts": {
      "Condor": "A 'condor' is four under par on a hole, and only a handful have ever been recorded."
-    }
+    },
+    "gentle": "Whispering Par"
    },
    {
     "p": "Name a tennis, badminton or pickleball term",
@@ -11464,7 +11744,8 @@ module.exports = [
     ],
     "facts": {
      "Golden Set": "A 'golden set' is winning a tennis set without losing a single point. It's happened only a few times in pro tennis."
-    }
+    },
+    "gentle": "Super Smash Lob"
    },
    {
     "p": "Name a type of race or running event",
@@ -11504,7 +11785,8 @@ module.exports = [
     ],
     "facts": {
      "Backyard Ultra": "In a backyard ultra, runners do a 4.167-mile loop every hour until only one person is left. Races have gone over 100 hours."
-    }
+    },
+    "gentle": "Ridge Relay Sprint"
    },
    {
     "p": "Name a famous stadium or arena",
@@ -11545,7 +11827,8 @@ module.exports = [
     ],
     "facts": {
      "Wrigley Field": "Wrigley Field didn't get lights for night games until 1988."
-    }
+    },
+    "gentle": "Halvorsen Field"
    },
    {
     "p": "Name a game played at a carnival or arcade",
@@ -11581,7 +11864,8 @@ module.exports = [
     ],
     "facts": {
      "Pachinko": "Pachinko parlors in Japan are a huge business, taking in more money each year than Las Vegas casinos."
-    }
+    },
+    "gentle": "Gopher Grab"
    },
    {
     "p": "Name a type of kick or punch in martial arts",
@@ -11621,7 +11905,8 @@ module.exports = [
     ],
     "facts": {
      "Teep": "A 'teep' is a Muay Thai push kick used like a jab, to keep opponents away."
-    }
+    },
+    "gentle": "Willow Strike"
    },
    {
     "p": "Name a classic party game",
@@ -11664,7 +11949,8 @@ module.exports = [
     ],
     "facts": {
      "Sardines": "Sardines is reverse hide-and-seek: one person hides and everyone who finds them squeezes into the hiding spot too."
-    }
+    },
+    "gentle": "Pass the Pickle"
    },
    {
     "p": "Name a famous chess opening",
@@ -11702,7 +11988,8 @@ module.exports = [
     ],
     "facts": {
      "Bongcloud": "The Bongcloud is a joke opening where you walk your king forward on move one, and world champion Magnus Carlsen has played it in online pro events."
-    }
+    },
+    "gentle": "The Sneaky Knight Gambit"
    },
    {
     "p": "Name a winter sport",
@@ -11742,7 +12029,8 @@ module.exports = [
     ],
     "facts": {
      "Skijoring": "In skijoring, a skier gets pulled by a horse, a dog or even a snowmobile."
-    }
+    },
+    "gentle": "Snow Polo Relay"
    },
    {
     "p": "Name a water sport",
@@ -11785,7 +12073,8 @@ module.exports = [
     ],
     "facts": {
      "Underwater Rugby": "Underwater rugby is played at the bottom of a deep pool, with a saltwater-filled ball that sinks."
-    }
+    },
+    "gentle": "Raft Tennis"
    },
    {
     "p": "Name a famous sports trophy",
@@ -11824,7 +12113,8 @@ module.exports = [
     "facts": {
      "Borg-Warner Trophy": "The Indy 500 winner's face is sculpted onto the Borg-Warner Trophy.",
      "Little Brown Jug": "Michigan and Minnesota football play for the Little Brown Jug, an actual jug from 1903."
-    }
+    },
+    "gentle": "The Golden Gravy Boat"
    },
    {
     "p": "Name a classic video game console accessory",
@@ -11863,7 +12153,8 @@ module.exports = [
     ],
     "facts": {
      "Power Glove": "The Nintendo Power Glove famously barely worked, but it became a pop-culture icon after the movie The Wizard."
-    }
+    },
+    "gentle": "Sega Wristlink"
    },
    {
     "p": "Name a famous video game franchise",
@@ -11911,7 +12202,8 @@ module.exports = [
     ],
     "facts": {
      "Katamari": "In Katamari Damacy you roll up everything you see into a giant ball, starting with thumbtacks and ending with whole buildings."
-    }
+    },
+    "gentle": "Rocket Raccoon Rally"
    },
    {
     "p": "Name a classic outdoor or backyard game",
@@ -11951,7 +12243,8 @@ module.exports = [
     ],
     "facts": {
      "Lawn Darts": "Lawn darts were banned in the US in 1988 because the heavy metal tips were dangerous."
-    }
+    },
+    "gentle": "Mossop Ball"
    },
    {
     "p": "Name an extreme sport",
@@ -11990,7 +12283,8 @@ module.exports = [
     ],
     "facts": {
      "Volcano Boarding": "Volcano boarding means sliding down the side of an active volcano on a board, mostly at Cerro Negro in Nicaragua."
-    }
+    },
+    "gentle": "Cliff Kiting"
    },
    {
     "p": "Name a famous horse race or motor race",
@@ -12024,7 +12318,8 @@ module.exports = [
     ],
     "facts": {
      "Isle of Man TT": "The Isle of Man TT motorcycle race runs on public roads, at speeds over 130 mph through villages."
-    }
+    },
+    "gentle": "Dover Ironclad 400"
    },
    {
     "p": "Name a classic board game from before 1950",
@@ -12063,7 +12358,8 @@ module.exports = [
     ],
     "facts": {
      "Senet": "Senet is an ancient Egyptian board game. One set was found in King Tut's tomb."
-    }
+    },
+    "gentle": "Shepherd's Gate"
    },
    {
     "p": "Name a famous athlete nickname",
@@ -12105,7 +12401,8 @@ module.exports = [
     ],
     "facts": {
      "The Refrigerator": "William 'The Refrigerator' Perry was a 335-pound lineman who also scored a touchdown in Super Bowl XX."
-    }
+    },
+    "gentle": "Thunderfoot"
    },
    {
     "p": "Name a classic playground equipment",
@@ -12141,7 +12438,8 @@ module.exports = [
     ],
     "facts": {
      "Giant Stride": "The giant stride was an old playground pole with dangling ropes that kids swung around in circles, and most were removed for being too dangerous."
-    }
+    },
+    "gentle": "Rocket Roller"
    },
    {
     "p": "Name a type of dance competition style",
@@ -12182,7 +12480,8 @@ module.exports = [
     ],
     "facts": {
      "Locking": "Locking is a funk dance style built around freezing in place mid-move, made famous by The Lockers in the 1970s."
-    }
+    },
+    "gentle": "Sedley Shuffle"
    },
    {
     "p": "Name a famous sports rivalry game",
@@ -12216,7 +12515,8 @@ module.exports = [
     ],
     "facts": {
      "The Egg Bowl": "The Egg Bowl, Ole Miss vs. Mississippi State, is named for its egg-shaped football trophy."
-    }
+    },
+    "gentle": "The Copper Kettle Classic"
    },
    {
     "p": "Name a type of fishing or hunting gear",
@@ -12260,7 +12560,8 @@ module.exports = [
     ],
     "facts": {
      "Tip-Up": "A tip-up is an ice-fishing gadget that pops up a little flag when a fish bites."
-    }
+    },
+    "gentle": "Ashby Drifter"
    },
    {
     "p": "Name a type of throw or pitch in sports",
@@ -12299,7 +12600,8 @@ module.exports = [
     ],
     "facts": {
      "Eephus": "The eephus is a super slow, high-arcing baseball pitch that floats in so lazily that batters often freeze."
-    }
+    },
+    "gentle": "Wobbleball"
    },
    {
     "p": "Name a famous surfing or skateboarding spot",
@@ -12334,7 +12636,8 @@ module.exports = [
     ],
     "facts": {
      "Nazaré": "Nazaré, Portugal, has some of the biggest surfed waves ever, near 80 feet tall."
-    }
+    },
+    "gentle": "The Glassbox"
    },
    {
     "p": "Name a type of cheerleading or gymnastics stunt",
@@ -12369,7 +12672,8 @@ module.exports = [
     ],
     "facts": {
      "Herkie": "The Herkie jump is named after Lawrence Herkimer, who basically invented modern cheerleading camps and the pom-pom."
-    }
+    },
+    "gentle": "Swan Thrust"
    },
    {
     "p": "Name a minor league baseball team",
@@ -12399,7 +12703,8 @@ module.exports = [
      "Albuquerque Isotopes": "The Albuquerque Isotopes are named after a Simpsons episode.",
      "Amarillo Sod Poodles": "'Sod poodle' is old Texas slang for a prairie dog."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Tulsa Tornado Pigs"
    },
    {
     "p": "Name a sports team that moved or no longer exists",
@@ -12433,7 +12738,8 @@ module.exports = [
      "Seattle Pilots": "The Seattle Pilots lasted one season (1969) before moving and becoming the Milwaukee Brewers.",
      "Spirits of St. Louis": "The Spirits of St. Louis' owners got a share of NBA TV money for decades after the team folded."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Omaha Cornhuskers FC"
    },
    {
     "p": "Name a famous basketball player",
@@ -12473,7 +12779,8 @@ module.exports = [
      "Muggsy Bogues": "Muggsy Bogues is the shortest player in NBA history at 5'3\".",
      "Spud Webb": "Spud Webb was 5'7\" and won the 1986 Slam Dunk Contest."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Slam McDunkerson"
    },
    {
     "p": "Name a famous soccer player",
@@ -12512,7 +12819,8 @@ module.exports = [
      "Lev Yashin": "Lev Yashin is the only goalkeeper ever to win the Ballon d'Or.",
      "Ferenc Puskás": "FIFA's award for the best goal of the year is named after Ferenc Puskás."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Goalinho"
    },
    {
     "p": "Name a famous tennis player",
@@ -12552,7 +12860,8 @@ module.exports = [
      "Althea Gibson": "Althea Gibson was the first Black player to win a Grand Slam title, in 1956.",
      "Rod Laver": "Rod Laver is the only player to win all four Grand Slams in one year twice."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Ace Volleyson"
    },
    {
     "p": "Name a pool or billiards term",
@@ -12590,7 +12899,8 @@ module.exports = [
      "Massé": "A massé is a shot with the cue held almost straight up, making the ball curve.",
      "Kitchen": "The 'kitchen' is the area where you place the cue ball after a scratch in many pool games."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Feather rack"
    },
    {
     "p": "Name a bowling term",
@@ -12625,7 +12935,8 @@ module.exports = [
      "Dutch 200": "A Dutch 200 is a game of exactly 200 made by alternating strikes and spares.",
      "Greek church": "A Greek church is a split with three pins on one side and two on the other."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Gutter Monster"
    },
    {
     "p": "Name a famous NFL quarterback",
@@ -12666,7 +12977,8 @@ module.exports = [
      "Kurt Warner": "Kurt Warner stocked grocery store shelves before becoming a Super Bowl MVP.",
      "Doug Flutie": "Doug Flutie threw a famous Hail Mary to beat Miami for Boston College in 1984."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Rocket Armstrong"
    },
    {
     "p": "Name a famous racecar driver",
@@ -12702,7 +13014,8 @@ module.exports = [
      "Janet Guthrie": "Janet Guthrie was the first woman to race in the Indianapolis 500, in 1977.",
      "Wendell Scott": "Wendell Scott was the first Black driver to win a NASCAR Cup race, in 1963."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Buzz Throttleman"
    },
    {
     "p": "Name a famous golfer",
@@ -12735,7 +13048,8 @@ module.exports = [
      "Babe Didrikson Zaharias": "Babe Didrikson Zaharias won Olympic gold in track before becoming a golf star.",
      "Bobby Jones": "Bobby Jones co-founded Augusta National and the Masters."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Chip Puttsworth"
    },
    {
     "p": "Name a yo-yo trick",
@@ -12765,7 +13079,8 @@ module.exports = [
      "Man on the flying trapeze": "In 'man on the flying trapeze', the yo-yo lands on the string like an acrobat on a bar.",
      "Eiffel Tower": "The 'Eiffel Tower' yo-yo trick shapes the string into a little tower."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Dog's dinner"
    },
    {
     "p": "Name a poker term",
@@ -12808,7 +13123,8 @@ module.exports = [
      "Dead man's hand": "The dead man's hand, aces and eights, is what Wild Bill Hickok supposedly held when he was shot.",
      "Wheel": "A 'wheel' is the lowest straight: ace, two, three, four, five."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Crown hand"
    },
    {
     "p": "Name a famous hockey player",
@@ -12844,7 +13160,8 @@ module.exports = [
      "Jacques Plante": "Jacques Plante was the first NHL goalie to wear a mask regularly.",
      "Maurice Richard": "Maurice 'The Rocket' Richard has the NHL's goal-scoring trophy named after him."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Puck Slapshotski"
    },
    {
     "p": "Name a famous Olympic athlete",
@@ -12880,7 +13197,8 @@ module.exports = [
      "Abebe Bikila": "Abebe Bikila won the 1960 Olympic marathon running barefoot.",
      "Larisa Latynina": "Soviet gymnast Larisa Latynina won 18 Olympic medals."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Goldie Medalsworth"
    },
    {
     "p": "Name a football trick play or famous play",
@@ -12914,7 +13232,8 @@ module.exports = [
      "Annexation of Puerto Rico": "The Annexation of Puerto Rico is a trick play from the movie Little Giants.",
      "Philly Special": "The Philly Special was the Eagles' trick touchdown pass to their quarterback in Super Bowl LII."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Thunder sneak"
    },
    {
     "p": "Name a chess term",
@@ -12952,7 +13271,8 @@ module.exports = [
      "Zugzwang": "Zugzwang is German for 'compulsion to move', when any move you make hurts you.",
      "Fianchetto": "A fianchetto puts a bishop on the long diagonal after moving a pawn out of the way."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "The Royal Wiggle"
    },
    {
     "p": "Name a famous sports announcer",
@@ -12988,7 +13308,8 @@ module.exports = [
      "Chick Hearn": "Lakers announcer Chick Hearn is credited with coining 'slam dunk' and 'air ball'.",
      "Keith Jackson": "Keith Jackson was famous for saying 'Whoa, Nellie!' on college football broadcasts."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Booming Bob Boomer"
    },
    {
     "p": "Name a famous boxer",
@@ -13022,7 +13343,8 @@ module.exports = [
      "Rocky Marciano": "Rocky Marciano retired as heavyweight champion with a perfect 49-0 record.",
      "Marvelous Marvin Hagler": "Marvin Hagler legally changed his name to include 'Marvelous'."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Knuckles McPunch"
    },
    {
     "p": "Name a video game company",
@@ -13063,7 +13385,8 @@ module.exports = [
      "HAL Laboratory": "HAL Laboratory makes the Kirby games, and its name is one letter off from IBM.",
      "Rare": "Rare is the British studio behind GoldenEye 007 and Banjo-Kazooie."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "PixelPop Games"
    },
    {
     "p": "Name a cycling or Tour de France term",
@@ -13095,7 +13418,8 @@ module.exports = [
      "Lanterne rouge": "The lanterne rouge is the last-place rider, named after the red lamp on a train's last car.",
      "Musette": "A musette is a cloth bag of food handed to riders as they race past."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Pedalpushing"
    },
    {
     "p": "Name a martial art",
@@ -13132,7 +13456,8 @@ module.exports = [
      "Bartitsu": "Bartitsu is a Victorian martial art, and Sherlock Holmes uses it (as 'baritsu') in the stories.",
      "Capoeira": "Capoeira is a Brazilian art that mixes fighting, dance and music."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Kung Fun"
    },
    {
     "p": "Name a gym exercise",
@@ -13169,7 +13494,8 @@ module.exports = [
      "Good morning": "The good morning exercise is named because bending forward with the bar looks like a polite bow.",
      "Turkish get-up": "A Turkish get-up takes you from lying down to standing while holding a kettlebell overhead."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Noodle arm curl"
    },
    {
     "p": "Name a sports movie",
@@ -13211,7 +13537,8 @@ module.exports = [
      "Breaking Away": "Breaking Away is about an Indiana teen obsessed with Italian bike racing.",
      "Hoop Dreams": "Hoop Dreams is a documentary that followed two Chicago teens for about five years."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "The Mighty Muskrats"
    },
    {
     "p": "Name a Monopoly space",
@@ -13249,7 +13576,8 @@ module.exports = [
      "Marvin Gardens": "Marvin Gardens is a misspelling. The real Atlantic City neighborhood is Marven Gardens.",
      "Short Line": "The Short Line railroad was probably named after the Shore Fast Line trolley in New Jersey."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Candy Cane Lane"
    },
    {
     "p": "Name a sport in Wii Sports or Wii Sports Resort",
@@ -13280,7 +13608,8 @@ module.exports = [
      "Power Cruising": "Power Cruising is Wii Sports Resort's jet-ski racing through rings.",
      "Air Sports": "Air Sports in Wii Sports Resort lets you skydive and fly a plane over Wuhu Island."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Skeet shooting"
    },
    {
     "p": "Name a Super Bowl halftime show performer",
@@ -13329,7 +13658,8 @@ module.exports = [
      "Up with People": "Up with People performed at four Super Bowl halftime shows, more than anyone else.",
      "New Kids on the Block": "New Kids on the Block's 1991 halftime show was pushed off live TV by Gulf War news."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "The Chipmunks"
    },
    {
     "p": "Name a famous racetrack",
@@ -13363,7 +13693,8 @@ module.exports = [
      "Darlington": "Darlington Raceway is nicknamed 'The Track Too Tough to Tame' and is shaped like an egg.",
      "Laguna Seca": "Laguna Seca is famous for the Corkscrew, a steep twisting drop."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Lake Tahoe Motor Speedway"
    },
    {
     "p": "Name a skiing or snowboarding term",
@@ -13400,7 +13731,8 @@ module.exports = [
      "Yard sale": "A 'yard sale' is a crash that scatters your skis, poles and gear across the slope.",
      "Death cookies": "'Death cookies' are hard chunks of ice left behind by snow groomers."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Crust dive"
    },
    {
     "p": "Name a college football bowl game",
@@ -13436,7 +13768,8 @@ module.exports = [
      "Famous Idaho Potato Bowl": "The Famous Idaho Potato Bowl is played on Boise State's blue turf.",
      "Duke's Mayo Bowl": "The winning coach of the Duke's Mayo Bowl gets a bucket of mayonnaise dumped on them."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Tater Tot Bowl"
    },
    {
     "p": "Name a famous pro wrestler",
@@ -13476,7 +13809,8 @@ module.exports = [
      "Gorgeous George": "Gorgeous George's flamboyant act helped inspire Muhammad Ali's trash talk.",
      "Mil Máscaras": "Mil Máscaras is a Mexican luchador whose name means 'a thousand masks'."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Macho Nacho"
    }
   ]
  },
@@ -13512,7 +13846,8 @@ module.exports = [
     "facts": {
      "Truth or Consequences, New Mexico": "Truth or Consequences, New Mexico, renamed itself in 1950 after a radio game show.",
      "Why, Arizona": "Why, Arizona, got its name because two highways met in a Y shape."
-    }
+    },
+    "gentle": "Grumpy Bottom, Ohio"
    },
    {
     "p": "Name a famous bridge",
@@ -13556,7 +13891,8 @@ module.exports = [
     ],
     "facts": {
      "Millau Viaduct": "France's Millau Viaduct has a mast taller than the Eiffel Tower."
-    }
+    },
+    "gentle": "Ashmore Gate Bridge"
    },
    {
     "p": "Name a famous ship",
@@ -13591,7 +13927,8 @@ module.exports = [
     "facts": {
      "Mary Celeste": "The Mary Celeste was found drifting in 1872 with no one aboard, and nobody knows what happened to the crew.",
      "Vasa": "The Swedish warship Vasa sank less than a mile into its first voyage in 1628."
-    }
+    },
+    "gentle": "HMS Thistledown"
    },
    {
     "p": "Name a language",
@@ -13669,7 +14006,8 @@ module.exports = [
     "facts": {
      "Romansh": "Romansh is one of Switzerland's four national languages, spoken by under 1% of people there.",
      "Tok Pisin": "Tok Pisin, a language of Papua New Guinea, grew out of English. Its name comes from 'talk pidgin.'"
-    }
+    },
+    "gentle": "Northern Taluan"
    },
    {
     "p": "Name a currency",
@@ -13728,7 +14066,8 @@ module.exports = [
     "facts": {
      "Ngultrum": "The ngultrum is the currency of Bhutan.",
      "Tugrik": "The tugrik is the currency of Mongolia."
-    }
+    },
+    "gentle": "Shinybuck"
    },
    {
     "p": "Name a holiday (any country)",
@@ -13797,7 +14136,8 @@ module.exports = [
     ],
     "facts": {
      "Up Helly Aa": "Up Helly Aa is a Shetland fire festival where people dress as Vikings and burn a full-size Viking ship."
-    }
+    },
+    "gentle": "Feast of Kettles"
    },
    {
     "p": "Name a car brand (current or defunct)",
@@ -13879,7 +14219,8 @@ module.exports = [
     ],
     "facts": {
      "Tucker": "Only 51 Tucker 48 cars were ever made, and they're now worth millions."
-    }
+    },
+    "gentle": "Zoomwagon"
    },
    {
     "p": "Name a type of boat",
@@ -13940,7 +14281,8 @@ module.exports = [
     ],
     "facts": {
      "Coracle": "A coracle is a round, bowl-shaped boat that's been used in Wales for centuries."
-    }
+    },
+    "gentle": "Marrowboat"
    },
    {
     "p": "Name a musical instrument",
@@ -13993,7 +14335,8 @@ module.exports = [
     "facts": {
      "Theremin": "You play a theremin without touching it, just by moving your hands in the air near it.",
      "Nyckelharpa": "The nyckelharpa is a Swedish fiddle with keys, played with a bow."
-    }
+    },
+    "gentle": "Bellowphone"
    },
    {
     "p": "Name a dance",
@@ -14064,7 +14407,8 @@ module.exports = [
     ],
     "facts": {
      "Tarantella": "The tarantella was once said to cure a tarantula bite by dancing the poison out."
-    }
+    },
+    "gentle": "Corsican Twirl"
    },
    {
     "p": "Name an old-timey job that barely exists anymore",
@@ -14114,7 +14458,8 @@ module.exports = [
     "facts": {
      "Knocker-Upper": "Knocker-uppers were paid to tap on windows with long poles to wake people up for work before alarm clocks.",
      "Gong Farmer": "A gong farmer's job in Tudor England was digging out toilets and cesspits by night."
-    }
+    },
+    "gentle": "Hat Warmer"
    },
    {
     "p": "Name a country's capital city",
@@ -14164,7 +14509,8 @@ module.exports = [
     ],
     "facts": {
      "Thimphu": "Thimphu, Bhutan's capital, is one of the only capitals in the world without a single traffic light."
-    }
+    },
+    "gentle": "Port Haskell"
    },
    {
     "p": "Name a country",
@@ -14218,7 +14564,8 @@ module.exports = [
     ],
     "facts": {
      "Nauru": "Nauru is the world's smallest island country, only about 8 square miles, and has no official capital."
-    }
+    },
+    "gentle": "Saint Corvin"
    },
    {
     "p": "Name a US state nickname",
@@ -14260,7 +14607,8 @@ module.exports = [
     ],
     "facts": {
      "The Nutmeg State": "Connecticut is 'the Nutmeg State,' maybe because peddlers were rumored to sell fake wooden nutmegs."
-    }
+    },
+    "gentle": "The Lighthouse State"
    },
    {
     "p": "Name a world landmark",
@@ -14304,7 +14652,8 @@ module.exports = [
     ],
     "facts": {
      "Neuschwanstein": "Neuschwanstein Castle in Germany helped inspire Disney's Sleeping Beauty Castle."
-    }
+    },
+    "gentle": "Tower of Kessandre"
    },
    {
     "p": "Name a famous museum",
@@ -14344,7 +14693,8 @@ module.exports = [
     ],
     "facts": {
      "Mütter Museum": "The Mütter Museum in Philadelphia shows medical oddities, including slides of Albert Einstein's brain."
-    }
+    },
+    "gentle": "Halloway Collection"
    },
    {
     "p": "Name a type of house or building style",
@@ -14388,7 +14738,8 @@ module.exports = [
     ],
     "facts": {
      "Trullo": "Trulli are cone-roofed stone houses from Puglia, Italy, built without any mortar."
-    }
+    },
+    "gentle": "Ashham Cottage"
    },
    {
     "p": "Name a slang word for money",
@@ -14431,7 +14782,8 @@ module.exports = [
     ],
     "facts": {
      "Sawbuck": "A 'sawbuck' is slang for a $10 bill, because the Roman numeral X looks like a sawhorse."
-    }
+    },
+    "gentle": "Copperbacks"
    },
    {
     "p": "Name a national dish",
@@ -14475,7 +14827,8 @@ module.exports = [
     ],
     "facts": {
      "Plov": "Plov is so central in Uzbekistan that some cities have giant kazans cooking it for thousands of people at once."
-    }
+    },
+    "gentle": "Trellano"
    },
    {
     "p": "Name a world language's word for 'hello'",
@@ -14521,7 +14874,8 @@ module.exports = [
     ],
     "facts": {
      "Sawubona": "Sawubona, the Zulu greeting, roughly means 'I see you.'"
-    }
+    },
+    "gentle": "Tashmi"
    },
    {
     "p": "Name a famous palace or castle",
@@ -14559,7 +14913,8 @@ module.exports = [
     ],
     "facts": {
      "Bran Castle": "Bran Castle in Romania is sold to tourists as 'Dracula's Castle,' though Bram Stoker never visited it."
-    }
+    },
+    "gentle": "Palazzo Ashstead"
    },
    {
     "p": "Name a type of transportation",
@@ -14606,7 +14961,8 @@ module.exports = [
     ],
     "facts": {
      "Jeepney": "Jeepneys in the Philippines started as leftover US military jeeps after World War II, decked out with chrome and paint."
-    }
+    },
+    "gentle": "Skyfoil"
    },
    {
     "p": "Name a famous street or road",
@@ -14645,7 +15001,8 @@ module.exports = [
     ],
     "facts": {
      "Lombard Street": "Lombard Street in San Francisco has eight hairpin turns packed into one block."
-    }
+    },
+    "gentle": "Ashworth Row"
    },
    {
     "p": "Name a famous festival or celebration",
@@ -14686,7 +15043,8 @@ module.exports = [
     "facts": {
      "La Tomatina": "At La Tomatina in Buñol, Spain, thousands of people throw over 100 tons of tomatoes at each other.",
      "Monkey Buffet Festival": "Thailand's Monkey Buffet Festival lays out a giant feast of fruit for thousands of monkeys."
-    }
+    },
+    "gentle": "Velmarra Week"
    },
    {
     "p": "Name a famous university",
@@ -14732,7 +15090,8 @@ module.exports = [
     ],
     "facts": {
      "Al-Qarawiyyin": "Al-Qarawiyyin in Morocco, founded in 859, is often called the world's oldest existing university."
-    }
+    },
+    "gentle": "University of Brackwick"
    },
    {
     "p": "Name a famous train or railway",
@@ -14769,7 +15128,8 @@ module.exports = [
     ],
     "facts": {
      "The Ghan": "The Ghan crosses the middle of Australia, nearly 1,850 miles from Adelaide to Darwin."
-    }
+    },
+    "gentle": "Brackmore Line Express"
    },
    {
     "p": "Name a famous fountain, statue or monument",
@@ -14808,7 +15168,8 @@ module.exports = [
     ],
     "facts": {
      "Manneken Pis": "Manneken Pis, a tiny statue of a boy peeing in Brussels, has a wardrobe of over 1,000 costumes."
-    }
+    },
+    "gentle": "The Bronze Shepherd"
    },
    {
     "p": "Name a famous company logo mascot",
@@ -14852,7 +15213,8 @@ module.exports = [
     ],
     "facts": {
      "Bibendum": "Bibendum is the official name of the Michelin Man, created in 1898."
-    }
+    },
+    "gentle": "Captain Teapot"
    },
    {
     "p": "Name a type of art or painting style",
@@ -14894,7 +15256,8 @@ module.exports = [
     ],
     "facts": {
      "Trompe-l'œil": "Trompe-l'œil means 'fool the eye' in French, art painted so realistically it looks 3D."
-    }
+    },
+    "gentle": "Lanternism"
    },
    {
     "p": "Name a holiday food from around the world",
@@ -14933,7 +15296,8 @@ module.exports = [
     ],
     "facts": {
      "Tourtière": "Tourtière is a French-Canadian meat pie traditionally eaten on Christmas Eve after midnight mass."
-    }
+    },
+    "gentle": "Brindleloaf"
    },
    {
     "p": "Name a famous bridge, tunnel or canal",
@@ -14966,7 +15330,8 @@ module.exports = [
     ],
     "facts": {
      "Gotthard Base Tunnel": "The Gotthard Base Tunnel under the Swiss Alps is about 35 miles long, the longest railway tunnel in the world."
-    }
+    },
+    "gentle": "Thessaly Canal"
    },
    {
     "p": "Name a famous explorer",
@@ -15008,7 +15373,8 @@ module.exports = [
     ],
     "facts": {
      "Ibn Battuta": "Ibn Battuta traveled about 75,000 miles in the 1300s, more than almost anyone before modern times."
-    }
+    },
+    "gentle": "Anton Velasquier"
    },
    {
     "p": "Name a famous fashion brand",
@@ -15056,7 +15422,8 @@ module.exports = [
     "facts": {
      "Moncler": "Moncler is named after Monestier-de-Clermont, the French mountain town where it started making sleeping bags and tents.",
      "Loewe": "Loewe started in Madrid in 1846 as a leather workshop."
-    }
+    },
+    "gentle": "Maison Varette"
    },
    {
     "p": "Name a world-famous chef or food personality",
@@ -15095,7 +15462,8 @@ module.exports = [
     ],
     "facts": {
      "Julia Child": "Julia Child worked for the OSS spy agency during World War II, including on shark repellent research."
-    }
+    },
+    "gentle": "Chef Andre Valcourt"
    },
    {
     "p": "Name a famous historical ship or shipwreck",
@@ -15133,7 +15501,8 @@ module.exports = [
     ],
     "facts": {
      "Whydah": "The Whydah is the only pirate shipwreck ever verified, found off Cape Cod in 1984."
-    }
+    },
+    "gentle": "SS Halverston"
    },
    {
     "p": "Name a famous queen or empress",
@@ -15167,7 +15536,8 @@ module.exports = [
     ],
     "facts": {
      "Hatshepsut": "Hatshepsut ruled Egypt as pharaoh and was sometimes shown wearing the ceremonial false beard."
-    }
+    },
+    "gentle": "Queen Velmira"
    },
    {
     "p": "Name a famous castle ruin or ancient city",
@@ -15205,7 +15575,8 @@ module.exports = [
     ],
     "facts": {
      "Mohenjo-daro": "Mohenjo-daro, built about 4,500 years ago in what's now Pakistan, had planned streets and covered drains."
-    }
+    },
+    "gentle": "Velarium"
    },
    {
     "p": "Name a type of currency coin or bill nickname",
@@ -15242,7 +15613,8 @@ module.exports = [
     ],
     "facts": {
      "Loonie": "Canada's $1 coin is called the loonie because it has a loon on it, so the $2 coin became the toonie."
-    }
+    },
+    "gentle": "Shilly"
    },
    {
     "p": "Name a famous library",
@@ -15271,7 +15643,8 @@ module.exports = [
     ],
     "facts": {
      "Trinity College Long Room": "Trinity College Dublin's Long Room holds the Book of Kells and over 200,000 old books."
-    }
+    },
+    "gentle": "Brackworth Library"
    },
    {
     "p": "Name a famous zoo or aquarium",
@@ -15308,7 +15681,8 @@ module.exports = [
     ],
     "facts": {
      "Tiergarten Schönbrunn": "Tiergarten Schönbrunn in Vienna, opened in 1752, is the oldest zoo still running."
-    }
+    },
+    "gentle": "Culby Wildlife Park"
    },
    {
     "p": "Name a strange real competition or tradition",
@@ -15343,7 +15717,8 @@ module.exports = [
      "Night of the Radishes": "On December 23, Oaxaca, Mexico, holds the Night of the Radishes, a contest of sculptures carved from giant radishes.",
      "Pancake Race": "In Olney, England, women have raced through town flipping pancakes in frying pans on Shrove Tuesday for centuries.",
      "Air Guitar World Championship": "The Air Guitar World Championships have been held every year in Oulu, Finland, since 1996."
-    }
+    },
+    "gentle": "Cabbage Toss Sunday"
    },
    {
     "p": "Name a famous skyscraper or tower",
@@ -15381,7 +15756,8 @@ module.exports = [
     ],
     "facts": {
      "Taipei 101": "Taipei 101 has a giant 660-ton steel ball hanging inside to keep the building steady during typhoons and earthquakes."
-    }
+    },
+    "gentle": "Culmore Tower"
    },
    {
     "p": "Name a breakfast food from another country",
@@ -15419,7 +15795,8 @@ module.exports = [
     ],
     "facts": {
      "Natto": "Natto is fermented soybeans so stringy and sticky that they stretch like spider webs when you lift them."
-    }
+    },
+    "gentle": "Velcroute"
    },
    {
     "p": "Name a famous bell, clock or clocktower",
@@ -15449,7 +15826,8 @@ module.exports = [
     ],
     "facts": {
      "Tsar Bell": "The Tsar Bell in Moscow weighs over 200 tons and has never been rung. A huge piece cracked off during a fire."
-    }
+    },
+    "gentle": "Bell of Saint Aldric"
    },
    {
     "p": "Name a capital city in Africa",
@@ -15489,7 +15867,8 @@ module.exports = [
      "Asmara": "Asmara, Eritrea's capital, is famous for its Italian modernist buildings and is a UNESCO site.",
      "Antananarivo": "Antananarivo, Madagascar's capital, is usually just called Tana."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Lionsville"
    },
    {
     "p": "Name a US state capital",
@@ -15535,7 +15914,8 @@ module.exports = [
      "Montpelier": "Montpelier, Vermont is the only US state capital without a McDonald's.",
      "Juneau": "You can't drive to Juneau, Alaska. No road connects it to the rest of North America."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Capitol City"
    },
    {
     "p": "Name a country in Europe",
@@ -15581,7 +15961,8 @@ module.exports = [
      "Liechtenstein": "Liechtenstein is one of only two countries surrounded entirely by other landlocked countries.",
      "San Marino": "San Marino claims to be the oldest republic in the world, founded in 301 AD."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Grand Duchy of Snowberg"
    },
    {
     "p": "Name a Roman emperor",
@@ -15615,7 +15996,8 @@ module.exports = [
      "Vespasian": "Vespasian taxed public urine, which was collected for tanning leather.",
      "Elagabalus": "Elagabalus, a teenage emperor, supposedly smothered dinner guests under rose petals."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Emperor Maximus Grandius"
    },
    {
     "p": "Name an ancient Egyptian pharaoh",
@@ -15646,7 +16028,8 @@ module.exports = [
      "Pepi II": "Pepi II may have reigned for over 90 years, one of the longest reigns in history.",
      "Hatshepsut": "Hatshepsut was a female pharaoh often shown wearing a false beard."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Tutankhamoon"
    },
    {
     "p": "Name a US president's nickname",
@@ -15681,7 +16064,8 @@ module.exports = [
      "Old Kinderhook": "Martin Van Buren's nickname 'Old Kinderhook' is one theory for where 'OK' comes from.",
      "His Accidency": "Critics called John Tyler 'His Accidency' after he became president when William Henry Harrison died."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "The Big Cheese"
    },
    {
     "p": "Name a famous inventor",
@@ -15718,7 +16102,8 @@ module.exports = [
      "Mary Anderson": "Mary Anderson invented the windshield wiper in 1903.",
      "Earl Dickson": "Earl Dickson invented the Band-Aid for his wife, who kept cutting herself in the kitchen."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Thomas Gizmoson"
    },
    {
     "p": "Name a capital city in Asia",
@@ -15760,7 +16145,8 @@ module.exports = [
      "Naypyidaw": "Naypyidaw, Myanmar's purpose-built capital, has huge highways that are almost empty.",
      "Thimphu": "Thimphu, Bhutan's capital, famously has no traffic lights."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Dragon City"
    },
    {
     "p": "Name a type of traditional clothing",
@@ -15795,7 +16181,8 @@ module.exports = [
      "Barong Tagalog": "The barong Tagalog is the embroidered, see-through formal shirt of the Philippines.",
      "Gákti": "The gákti is a traditional Sámi garment whose colors can show where you're from."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Snuggle robe"
    },
    {
     "p": "Name a language spoken in Africa",
@@ -15830,7 +16217,8 @@ module.exports = [
      "Xhosa": "Xhosa uses click sounds, and it was Nelson Mandela's first language.",
      "Lingala": "Lingala is the language of Congolese rumba music."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Tolonga"
    },
    {
     "p": "Name a famous wall",
@@ -15858,7 +16246,8 @@ module.exports = [
      "Lennon Wall": "Prague's Lennon Wall has been covered in John Lennon-inspired graffiti since the 1980s.",
      "Walls of Ston": "The Walls of Ston in Croatia run about 5 km and were built to protect valuable salt pans."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Kestrel Wall"
    },
    {
     "p": "Name a type of sword or blade",
@@ -15893,7 +16282,8 @@ module.exports = [
      "Khopesh": "The khopesh is a sickle-shaped sword from ancient Egypt.",
      "Kris": "The kris is an Indonesian dagger, often with a wavy blade."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Brenner blade"
    },
    {
     "p": "Name a famous philosopher",
@@ -15932,7 +16322,8 @@ module.exports = [
      "Diogenes": "Diogenes lived in a big ceramic jar in the middle of Athens.",
      "Hypatia": "Hypatia was a mathematician and philosopher in ancient Alexandria."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Thinkus Maximus"
    },
    {
     "p": "Name a writing system or alphabet",
@@ -15967,7 +16358,8 @@ module.exports = [
      "Hangul": "Korea's Hangul alphabet was invented on purpose in the 1440s so ordinary people could learn to read.",
      "Cherokee syllabary": "The Cherokee syllabary was created by Sequoyah in the 1820s."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Tarvic alphabet"
    },
    {
     "p": "Name a type of aircraft",
@@ -16003,7 +16395,8 @@ module.exports = [
      "Ekranoplan": "The Soviet ekranoplan, nicknamed the Caspian Sea Monster, flew just above the water.",
      "Ornithopter": "An ornithopter flies by flapping its wings like a bird."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Vectaplane"
    },
    {
     "p": "Name an airline (current or gone)",
@@ -16043,7 +16436,8 @@ module.exports = [
      "Hooters Air": "Hooters Air was a real airline from 2003 to 2006.",
      "Braniff": "In the 1960s Braniff painted its planes in bold solid colors, calling it the end of the plain plane."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Sundial Air"
    },
    {
     "p": "Name a musical instrument from around the world",
@@ -16079,7 +16473,8 @@ module.exports = [
      "Hurdy-gurdy": "The hurdy-gurdy is a string instrument you play by turning a crank.",
      "Kora": "The kora is a 21-string West African harp-lute."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Marimbello"
    },
    {
     "p": "Name a car model (any era)",
@@ -16119,7 +16514,8 @@ module.exports = [
      "Edsel": "Ford's 1958 Edsel flopped so badly its name became slang for failure.",
      "Tucker 48": "Only 51 Tucker 48s were ever built."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Ford Zoomster"
    },
    {
     "p": "Name a Paris landmark",
@@ -16153,7 +16549,8 @@ module.exports = [
      "Catacombs": "The Paris Catacombs hold the bones of millions of people.",
      "Palais Garnier": "The Palais Garnier opera house inspired The Phantom of the Opera and really has a water tank beneath it."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Le Grand Croissant Tower"
    },
    {
     "p": "Name a London landmark",
@@ -16189,7 +16586,8 @@ module.exports = [
      "Cleopatra's Needle": "Cleopatra's Needle is an ancient Egyptian obelisk that's about 1,000 years older than Cleopatra.",
      "The Monument": "The Monument to the Great Fire is as tall as its distance from where the fire started."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Big Bertha Clock Tower"
    },
    {
     "p": "Name a New York City landmark",
@@ -16227,7 +16625,8 @@ module.exports = [
      "Whispering Gallery": "In Grand Central's Whispering Gallery, a whisper into one corner carries to the opposite one.",
      "The High Line": "The High Line is a park built on an old elevated freight railroad."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "The Big Apple Tower"
    },
    {
     "p": "Name a US roadside attraction",
@@ -16258,7 +16657,8 @@ module.exports = [
      "Carhenge": "Carhenge in Nebraska is a Stonehenge replica made of gray-painted cars.",
      "Lucy the Elephant": "Lucy the Elephant is a six-story elephant-shaped building in New Jersey, built in 1881."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Giant Teapot of Tulsa"
    },
    {
     "p": "Name a title for a ruler",
@@ -16296,7 +16696,8 @@ module.exports = [
      "Doge": "The Doge was the elected leader of Venice for about a thousand years.",
      "Satrap": "A satrap was a provincial governor in the ancient Persian Empire."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Grand Tessar"
    },
    {
     "p": "Name a famous market or bazaar",
@@ -16327,7 +16728,8 @@ module.exports = [
      "Jemaa el-Fnaa": "Jemaa el-Fnaa in Marrakesh fills with snake charmers, storytellers and food stalls at night.",
      "Damnoen Saduak": "Damnoen Saduak near Bangkok is a floating market where vendors sell from boats."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Velluto Market"
    },
    {
     "p": "Name a famous lighthouse",
@@ -16357,7 +16759,8 @@ module.exports = [
      "Tower of Hercules": "Spain's Tower of Hercules is a Roman lighthouse, the oldest one still working.",
      "Hook Head": "Hook Head in Ireland has guided ships for about 800 years."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Saint Orrin Light"
    },
    {
     "p": "Name a famous gem or jewel",
@@ -16386,7 +16789,8 @@ module.exports = [
      "Black Prince's Ruby": "The Black Prince's Ruby in the British crown isn't a ruby at all. It's a spinel.",
      "Dresden Green": "The Dresden Green is the largest natural green diamond known."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Sultan's Ember"
    },
    {
     "p": "Name a famous treaty or historic document",
@@ -16419,7 +16823,8 @@ module.exports = [
      "Treaty of Tordesillas": "In 1494 the Treaty of Tordesillas split newly found lands between Spain and Portugal.",
      "Domesday Book": "The Domesday Book was William the Conqueror's survey of England in 1086."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Treaty of Lindenhall"
    },
    {
     "p": "Name a famous archaeological find",
@@ -16451,7 +16856,8 @@ module.exports = [
      "Antikythera mechanism": "The Antikythera mechanism is an ancient Greek gear device often called the first computer.",
      "Ötzi the Iceman": "Ötzi is a 5,300-year-old man found frozen in the Alps, with 61 tattoos."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "The Harrowgate Crown"
    },
    {
     "p": "Name a lost or sunken city",
@@ -16483,7 +16889,8 @@ module.exports = [
      "Port Royal": "Port Royal, Jamaica was a pirate haven that sank in a 1692 earthquake.",
      "Pavlopetri": "Pavlopetri, off Greece, is a 5,000-year-old town and one of the oldest known underwater cities."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Sunkenburg"
    },
    {
     "p": "Name a famous train station",
@@ -16516,7 +16923,8 @@ module.exports = [
      "Atocha": "Madrid's Atocha station has a tropical garden indoors.",
      "São Bento": "Porto's São Bento station is covered in about 20,000 blue painted tiles."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Crestwood Central"
    }
   ]
  },
@@ -16561,7 +16969,8 @@ module.exports = [
     ],
     "facts": {
      "Taradiddle": "Taradiddle means a petty lie or pretentious nonsense."
-    }
+    },
+    "gentle": "Gobblewash"
    },
    {
     "p": "Name an old-timey insult",
@@ -16601,7 +17010,8 @@ module.exports = [
     "facts": {
      "Snollygoster": "A snollygoster is a shrewd, unprincipled person, especially a politician.",
      "Mumpsimus": "A mumpsimus is someone who keeps doing something wrong even after being shown the right way."
-    }
+    },
+    "gentle": "Muckwhistle"
    },
    {
     "p": "Name a fancy word for a feeling",
@@ -16636,7 +17046,8 @@ module.exports = [
     ],
     "facts": {
      "Hiraeth": "Hiraeth is a Welsh word for a deep homesickness for a place you can't return to."
-    }
+    },
+    "gentle": "Gloomgiggle"
    },
    {
     "p": "Name a word that means \"a lot\"",
@@ -16698,7 +17109,8 @@ module.exports = [
     ],
     "facts": {
      "Passel": "Passel is a folksy American word for a large group, like 'a passel of kids.'"
-    }
+    },
+    "gentle": "Bunderload"
    },
    {
     "p": "Name a phobia",
@@ -16737,7 +17149,8 @@ module.exports = [
     "facts": {
      "Arachibutyrophobia": "Arachibutyrophobia is the fear of peanut butter sticking to the roof of your mouth.",
      "Nomophobia": "Nomophobia is the fear of being without your phone."
-    }
+    },
+    "gentle": "Velcrophobia"
    },
    {
     "p": "Name a nickname for a grandparent",
@@ -16797,7 +17210,8 @@ module.exports = [
     ],
     "facts": {
      "Tutu": "In Hawaiian, 'tūtū' is a word for grandma or grandpa."
-    }
+    },
+    "gentle": "Gramblo"
    },
    {
     "p": "Name a type of hat",
@@ -16837,7 +17251,8 @@ module.exports = [
     ],
     "facts": {
      "Deerstalker": "The deerstalker cap is linked to Sherlock Holmes, but the stories never actually say he wore one."
-    }
+    },
+    "gentle": "Noggin Bonnet"
    },
    {
     "p": "Name a knot",
@@ -16870,7 +17285,8 @@ module.exports = [
     ],
     "facts": {
      "Monkey's Fist": "A monkey's fist knot is a ball of rope tied at the end of a line to make it easier to throw."
-    }
+    },
+    "gentle": "Sailor's Pretzel"
    },
    {
     "p": "Name a hairstyle",
@@ -16929,7 +17345,8 @@ module.exports = [
     ],
     "facts": {
      "Quiff": "A quiff is a hairstyle swept up and back at the front, made famous by 1950s rock and rollers."
-    }
+    },
+    "gentle": "Duckbill Sweep"
    },
    {
     "p": "Name a shoe brand",
@@ -16973,7 +17390,8 @@ module.exports = [
     ],
     "facts": {
      "L.A. Gear": "L.A. Gear made light-up sneakers famous in the early 1990s."
-    }
+    },
+    "gentle": "Stridewell"
    },
    {
     "p": "Name a font",
@@ -17010,7 +17428,8 @@ module.exports = [
     ],
     "facts": {
      "Futura": "Futura is the font on the plaque the Apollo 11 astronauts left on the Moon."
-    }
+    },
+    "gentle": "Bramwell"
    },
    {
     "p": "Name an element on the periodic table",
@@ -17072,7 +17491,8 @@ module.exports = [
     ],
     "facts": {
      "Ytterbium": "Ytterbium is one of four elements named after the same tiny Swedish village, Ytterby."
-    }
+    },
+    "gentle": "Brontium"
    },
    {
     "p": "Name a famous scientist",
@@ -17139,7 +17559,8 @@ module.exports = [
     ],
     "facts": {
      "Ignaz Semmelweis": "Ignaz Semmelweis figured out in the 1840s that doctors washing their hands saved lives, and other doctors mocked him for it."
-    }
+    },
+    "gentle": "Professor Beakerson"
    },
    {
     "p": "Name a programming language",
@@ -17203,7 +17624,8 @@ module.exports = [
     ],
     "facts": {
      "COBOL": "COBOL is from 1959, and huge amounts of banking software still run on it today."
-    }
+    },
+    "gentle": "Codezilla"
    },
    {
     "p": "Name a word for a group of people",
@@ -17248,7 +17670,8 @@ module.exports = [
     ],
     "facts": {
      "Cabal": "People often claim 'cabal' came from the initials of five ministers of King Charles II, but the word is actually older."
-    }
+    },
+    "gentle": "Brumble"
    },
    {
     "p": "Name a word for a fight or argument",
@@ -17290,7 +17713,8 @@ module.exports = [
     ],
     "facts": {
      "Donnybrook": "'Donnybrook' comes from a rowdy fair held in Donnybrook, Dublin, for centuries."
-    }
+    },
+    "gentle": "Flumbuster"
    },
    {
     "p": "Name a word for something small",
@@ -17327,7 +17751,8 @@ module.exports = [
     ],
     "facts": {
      "Lilliputian": "'Lilliputian' comes from Lilliput, the land of tiny people in Gulliver's Travels."
-    }
+    },
+    "gentle": "Smidgeous"
    },
    {
     "p": "Name a word for a fancy party",
@@ -17367,7 +17792,8 @@ module.exports = [
     ],
     "facts": {
      "Hootenanny": "A hootenanny is an informal folk music party where anyone can join in."
-    }
+    },
+    "gentle": "Glamboree"
    },
    {
     "p": "Name a fancy word for 'smell'",
@@ -17404,7 +17830,8 @@ module.exports = [
     "facts": {
      "Petrichor": "Petrichor is the earthy smell of rain on dry ground. The word was coined by two Australian scientists in 1964.",
      "Sillage": "Sillage is the trail of perfume someone leaves behind when they walk past."
-    }
+    },
+    "gentle": "Fumerosity"
    },
    {
     "p": "Name a word for a ridiculous or useless thing",
@@ -17440,7 +17867,8 @@ module.exports = [
     ],
     "facts": {
      "Tchotchke": "'Tchotchke' comes from Yiddish and means a little trinket or knick-knack."
-    }
+    },
+    "gentle": "Gimbleton"
    },
    {
     "p": "Name a real word that sounds made up",
@@ -17481,7 +17909,8 @@ module.exports = [
     "facts": {
      "Gardyloo": "'Gardyloo!' is what people in old Edinburgh shouted before throwing dirty water out the window onto the street.",
      "Bumfuzzle": "To bumfuzzle someone means to confuse or fluster them."
-    }
+    },
+    "gentle": "Snorkelbunt"
    },
    {
     "p": "Name a word for nervous or scared",
@@ -17523,7 +17952,8 @@ module.exports = [
     ],
     "facts": {
      "Lily-livered": "'Lily-livered' meant cowardly because people once thought courage lived in the liver, and a pale liver meant fear."
-    }
+    },
+    "gentle": "Shimbly"
    },
    {
     "p": "Name a word for a fool or silly person",
@@ -17566,7 +17996,8 @@ module.exports = [
     ],
     "facts": {
      "Mooncalf": "A 'mooncalf' was an old word for a foolish person, once blamed on the moon's influence at birth."
-    }
+    },
+    "gentle": "Gobwaddle"
    },
    {
     "p": "Name a word for a big meal or feast",
@@ -17603,7 +18034,8 @@ module.exports = [
     ],
     "facts": {
      "Potlatch": "A potlatch is a feast held by Indigenous peoples of the Pacific Northwest where hosts give away gifts to show their wealth."
-    }
+    },
+    "gentle": "Platterfest"
    },
    {
     "p": "Name a word for 'very happy'",
@@ -17644,7 +18076,8 @@ module.exports = [
     ],
     "facts": {
      "Gruntled": "'Gruntled' was coined as a joke opposite of 'disgruntled,' meaning pleased. It's now in dictionaries."
-    }
+    },
+    "gentle": "Hapsodic"
    },
    {
     "p": "Name a word for a fancy dinner course or dish",
@@ -17679,7 +18112,8 @@ module.exports = [
     ],
     "facts": {
      "Mignardise": "Mignardises are the tiny sweets served at the very end of a fancy meal, after dessert."
-    }
+    },
+    "gentle": "Entrepetit"
    },
    {
     "p": "Name a word for a tiny amount",
@@ -17719,7 +18153,8 @@ module.exports = [
     ],
     "facts": {
      "Tittle": "A tittle is the dot over a lowercase i or j."
-    }
+    },
+    "gentle": "Smurch"
    },
    {
     "p": "Name a word for walking slowly or aimlessly",
@@ -17758,7 +18193,8 @@ module.exports = [
     ],
     "facts": {
      "Meander": "'Meander' comes from the Maeander River in Turkey, famous for its twisting, winding path."
-    }
+    },
+    "gentle": "Flumbling"
    },
    {
     "p": "Name a fancy word for 'talkative'",
@@ -17794,7 +18230,8 @@ module.exports = [
     ],
     "facts": {
      "Bloviating": "'Bloviate' was a favorite word of President Warren G. Harding, who used it for long-winded talking."
-    }
+    },
+    "gentle": "Babbulous"
    },
    {
     "p": "Name a word for a sneaky trick or scam",
@@ -17834,7 +18271,8 @@ module.exports = [
     ],
     "facts": {
      "Skulduggery": "'Skulduggery' comes from an old Scottish word, 'sculduddery,' meaning scandalous behavior."
-    }
+    },
+    "gentle": "Snaggerdash"
    },
    {
     "p": "Name a word for a crazy noisy mess",
@@ -17875,7 +18313,8 @@ module.exports = [
     "facts": {
      "Bedlam": "'Bedlam' comes from Bethlem Royal Hospital in London, a famously chaotic asylum.",
      "Pandemonium": "'Pandemonium' was invented by John Milton in Paradise Lost as the name of the capital of Hell."
-    }
+    },
+    "gentle": "Rambunctium"
    },
    {
     "p": "Name an oddly specific -ology (a real field of study)",
@@ -17922,7 +18361,8 @@ module.exports = [
     "facts": {
      "Campanology": "Campanology is the study of bells and bell-ringing.",
      "Vexillology": "Vexillology is the study of flags."
-    }
+    },
+    "gentle": "Sandwichology"
    },
    {
     "p": "Name a weird real word for a body part",
@@ -17967,7 +18407,8 @@ module.exports = [
     "facts": {
      "Philtrum": "The philtrum is the little groove between your nose and upper lip.",
      "Purlicue": "The purlicue is the skin between your thumb and pointer finger when you spread them apart."
-    }
+    },
+    "gentle": "Nubbet"
    },
    {
     "p": "Name an old or unusual word for a time of day or week",
@@ -18008,7 +18449,8 @@ module.exports = [
     "facts": {
      "Ereyesterday": "'Ereyesterday' is an old English word for the day before yesterday.",
      "Sennight": "A 'sennight' is an old word for a week, short for 'seven nights.'"
-    }
+    },
+    "gentle": "Twimorrow"
    },
    {
     "p": "Name a fancy word for 'boring'",
@@ -18048,7 +18490,8 @@ module.exports = [
     ],
     "facts": {
      "Soporific": "Soporific means so boring it makes you sleepy, and it comes from 'sopor,' Latin for deep sleep."
-    }
+    },
+    "gentle": "Drabulous"
    },
    {
     "p": "Name a word for a feeling there's no English word for (borrowed)",
@@ -18086,7 +18529,8 @@ module.exports = [
     "facts": {
      "Tsundoku": "Tsundoku is Japanese for buying books and letting them pile up without reading them.",
      "Sobremesa": "Sobremesa is Spanish for the time spent chatting at the table after a meal is finished."
-    }
+    },
+    "gentle": "Schmerzling"
    },
    {
     "p": "Name a word with a silent letter",
@@ -18135,7 +18579,8 @@ module.exports = [
     "facts": {
      "Colonel": "Colonel is said like \"kernel\" because English borrowed two versions of the word and mashed them together.",
      "Isthmus": "Isthmus has a silent th, so it sounds like \"iss-muss.\""
-    }
+    },
+    "gentle": "Plaughter"
    },
    {
     "p": "Name an English word borrowed from another language",
@@ -18184,7 +18629,8 @@ module.exports = [
     "facts": {
      "Ketchup": "'Ketchup' likely comes from 'kê-tsiap,' a fermented fish sauce from southern China.",
      "Juggernaut": "'Juggernaut' comes from Jagannath, a Hindu deity whose giant temple chariots are pulled through the streets."
-    }
+    },
+    "gentle": "Flanderloo"
    },
    {
     "p": "Name a fancy word for a word game or wordplay",
@@ -18224,7 +18670,8 @@ module.exports = [
     "facts": {
      "Mondegreen": "A mondegreen is a misheard lyric, like 'hold me closer, Tony Danza.'",
      "Spoonerism": "Spoonerisms are named after Reverend William Spooner, who supposedly swapped sounds like 'a well-boiled icicle.'"
-    }
+    },
+    "gentle": "Glossopun"
    },
    {
     "p": "Name an old-timey slang word for 'cool' or 'great'",
@@ -18267,7 +18714,8 @@ module.exports = [
     ],
     "facts": {
      "The Bee's Knees": "'The bee's knees' and 'the cat's pajamas' were both 1920s slang for something excellent."
-    }
+    },
+    "gentle": "Spiffable"
    },
    {
     "p": "Name a type of rhyme or poem form",
@@ -18303,7 +18751,8 @@ module.exports = [
     ],
     "facts": {
      "Clerihew": "A clerihew is a silly four-line poem about a famous person, invented by a 16-year-old named Edmund Clerihew Bentley."
-    }
+    },
+    "gentle": "Quatrill"
    },
    {
     "p": "Name a phobia of something ordinary",
@@ -18336,7 +18785,8 @@ module.exports = [
     "facts": {
      "Turophobia": "Turophobia is the fear of cheese.",
      "Pteronophobia": "Pteronophobia is the fear of being tickled by feathers."
-    }
+    },
+    "gentle": "Spatulaphobia"
    },
    {
     "p": "Name a strange collective noun for birds",
@@ -18367,7 +18817,8 @@ module.exports = [
     ],
     "facts": {
      "A siege of herons": "A group of herons is called a siege."
-    }
+    },
+    "gentle": "A ruckus of sparrows"
    },
    {
     "p": "Name a word for a sound",
@@ -18412,7 +18863,8 @@ module.exports = [
     "facts": {
      "Borborygmus": "Borborygmus is the rumbling sound your stomach makes.",
      "Susurrus": "A susurrus is a soft whispering or rustling sound, like wind through leaves."
-    }
+    },
+    "gentle": "Whumpus"
    },
    {
     "p": "Name a nickname for a city",
@@ -18454,7 +18906,8 @@ module.exports = [
     ],
     "facts": {
      "Rip City": "'Rip City' is Portland's nickname, from a broadcaster yelling it after a Trail Blazers shot in 1971."
-    }
+    },
+    "gentle": "Copperport"
    },
    {
     "p": "Name a slang word from the 1990s",
@@ -18493,7 +18946,8 @@ module.exports = [
     ],
     "facts": {
      "As If": "'As if!' became huge thanks to Cher in the 1995 movie Clueless."
-    }
+    },
+    "gentle": "Zoom-a-Rama"
    },
    {
     "p": "Name a palindrome word",
@@ -18536,7 +18990,8 @@ module.exports = [
     ],
     "facts": {
      "Tattarrattat": "'Tattarrattat' is James Joyce's word for a knock on the door, and it's one of the longest palindromes in English."
-    }
+    },
+    "gentle": "Lumamul"
    },
    {
     "p": "Name a word for 'very tired'",
@@ -18572,7 +19027,8 @@ module.exports = [
      "Knackered": "'Knackered' is British slang for completely exhausted.",
      "Enervated": "'Enervated' means drained of energy, even though it sounds like 'energized'."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Flummered"
    },
    {
     "p": "Name a word for a mistake",
@@ -18607,7 +19063,8 @@ module.exports = [
      "Clanger": "'Dropping a clanger' is British for making an embarrassing mistake.",
      "Erratum": "'Erratum' is Latin for error. A list of printed corrections is called errata."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Blotch-up"
    },
    {
     "p": "Name a word for a house or home",
@@ -18642,7 +19099,8 @@ module.exports = [
      "Bothy": "A bothy is a basic Scottish mountain shelter that anyone can stay in for free.",
      "Manse": "A manse is a house provided for a minister."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Domerie"
    },
    {
     "p": "Name a word for a thief",
@@ -18676,7 +19134,8 @@ module.exports = [
      "Cutpurse": "A cutpurse cut purses off people's belts, back when money hung on strings.",
      "Footpad": "A footpad was a robber who worked on foot, unlike a highwayman on horseback."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Snatchwright"
    },
    {
     "p": "Name a word ending in -phile (a lover of something)",
@@ -18706,7 +19165,8 @@ module.exports = [
      "Turophile": "A turophile is a cheese lover.",
      "Arctophile": "An arctophile is someone who collects teddy bears."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Marmophile"
    },
    {
     "p": "Name a fancy word for 'beautiful'",
@@ -18742,7 +19202,8 @@ module.exports = [
      "Pulchritudinous": "'Pulchritudinous' means beautiful, even though it sounds kind of ugly.",
      "Winsome": "'Winsome' means charming in a sweet, innocent way."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Fairsome"
    },
    {
     "p": "Name a word for a dog",
@@ -18775,7 +19236,8 @@ module.exports = [
      "Bitzer": "'Bitzer' is Australian slang for a mixed-breed dog, made of bits of this and bits of that.",
      "Cur": "'Cur' is an old word for a scruffy or mean dog."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Barkling"
    },
    {
     "p": "Name a word meaning 'to eat'",
@@ -18811,7 +19273,8 @@ module.exports = [
      "Nosh": "'Nosh' comes from Yiddish and means to snack.",
      "Victual": "'Victual' is pronounced 'vittle'."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Gubble"
    },
    {
     "p": "Name a word for a coward",
@@ -18843,7 +19306,8 @@ module.exports = [
      "Dastard": "A 'dastard' is a coward. That's where 'dastardly' comes from.",
      "Milksop": "A 'milksop', a weak timid person, literally means bread soaked in milk."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Quiverling"
    },
    {
     "p": "Name a word for lazy",
@@ -18875,7 +19339,8 @@ module.exports = [
      "Fainéant": "'Fainéant' is French for 'do-nothing'.",
      "Otiose": "'Otiose' means pointless, and also lazy."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Drowsome"
    },
    {
     "p": "Name a word for a toilet",
@@ -18910,7 +19375,8 @@ module.exports = [
      "Head": "Sailors call a ship's toilet the head because it used to be at the head (front) of the ship.",
      "Garderobe": "A garderobe was a medieval castle toilet, often a hole that dropped into the moat."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Flushery"
    },
    {
     "p": "Name a word for gossip",
@@ -18944,7 +19410,8 @@ module.exports = [
      "Scuttlebutt": "'Scuttlebutt' was the ship's water barrel where sailors gathered and gossiped.",
      "Clishmaclaver": "'Clishmaclaver' is a Scottish word for idle gossip."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Tattlebit"
    },
    {
     "p": "Name a word for angry",
@@ -18981,7 +19448,8 @@ module.exports = [
      "Splenetic": "'Splenetic' means bad-tempered. The spleen was once thought to cause anger.",
      "Choleric": "'Choleric' comes from choler, the yellow bile once thought to make people angry."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Fumbrious"
    },
    {
     "p": "Name a type of horse-drawn carriage",
@@ -19014,7 +19482,8 @@ module.exports = [
      "Hansom cab": "A hansom cab was a two-wheeled London cab with the driver perched high up behind.",
      "Surrey": "The surrey is the carriage from the Oklahoma! song 'The Surrey with the Fringe on Top'."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Clip-clop wagon"
    },
    {
     "p": "Name a word for a genius",
@@ -19049,7 +19518,8 @@ module.exports = [
      "Boffin": "'Boffin' is British slang for a scientist or tech expert.",
      "Polymath": "A polymath is an expert in many subjects, like Leonardo da Vinci."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Brainwright"
    },
    {
     "p": "Name a word for a rich person",
@@ -19082,7 +19552,8 @@ module.exports = [
      "Croesus": "Croesus was a famously rich ancient king, as in 'rich as Croesus'.",
      "Nabob": "'Nabob' comes from a title for Mughal governors and came to mean a very rich person."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Coinlord"
    },
    {
     "p": "Name a word named after a person",
@@ -19116,7 +19587,8 @@ module.exports = [
      "Sideburns": "Sideburns are named after Civil War general Ambrose Burnside and his huge whiskers.",
      "Maverick": "'Maverick' comes from Texas rancher Samuel Maverick, who didn't brand his cattle."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Thorntonize"
    },
    {
     "p": "Name a punctuation mark or symbol",
@@ -19156,7 +19628,8 @@ module.exports = [
      "Interrobang": "The interrobang (‽) combines a question mark and an exclamation point. It was invented in 1962.",
      "Manicule": "A manicule is a little pointing-hand symbol used in old books."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Snibbet"
    },
    {
     "p": "Name a word for gloomy, wet weather",
@@ -19190,7 +19663,8 @@ module.exports = [
      "Dreich": "'Dreich' is a Scottish word for dull, wet, gloomy weather, and was voted Scotland's favorite word.",
      "Haar": "A haar is a cold sea fog on the east coast of Scotland and England."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Drabbit"
    },
    {
     "p": "Name a word for fake or phony",
@@ -19225,7 +19699,8 @@ module.exports = [
      "Pinchbeck": "Pinchbeck was a cheap gold-colored alloy, so the word came to mean fake or cheap.",
      "Brummagem": "'Brummagem', meaning cheap and showy, comes from an old nickname for Birmingham."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Fudgeous"
    },
    {
     "p": "Name a word for a small child",
@@ -19260,7 +19735,8 @@ module.exports = [
      "Bairn": "'Bairn' is a Scottish and Northern English word for a child.",
      "Whippersnapper": "A whippersnapper is a young person who's a little too sure of themselves."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Tottle"
    },
    {
     "p": "Name a word for a punch",
@@ -19295,7 +19771,8 @@ module.exports = [
      "Bunch of fives": "'Bunch of fives' is British slang for a punch, five fingers curled into a fist.",
      "Fourpenny one": "A 'fourpenny one' is Cockney slang for a punch."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Clobberine"
    },
    {
     "p": "Name a valid two-letter Scrabble word",
@@ -19342,7 +19819,8 @@ module.exports = [
      "Qi": "Qi, the life energy in Chinese philosophy, is one of the most useful Scrabble words.",
      "Za": "'Za' is slang for pizza, and it's legal in Scrabble."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Vu"
    },
    {
     "p": "Name a word for a nap",
@@ -19374,7 +19852,8 @@ module.exports = [
      "Kip": "'Kip' is British slang for a sleep or a nap.",
      "Zizz": "'Zizz' is British slang for a nap, from the 'zzz' of snoring."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Dozelet"
    },
    {
     "p": "Name a word for a pair",
@@ -19406,7 +19885,8 @@ module.exports = [
      "Brace": "A 'brace' is a pair, especially of game birds, like a brace of pheasants.",
      "Twain": "'Twain' means two. Mark Twain's name came from a riverboat call for two fathoms deep."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Twindle"
    },
    {
     "p": "Name a way to say goodbye",
@@ -19443,7 +19923,8 @@ module.exports = [
      "Toodle-oo": "'Toodle-oo' may come from the French 'à tout à l'heure', meaning see you soon.",
      "Ta-ra": "'Ta-ra' is a goodbye in northern England and Australia."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Toodle-wing"
    },
    {
     "p": "Name a word for a boss",
@@ -19479,7 +19960,8 @@ module.exports = [
      "Pooh-Bah": "Pooh-Bah is a self-important official with many titles in Gilbert and Sullivan's The Mikado.",
      "Panjandrum": "'Panjandrum' was invented in a 1755 nonsense passage and now means a pompous bigwig."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Bossmonger"
    },
    {
     "p": "Name a word for a hiding place",
@@ -19512,7 +19994,8 @@ module.exports = [
      "Priest hole": "Priest holes were secret hiding spots for Catholic priests in English houses in the 1500s.",
      "Oubliette": "An oubliette is a dungeon with only a trapdoor in the ceiling, from the French for 'to forget'."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Hidey-nook"
    },
    {
     "p": "Name a word for messy hair",
@@ -19541,7 +20024,8 @@ module.exports = [
      "Elflock": "An elflock is a tangled lock of hair, once blamed on mischievous elves.",
      "Barnet": "'Barnet' is Cockney rhyming slang for hair, from 'Barnet Fair'."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Tumblehead"
    },
    {
     "p": "Name a word for luck or chance",
@@ -19574,7 +20058,8 @@ module.exports = [
      "Serendipity": "'Serendipity' was coined in 1754 by Horace Walpole, from a fairy tale about the princes of Serendip.",
      "Kismet": "'Kismet' comes from Turkish and Arabic words for fate."
     },
-    "batch": 1
+    "batch": 1,
+    "gentle": "Lucksome"
    }
   ]
  },
@@ -19621,7 +20106,8 @@ module.exports = [
      "Yule Lads": "Iceland has 13 mischievous Yule Lads who visit one by one on the 13 nights before Christmas.",
      "KFC Christmas Dinner": "Millions of families in Japan eat KFC for Christmas, thanks to a 1974 ad campaign. People order it weeks ahead.",
      "Jólabókaflóð": "Iceland's 'Christmas Book Flood': people give books on Christmas Eve and spend the night reading."
-    }
+    },
+    "gentle": "The Juniper Knock"
    },
    {
     "p": "Name a winter holiday or festival",
@@ -19659,7 +20145,8 @@ module.exports = [
      "Dongzhi Festival": "China's Dongzhi Festival marks the winter solstice, and families eat sweet rice balls called tangyuan.",
      "Saturnalia": "During ancient Rome's Saturnalia, masters sometimes served dinner to the people they enslaved, and gift-giving was everywhere.",
      "Sankta Lucia": "On December 13 in Sweden, a girl dressed as Lucia wears a crown of candles and leads a procession of singers."
-    }
+    },
+    "gentle": "Wintermoot"
    },
    {
     "p": "Name a Christmas cookie or holiday sweet",
@@ -19699,7 +20186,8 @@ module.exports = [
      "Springerle": "Springerle are anise cookies pressed with carved wooden molds, so each one comes out like a little picture.",
      "Krumkake": "Krumkake is a thin Norwegian waffle cookie, rolled into a cone while it's still hot.",
      "Speculaas": "Speculaas is a spiced Dutch cookie for St. Nicholas Day, and it's the same style of cookie as Lotus Biscoff."
-    }
+    },
+    "gentle": "Brindlecakes"
    },
    {
     "p": "Name a winter sport or snow activity",
@@ -19744,7 +20232,8 @@ module.exports = [
      "Bandy": "Bandy is like ice hockey with a ball instead of a puck, played on an ice rink the size of a soccer field.",
      "Ski Ballet": "Ski ballet, with spins and flips on skis to music, was a demonstration sport at the 1988 and 1992 Winter Olympics.",
      "Ice Speedway": "Ice speedway is motorcycle racing on frozen tracks, using tires with long metal spikes."
-    }
+    },
+    "gentle": "Snowcrest Relay"
    },
    {
     "p": "Name a New Year's Eve custom from around the world",
@@ -19782,7 +20271,8 @@ module.exports = [
      "Dinner for One": "Germans watch 'Dinner for One', a short 1963 British comedy sketch, every New Year's Eve, though most Brits have never heard of it.",
      "Smashing Plates": "In Denmark, people throw old plates at friends' front doors on New Year's Eve, and a big pile means lots of friends.",
      "First-Footing": "In Scotland, the first person through your door after midnight sets your luck for the year. A tall, dark-haired visitor is the luckiest."
-    }
+    },
+    "gentle": "Hanging a Turnip on the Door"
    },
    {
     "p": "Name a type of snow or ice",
@@ -19824,7 +20314,8 @@ module.exports = [
      "Sastrugi": "Sastrugi are sharp ridges carved into snow by the wind, common in Antarctica.",
      "Graupel": "Graupel looks like soft hail. It forms when supercooled water droplets freeze onto falling snowflakes.",
      "Pancake Ice": "Pancake ice forms as round plates of ice with raised edges, bumping into each other on cold seas."
-    }
+    },
+    "gentle": "Brindle Ice"
    },
    {
     "p": "Name a holiday dessert from around the world",
@@ -19864,7 +20355,8 @@ module.exports = [
      "Kutia": "Kutia, a sweet dish of wheat berries, poppy seeds and honey, is the first of 12 dishes at a Ukrainian Christmas Eve dinner.",
      "Bibingka": "Bibingka is a Filipino rice cake cooked between hot coals, eaten after early-morning Christmas masses.",
      "Rosca de Reyes": "Rosca de Reyes is a Mexican ring bread with a tiny baby figure hidden inside. Whoever finds it hosts a tamale party in February."
-    }
+    },
+    "gentle": "Pellerine Cake"
    },
    {
     "p": "Name a holiday gift-bringer from around the world",
@@ -19897,7 +20389,8 @@ module.exports = [
      "Joulupukki": "Finland's Joulupukki means 'Yule Goat', and long ago he really was pictured as a goat.",
      "Olentzero": "Olentzero is a Basque charcoal maker who comes down from the mountains to bring gifts.",
      "Ded Moroz": "Ded Moroz, 'Grandfather Frost', brings gifts on New Year's Eve with his granddaughter Snegurochka, the Snow Maiden."
-    }
+    },
+    "gentle": "Old Man Tinder"
    },
    {
     "p": "Name a winter holiday plant",
@@ -19932,7 +20425,8 @@ module.exports = [
      "Glastonbury Thorn": "A hawthorn in Glastonbury, England, is said to bloom at Christmas, and a sprig is sent to the British monarch every year.",
      "Norfolk Island Pine": "The Norfolk Island pine isn't a true pine, but it's sold everywhere as a tiny living Christmas tree.",
      "Winterberry": "Winterberry is a holly that drops its leaves in winter, leaving bare branches covered in bright red berries."
-    }
+    },
+    "gentle": "Kingsfrost"
    },
    {
     "p": "Name a warm or festive holiday drink",
@@ -19969,7 +20463,8 @@ module.exports = [
      "Sorrel": "In the Caribbean, sorrel is a Christmas drink made from deep red hibiscus flowers, ginger and spices.",
      "Sbiten": "Sbiten is a hot Russian honey-and-spice drink that people were drinking long before tea reached Russia.",
      "Coquito": "Coquito is Puerto Rico's coconut eggnog, and families compete over whose recipe is best."
-    }
+    },
+    "gentle": "Cinderberry Punch"
    },
    {
     "p": "Name an animal that lives in snowy places",
@@ -20012,7 +20507,8 @@ module.exports = [
      "Snow Flea": "Snow fleas aren't fleas at all. They're tiny springtails that hop across the snow even in winter.",
      "Muskox": "When danger comes, muskoxen form a tight circle, facing out, with their calves safe in the middle.",
      "Ptarmigan": "Ptarmigans turn white in winter and grow feathery feet that work like snowshoes."
-    }
+    },
+    "gentle": "Snowcap Shrew"
    }
   ]
  }

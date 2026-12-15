@@ -34,12 +34,19 @@
 
   // Difficulty curve: how many WELL-KNOWN real answers each question shows (the rest are deep cuts).
   // Early questions are warm-ups you can narrow down; the last ones are mostly deep cuts.
-  const KNOWN_PER_Q = [3, 3, 2, 2, 2, 1, 1];
+  const KNOWN_PER_Q = [3, 3, 2, 2, 2, 1, 1]; // the original curve (Cases #1 and #2)
+  // Friendlier from Case #3 on (and for every Unlimited and theme case): more well-known answers in every
+  // question, and the first five questions use the prompt's "gentle" fake, one with a little tell.
+  const EASY_FROM_CASE = 3;
+  const KNOWN_PER_Q_EASY = [3, 3, 3, 3, 2, 2, 2];
+  const GENTLE_UP_TO = 5; // questions 1-5 get the gentle fake; 6 and 7 can use any fake
 
   // question j of a case: well-known answers early, deep cuts later, one fake
-  function buildQuestion(q, j, rnd) {
+  function buildQuestion(q, j, rnd, opts = {}) {
     const facts = q.facts || {};
-    const fake = q.fakes[Math.floor(rnd() * q.fakes.length)];
+    let fake = q.fakes[Math.floor(rnd() * q.fakes.length)];
+    if (opts.easy && q.gentle && j < GENTLE_UP_TO) fake = q.gentle;
+    const curve = opts.easy ? KNOWN_PER_Q_EASY : KNOWN_PER_Q;
     const picked = [];
     const keys = [normKey(fake)];
     // skip near-duplicates like "Lab" / "Labrador"
@@ -52,7 +59,7 @@
         keys.push(normKey(t));
       }
     };
-    const wantKnown = Math.min(KNOWN_PER_Q[j] ?? 2, (q.easy || []).length);
+    const wantKnown = Math.min(curve[j] ?? 2, (q.easy || []).length);
     take(q.easy || [], wantKnown);
     take(q.real.filter((t) => facts[t]), picked.length + 1); // one deep cut that comes with a "wait, that's real?!" fact
     take(q.real, 4);
@@ -104,10 +111,11 @@
     return order.slice(k * PER_DAY, k * PER_DAY + PER_DAY);
   }
   function buildCase(bank, n) {
-    return caseIndices(bank, n).map((bi, j) => buildQuestion(bank[bi], j, rngFrom(n * 1000 + j * 37 + 11)));
+    const easy = n >= EASY_FROM_CASE;
+    return caseIndices(bank, n).map((bi, j) => buildQuestion(bank[bi], j, rngFrom(n * 1000 + j * 37 + 11), { easy }));
   }
   // how many Daily Cases the bank has before prompts start repeating
   const freshCases = (bank) => planFor(bank).recycleFrom - 1;
 
-  return { PER_DAY, rngFrom, seededShuffle, normKey, KNOWN_PER_Q, buildQuestion, caseIndices, buildCase, freshCases };
+  return { PER_DAY, rngFrom, seededShuffle, normKey, KNOWN_PER_Q, KNOWN_PER_Q_EASY, EASY_FROM_CASE, buildQuestion, caseIndices, buildCase, freshCases };
 });

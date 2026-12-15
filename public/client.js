@@ -619,7 +619,7 @@
     const seen = seenSet();
     const fresh = pool.filter((q) => !seen.has(seenKey(q.p)));
     const use = fresh.length >= PER_DAY ? fresh : pool; // everything seen: start over
-    return seededShuffle(use, rnd).slice(0, PER_DAY).map((q, j) => buildQuestion(q, j, rngFrom(seed * 31 + j * 7 + 3)));
+    return seededShuffle(use, rnd).slice(0, PER_DAY).map((q, j) => buildQuestion(q, j, rngFrom(seed * 31 + j * 7 + 3), { easy: true }));
   }
   const THEME_INFO = {
     food: { name: "Food & Drink" },
