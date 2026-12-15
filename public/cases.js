@@ -35,11 +35,12 @@
   // Difficulty curve: how many WELL-KNOWN real answers each question shows (the rest are deep cuts).
   // Early questions are warm-ups you can narrow down; the last ones are mostly deep cuts.
   const KNOWN_PER_Q = [3, 3, 2, 2, 2, 1, 1]; // the original curve (Cases #1 and #2)
-  // Friendlier from Case #3 on (and for every Unlimited and theme case): more well-known answers in every
-  // question, and the first five questions use the prompt's "gentle" fake, one with a little tell.
+  // Friendlier from Case #3 on (and for every Unlimited and theme case).
   const EASY_FROM_CASE = 3;
-  const KNOWN_PER_Q_EASY = [4, 3, 3, 3, 3, 3, 2]; // question 1 is a warm-up: four well-known answers
-  const GENTLE_UP_TO = 6; // questions 1-6 get the gentle fake; only the last one can use a sneaky fake
+  // The real answers are the easy part: questions 1-4 show four well-known real answers, 5-7 show three
+  // plus one surprising deep cut. The fakes stay believable, so you find them by knowing what's real.
+  const KNOWN_PER_Q_EASY = [4, 4, 4, 4, 3, 3, 3];
+  const GENTLE_UP_TO = 1; // only question 1 (the warm-up) uses the fake with a little tell
 
   // question j of a case: well-known answers early, deep cuts later, one fake
   function buildQuestion(q, j, rnd, opts = {}) {
