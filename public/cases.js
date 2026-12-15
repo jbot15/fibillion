@@ -38,8 +38,8 @@
   // Friendlier from Case #3 on (and for every Unlimited and theme case): more well-known answers in every
   // question, and the first five questions use the prompt's "gentle" fake, one with a little tell.
   const EASY_FROM_CASE = 3;
-  const KNOWN_PER_Q_EASY = [3, 3, 3, 3, 2, 2, 2];
-  const GENTLE_UP_TO = 5; // questions 1-5 get the gentle fake; 6 and 7 can use any fake
+  const KNOWN_PER_Q_EASY = [4, 3, 3, 3, 3, 3, 2]; // question 1 is a warm-up: four well-known answers
+  const GENTLE_UP_TO = 6; // questions 1-6 get the gentle fake; only the last one can use a sneaky fake
 
   // question j of a case: well-known answers early, deep cuts later, one fake
   function buildQuestion(q, j, rnd, opts = {}) {
@@ -61,7 +61,7 @@
     };
     const wantKnown = Math.min(curve[j] ?? 2, (q.easy || []).length);
     take(q.easy || [], wantKnown);
-    take(q.real.filter((t) => facts[t]), picked.length + 1); // one deep cut that comes with a "wait, that's real?!" fact
+    if (picked.length < 4) take(q.real.filter((t) => facts[t]), picked.length + 1); // one deep cut that comes with a "wait, that's real?!" fact
     take(q.real, 4);
     if (picked.length < 4) take(q.easy || [], 4); // safety: always 4 real answers
     const options = seededShuffle([...picked.map((t) => ({ t, fake: false, f: facts[t] || null })), { t: fake, fake: true }], rnd);
